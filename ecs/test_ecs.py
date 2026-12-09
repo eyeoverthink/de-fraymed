@@ -17,6 +17,10 @@ from ecs.components import (
     EmpatheticGroundingComponent,
     ObsidianVaultComponent,
     RadarWobbleComponent,
+    SharedMemoryComponent,
+    ContentHarvesterComponent,
+    MediaCreationComponent,
+    SoftwareHardwareSpecComponent,
 )
 from ecs.systems import (
     IntentRouterSystem,
@@ -30,6 +34,10 @@ from ecs.systems import (
     ObsidianVaultLedgerSystem,
     RadarWobbleSystem,
 )
+from ecs.shared_memory import SharedMemorySystem
+from ecs.content_tools import UniversalContentSystem, UniversalCreationSystem
+from ecs.mcp_server import LocalMcpServer
+from ecs.api_gateway import SovereignApiGateway
 
 
 class TestDeFraymedECS(unittest.TestCase):
@@ -307,6 +315,263 @@ class TestDeFraymedECS(unittest.TestCase):
         mb_offset = brain.neuropil_offsets["MB"]
         # Mushroom body associative memory neurons received emotional boost (+0.15 for joy)
         self.assertGreater(brain.activations[mb_offset], 0.20)
+
+    def test_universal_shared_memory_lattice(self):
+        ent = self.em.create_entity()
+        mem = SharedMemoryComponent()
+        self.em.add_component(ent, mem)
+        mem_sys = SharedMemorySystem()
+
+        # 1. Store into working memory blackboard
+        rec1 = mem_sys.post_blackboard(self.em, ent, "ui_redesign", "Propose 60fps spatial glass tokens", author="vesper")
+        self.assertEqual(rec1.category, "working")
+        bb = mem_sys.read_blackboard(self.em, ent, "ui_redesign")
+        self.assertIn("ui_redesign", bb)
+        self.assertEqual(len(bb["ui_redesign"]), 1)
+
+        # 2. Store episodic record
+        rec2 = mem_sys.store(self.em, ent, "episodic", "milestone_1", "Shipped hardware spec for Nomad node", author="aria", tags=["hardware", "ship"])
+        self.assertEqual(len(mem.episodic_ledger), 1)
+
+        # 3. Store semantic concepts and associative link
+        mem_sys.store(self.em, ent, "semantic", "three_js_canvas", "3D PBR WebGL rendering canvas", author="kael", tags=["graphics", "ui"])
+        mem_sys.store(self.em, ent, "semantic", "radar_wobble", "7-axis emotional visualizer", author="orion", tags=["ui", "emotion"])
+        rel = mem_sys.associate_concepts(self.em, ent, "three_js_canvas", "radar_wobble", relation="visualizes", weight=0.95)
+        neighbors = mem_sys.query_semantic_neighbors(self.em, ent, "three_js_canvas")
+        self.assertEqual(len(neighbors), 1)
+        self.assertEqual(neighbors[0]["neighbor"], "radar_wobble")
+
+        # 4. Hybrid search
+        search_res = mem_sys.search(self.em, ent, "spatial glass canvas", top_k=3)
+        self.assertGreater(len(search_res), 0)
+        self.assertTrue(any("canvas" in r["content"].lower() or "glass" in r["content"].lower() for r in search_res))
+
+    def test_universal_content_ingestion(self):
+        ent = self.em.create_entity()
+        harvester = ContentHarvesterComponent()
+        mem = SharedMemoryComponent()
+        self.em.add_component(ent, harvester)
+        self.em.add_component(ent, mem)
+
+        content_sys = UniversalContentSystem()
+        mem_sys = SharedMemorySystem()
+
+        # Ingest web article
+        art = content_sys.ingest_article(
+            em=self.em,
+            entity=ent,
+            url_or_id="https://nomad.org/field-report-42",
+            title="Nomad Field Report 42",
+            content="Deploying offline micro-controllers across high-altitude telemetry relay stations.",
+            source_type="web",
+            author="scout_lead",
+            tags=["nomad", "telemetry"],
+            shared_mem_system=mem_sys,
+        )
+        self.assertEqual(len(harvester.articles), 1)
+        self.assertIn("micro-controllers", art.summary)
+
+        # Ingest book chapter
+        chap = content_sys.ingest_book_chapter(
+            em=self.em,
+            entity=ent,
+            book_title="Sovereign Architectures",
+            chapter_title="Chapter 1: Zero-Cloud Invariants",
+            chapter_index=1,
+            text="Every node must function autonomously without requiring remote telemetry or billing bridges.",
+            shared_mem_system=mem_sys,
+        )
+        self.assertIn("Sovereign Architectures", harvester.books)
+
+        # Ingest RSS feed items
+        feed_count = content_sys.parse_feed_items(
+            em=self.em,
+            entity=ent,
+            feed_title="Nomad Dispatches",
+            items=[
+                {"title": "Solar Array Online", "summary": "Full charge achieved in sector 7.", "link": "dispatch://001"},
+                {"title": "LoRa Mesh Synchronized", "summary": "12 nodes responding to ping.", "link": "dispatch://002"},
+            ],
+            shared_mem_system=mem_sys,
+        )
+        self.assertEqual(feed_count, 2)
+        self.assertEqual(len(harvester.articles), 3)
+
+    def test_universal_creation_system(self):
+        ent = self.em.create_entity()
+        spec_comp = SoftwareHardwareSpecComponent()
+        media_comp = MediaCreationComponent()
+        self.em.add_component(ent, spec_comp)
+        self.em.add_component(ent, media_comp)
+
+        create_sys = UniversalCreationSystem()
+
+        # 1. Site scaffolding
+        site = create_sys.scaffold_site(self.em, ent, "Nomad Studio Portal", pages=["Dashboard", "Studio", "Vault"])
+        self.assertIn("<!DOCTYPE html>", site["html_code"])
+        self.assertIn("Nomad Studio Portal", site["html_code"])
+        self.assertTrue(site["sha256"])
+        self.assertEqual(len(spec_comp.site_scaffolds), 1)
+
+        # 2. Software scaffolding
+        sw = create_sys.scaffold_software(self.em, ent, "nomad_edge_daemon", endpoints=["health", "sync", "mesh"])
+        self.assertIn("main.py", sw["files"])
+        self.assertIn("test_suite.py", sw["files"])
+        self.assertTrue(sw["sha256"])
+        self.assertEqual(len(spec_comp.software_specs), 1)
+
+        # 3. Hardware specification
+        hw = create_sys.spec_hardware(self.em, ent, "Nomad Field Sensor V2", target_mcu="ESP32-S3")
+        self.assertEqual(hw["target_mcu"], "ESP32-S3")
+        self.assertGreater(hw["total_bom_cost_usd"], 10.0)
+        self.assertIn("GPIO_21", hw["pinout_map"])
+        self.assertIn("void setup()", hw["firmware_cpp"])
+        self.assertEqual(len(spec_comp.hardware_specs), 1)
+
+        # 4. Media Storyboard
+        storyboard = create_sys.create_media_storyboard(self.em, ent, "Sovereign AI Documentary", duration_sec=120)
+        self.assertEqual(len(storyboard["shots"]), 3)
+        self.assertEqual(storyboard["target_lufs"], -14.0)
+        self.assertEqual(len(media_comp.storyboards), 1)
+
+    def test_local_mcp_server_tools(self):
+        server = LocalMcpServer(self.em)
+        tools = server.list_tools()
+        tool_names = [t["name"] for t in tools]
+
+        self.assertIn("defraymed_memory_store", tool_names)
+        self.assertIn("defraymed_memory_search", tool_names)
+        self.assertIn("defraymed_memory_blackboard", tool_names)
+        self.assertIn("defraymed_scaffold_site", tool_names)
+        self.assertIn("defraymed_spec_hardware", tool_names)
+        self.assertIn("defraymed_media_generate", tool_names)
+        self.assertIn("defraymed_affective_cope", tool_names)
+
+        # Execute memory store via MCP
+        res_store = server.call_tool("defraymed_memory_store", {
+            "category": "semantic",
+            "key": "mcp_protocol",
+            "content": "Model Context Protocol for local offline tooling",
+            "tags": ["mcp", "tooling"],
+        })
+        self.assertTrue(res_store["success"])
+        self.assertTrue(res_store["sha256"])
+
+        # Execute memory search via MCP
+        res_search = server.call_tool("defraymed_memory_search", {"query": "context protocol"})
+        self.assertTrue(res_search["success"])
+        self.assertGreater(res_search["count"], 0)
+
+        # Execute site scaffold via MCP
+        res_site = server.call_tool("defraymed_scaffold_site", {"site_name": "Field Hub"})
+        self.assertTrue(res_site["success"])
+        self.assertTrue(res_site["sha256"])
+
+        # Execute hardware spec via MCP
+        res_hw = server.call_tool("defraymed_spec_hardware", {"device_name": "Weather Beacon"})
+        self.assertTrue(res_hw["success"])
+        self.assertEqual(res_hw["target_mcu"], "ESP32-S3")
+
+        # Execute coping tool via MCP
+        res_cope = server.call_tool("defraymed_affective_cope", {"text": "I AM DROWNING IN ANXIETY AND PANIC OVER THIS RELEASE!!!"})
+        self.assertTrue(res_cope["success"])
+        self.assertTrue(res_cope["grounding_triggered"])
+        self.assertEqual(res_cope["technique"], "box_breathing")
+
+    def test_master_design_council_deliberation(self):
+        # Create entities for the 5 Master Council personas
+        vesper = self.em.create_entity("vesper-thorne")
+        self.em.add_component(vesper, IdentityComponent(name="Vespera 'Vesper' Thorne", slug="vesper-thorne", archetype="UX-Architect"))
+        self.em.add_component(vesper, PsychologicalComponent(
+            genius="Spatial cognitive ergonomics / 3-second crisis friction",
+            voice="somatic, friction-hunting, grounding",
+            hook="Refuses UI that cannot be operated with one trembling hand",
+            secret="Simulated tremor testing",
+            leak="taps 4-4-4-4 box breathing",
+            contradiction="Designs for mass calm, lives on high alert",
+            council_role="Master of UX Architecture & Coping",
+            kill_switch="Can a stressed human in acute overload navigate this without deciphering an abstraction?",
+        ))
+        self.em.add_component(vesper, TraitVectorComponent(rigor=94, empathy=98, chaos=32, taste=88, speed=82, skepticism=86))
+
+        kael = self.em.create_entity("kael-vance")
+        self.em.add_component(kael, IdentityComponent(name="Kaelen 'Kael' Vance", slug="kael-vance", archetype="UI-Master"))
+        self.em.add_component(kael, PsychologicalComponent(
+            genius="Sub-pixel typographic rhythm / Kelvin spatial glass tokens",
+            voice="wavelength-tuned, geometric, lacquered",
+            hook="Calibrates contrast by starlight and candle flame",
+            secret="Analog ink drafting table",
+            leak="pocket brass calipers",
+            contradiction="Obsesses over digital perfection, trusts brass calipers",
+            council_role="Master of UI Systems & Generative Styling",
+            kill_switch="Does every pixel earn its contrast ratio and 60fps frame budget?",
+        ))
+        self.em.add_component(kael, TraitVectorComponent(rigor=96, empathy=68, chaos=24, taste=99, speed=74, skepticism=89))
+
+        orion = self.em.create_entity("dr-orion-sola")
+        self.em.add_component(orion, IdentityComponent(name="Dr. Orion Sola", slug="dr-orion-sola", archetype="AI-Architect"))
+        self.em.add_component(orion, PsychologicalComponent(
+            genius="Bicameral cognitive routing / AST tool sandboxing",
+            voice="mathematically verified, bicameral, bounded",
+            hook="Traces transformer attention heads in notebook margins",
+            secret="Faraday pouch for all storage",
+            leak="checks token entropy bounds out loud",
+            contradiction="Builds self-reflective loops, forbids recursive self-mod",
+            council_role="Master of LLM & AI Design",
+            kill_switch="Does this prompt call produce deterministic artifacts without cloud leaks?",
+        ))
+        self.em.add_component(orion, TraitVectorComponent(rigor=98, empathy=64, chaos=30, taste=85, speed=88, skepticism=98))
+
+        aria = self.em.create_entity("aria-sterling")
+        self.em.add_component(aria, IdentityComponent(name="Aria 'Hex' Sterling", slug="aria-sterling", archetype="Universal-Builder"))
+        self.em.add_component(aria, PsychologicalComponent(
+            genius="Polymath synthesis across sites, software, IoT BOMs, and -14 LUFS audio",
+            voice="solder-smoke, full-stack, oscilloscope-calibrated",
+            hook="Solders under microscope while mixing reference audio",
+            secret="Solar radio repeater at 14",
+            leak="hums -14 LUFS 440Hz reference pitch",
+            contradiction="Masters digital worlds, judges by thermal dissipation",
+            council_role="Master of Universal Media, Software & Hardware Creation",
+            kill_switch="Can this scaffold generate real working code, valid BOM, and master media in one pass?",
+        ))
+        self.em.add_component(aria, TraitVectorComponent(rigor=92, empathy=70, chaos=62, taste=91, speed=96, skepticism=84))
+
+        zephyr = self.em.create_entity("zephyr-cortex-cruz")
+        self.em.add_component(zephyr, IdentityComponent(name="Zephyr 'Cortex' Cruz", slug="zephyr-cortex-cruz", archetype="Knowledge-Master"))
+        self.em.add_component(zephyr, PsychologicalComponent(
+            genius="MCP server design / 4-tier shared memory / universal content harvesting",
+            voice="networked, hyper-indexed, provenance-obsessed",
+            hook="Caches offline technical internet in backpack SSDs",
+            secret="Remembers genesis SHA-256 hash",
+            leak="mutters hexadecimal digests",
+            contradiction="Ingests all knowledge, speaks in sparse phrases",
+            council_role="Master of Tools, MCP, Universal Ingestion & Shared Memory",
+            kill_switch="Is every document and tool output immutably indexed across all council members?",
+        ))
+        self.em.add_component(zephyr, TraitVectorComponent(rigor=95, empathy=72, chaos=45, taste=86, speed=92, skepticism=91))
+
+        # Run Council Deliberation
+        council_sys = CouncilDeliberationSystem()
+        delib = council_sys.deliberate(self.em, [vesper, kael, orion, aria, zephyr], "Nomad Universal Design, Shared Memory & Tool Ingestion Framework")
+
+        self.assertEqual(len(delib["opinions"]), 5)
+        self.assertGreater(delib["avg_rigor"], 90.0)
+        self.assertGreater(delib["avg_skepticism"], 85.0)
+        self.assertIn("CONSENSUS EARNED", delib["synthesis"])
+
+        # Verify Sovereign API Gateway routing
+        gw = SovereignApiGateway(self.em)
+        health = gw.handle_request("health", {})
+        self.assertEqual(health["status"], "ONLINE")
+        self.assertEqual(health["compute_cost"], "$0.00 / sec")
+
+        site_res = gw.handle_request("create/site", {"site_name": "Gateway Portal"})
+        self.assertTrue(site_res["success"])
+
+        cope_res = gw.handle_request("cope/grounding", {"text": "I am so overwhelmed and terrified"})
+        self.assertTrue(cope_res["success"])
+        self.assertTrue(cope_res["grounding"]["grounding_triggered"])
+
 
 
 if __name__ == "__main__":

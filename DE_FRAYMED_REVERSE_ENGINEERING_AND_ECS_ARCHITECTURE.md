@@ -430,6 +430,10 @@ COMPONENT_MICRO_EMOTION      = 1 << 10  # 0x0400
 COMPONENT_EMPATHY_GROUNDING  = 1 << 11  # 0x0800
 COMPONENT_OBSIDIAN_VAULT     = 1 << 12  # 0x1000
 COMPONENT_RADAR_WOBBLE       = 1 << 13  # 0x2000
+COMPONENT_SHARED_MEMORY      = 1 << 14  # 0x4000
+COMPONENT_CONTENT_HARVESTER  = 1 << 15  # 0x8000
+COMPONENT_MEDIA_CREATION     = 1 << 16  # 0x10000
+COMPONENT_HARDWARE_SPEC      = 1 << 17  # 0x20000
 ```
 
 ### 4.3 Component Definitions
@@ -457,6 +461,11 @@ COMPONENT_RADAR_WOBBLE       = 1 << 13  # 0x2000
 | ObsidianVaultComponent       | vault_path, notes: List[ObsidianNoteRecord], auto_export       |
 | RadarWobbleComponent         | current_radii, target_radii, smoothing_factor, wobble_phase,   |
 |                              | wobble_speed, time_elapsed, canvas_dimensions                  |
+| SharedMemoryComponent        | working_blackboard, episodic_ledger, semantic_concepts,        |
+|                              | semantic_relations, affective_vault, inverted_index, records   |
+| ContentHarvesterComponent    | articles, feed_sources, books, media_catalog                   |
+| MediaCreationComponent       | storyboards, audio_specs, image_prompts, scene_3d_specs        |
+| SoftwareHardwareSpecComponent| site_scaffolds, software_specs, hardware_specs, firmware_cpp  |
 +------------------------------+----------------------------------------------------------------+
 ```
 
@@ -482,6 +491,11 @@ COMPONENT_RADAR_WOBBLE       = 1 << 13  # 0x2000
 | EmpatheticContinuitySystem    | MICRO_EMOTION | EMPATHY_GROUNDING  | Somatic resets & threads |
 | ObsidianVaultLedgerSystem     | MICRO_EMOTION | OBSIDIAN_VAULT     | YAML frontmatter notes   |
 | RadarWobbleSystem             | MICRO_EMOTION | RADAR_WOBBLE       | Low-pass + wobble canvas |
+| SharedMemorySystem            | SHARED_MEMORY                      | 4-tier lattice & search  |
+| UniversalContentSystem        | CONTENT_HARVESTER                  | Ingest web, feeds, books |
+| UniversalCreationSystem       | HARDWARE_SPEC | MEDIA_CREATION     | Scaffolds sites, HW, MCU |
+| LocalMcpServer                | N/A (Broker Hub)                   | Stdio/JSON-RPC MCP Hub   |
+| SovereignApiGateway           | N/A (REST Router)                  | Local REST/JSON-RPC API  |
 +-------------------------------+------------------------------------+--------------------------+
 ```
 

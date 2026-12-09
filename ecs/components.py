@@ -23,6 +23,10 @@ MASK_MICRO_EMOTION     = 1 << 10  # 0x0400
 MASK_EMPATHY_GROUNDING = 1 << 11  # 0x0800
 MASK_OBSIDIAN_VAULT    = 1 << 12  # 0x1000
 MASK_RADAR_WOBBLE      = 1 << 13  # 0x2000
+MASK_SHARED_MEMORY     = 1 << 14  # 0x4000
+MASK_CONTENT_HARVESTER = 1 << 15  # 0x8000
+MASK_MEDIA_CREATION    = 1 << 16  # 0x10000
+MASK_HARDWARE_SPEC     = 1 << 17  # 0x20000
 
 
 @dataclass
@@ -234,4 +238,95 @@ class RadarWobbleComponent(Component):
     primary_color: str = "#d8d3f5"
     stroke_color: str = "#eaff8a"
     smoothing_factor: float = 0.12
+
+
+@dataclass
+class MemoryRecord:
+    """Universal memory unit for the 4-tier shared memory architecture."""
+    record_id: str
+    category: str  # working, episodic, semantic, affective
+    key: str
+    content: str
+    metadata: Dict[str, Any] = field(default_factory=dict)
+    author: str = "system"
+    tags: List[str] = field(default_factory=list)
+    timestamp: float = field(default_factory=time.time)
+    sha256: str = ""
+
+
+@dataclass
+class SemanticRelation:
+    """Directed edge in the shared semantic knowledge graph."""
+    source_concept: str
+    target_concept: str
+    relation: str = "relates_to"
+    weight: float = 1.0
+
+
+@dataclass
+class SharedMemoryComponent(Component):
+    """
+    Unified 4-Tier Shared Memory Architecture for multi-agent councils:
+    1. Working Memory (Blackboard / Scratchpad / Consensus locks)
+    2. Episodic Memory (Chronological hash-chained event timeline)
+    3. Semantic Memory (Concept graph, associative Hebbian links, ontology)
+    4. Affective Memory (Obsidian frontmatter notes & somatic coping states)
+    """
+    BITMASK = MASK_SHARED_MEMORY
+    # Working Blackboard: topic -> List[proposals/notes]
+    working_blackboard: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    # Episodic Ledger: list of chronological records
+    episodic_ledger: List[MemoryRecord] = field(default_factory=list)
+    # Semantic Graph: concept -> properties and concept relations
+    semantic_concepts: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    semantic_relations: List[SemanticRelation] = field(default_factory=list)
+    # Affective Memory: emotion logs, grounding milestones, stress anchors
+    affective_vault: List[Dict[str, Any]] = field(default_factory=list)
+    # Fast Inverted Index: token -> Set[record_id]
+    inverted_index: Dict[str, Set[str]] = field(default_factory=dict)
+    # Memory Record Lookup: record_id -> MemoryRecord
+    records_by_id: Dict[str, MemoryRecord] = field(default_factory=dict)
+
+
+@dataclass
+class HarvestedArticle:
+    url_or_id: str
+    title: str
+    source_type: str  # web, news_rss, book, video_transcript, picture_meta, entertainment
+    content: str
+    author: str = ""
+    summary: str = ""
+    tags: List[str] = field(default_factory=list)
+    timestamp: float = field(default_factory=time.time)
+
+
+@dataclass
+class ContentHarvesterComponent(Component):
+    """Stores harvested external content: web articles, news feeds, book chapters, media metadata."""
+    BITMASK = MASK_CONTENT_HARVESTER
+    articles: List[HarvestedArticle] = field(default_factory=list)
+    feed_sources: List[Dict[str, str]] = field(default_factory=list)
+    books: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    media_catalog: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class MediaCreationComponent(Component):
+    """Manages procedural generation of faceless cinema storyboards, audio specs, and 3D scenes."""
+    BITMASK = MASK_MEDIA_CREATION
+    storyboards: List[Dict[str, Any]] = field(default_factory=list)
+    audio_specs: List[Dict[str, Any]] = field(default_factory=list)
+    image_prompts: List[Dict[str, Any]] = field(default_factory=list)
+    scene_3d_specs: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class SoftwareHardwareSpecComponent(Component):
+    """Stores generated specifications for sites, software architectures, and hardware/IoT/BOMs."""
+    BITMASK = MASK_HARDWARE_SPEC
+    site_scaffolds: List[Dict[str, Any]] = field(default_factory=list)
+    software_specs: List[Dict[str, Any]] = field(default_factory=list)
+    hardware_specs: List[Dict[str, Any]] = field(default_factory=list)
+    firmware_sketches: List[Dict[str, Any]] = field(default_factory=list)
+
 

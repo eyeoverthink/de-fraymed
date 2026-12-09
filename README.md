@@ -12,25 +12,18 @@
 It eliminates dependency on proprietary, closed-source cloud APIs by leveraging **Ollama** and free offline models (Hermes 3, TinyLlama, Gemma, DeepSeek) with **$0.00/second runtime compute spend**.
 
 ### The Five Core Pillars
-1. **Agency:** Intent routing, bicameral reasoning, multi-persona councils, affective baseline profiles, and decentralized persistent DID world agents.
+1. **Agency:** Intent routing, bicameral reasoning, multi-persona councils, Master Design Council (UX, UI, AI, Media, Tools), affective baseline profiles, and decentralized persistent DID world agents.
 2. **Training:** Online Hebbian associative plasticity with emotional intensity modulation, 10-neuropil Drosophila connectome (FlyGNN) with affective neuropil priming, and ternary weight quantization.
-3. **Continuity:** File-first disk memory, Obsidian YAML frontmatter affective logs, append-only cognitive event ledgers, and Ed25519/SHA-256 provenance receipts.
-4. **Tools:** AST-enforced security sandboxing, affective tool execution gating, local MCP (Model Context Protocol) servers, and integrated REA binary/package reverse engineering.
-5. **Media Creation:** Strict Studio vs. Agency decoupling, Three.js 3D PBR worlds, 163-bone/14-speech-shape rigs, deterministic visemes, procedural audio at -14 LUFS, faceless cinema directing, and organic radar wobble geometry.
+3. **Continuity:** 4-Tier Universal Shared Memory Lattice (working blackboard, episodic ledger, semantic knowledge graph, affective Obsidian vault), append-only cognitive event ledgers, and Ed25519/SHA-256 provenance receipts.
+4. **Tools:** AST-enforced security sandboxing, local MCP (Model Context Protocol) server hub, universal content ingestion (web, news feeds, books, video transcripts, picture metadata), local API gateway, and integrated REA binary/package reverse engineering.
+5. **Media Creation:** Full-stack site scaffolder (HTML5/CSS Grid spatial glass), modular software/API scaffolder, hardware IoT/BOM/ESP32 firmware generator, Three.js 3D PBR worlds, 163-bone/14-speech-shape rigs, deterministic visemes, procedural audio at -14 LUFS, faceless cinema directing, and organic radar wobble geometry.
 
 ---
 
-## Master Architecture Document
+## Master Architecture Documents
 
-For the comprehensive technical specification, mathematical algorithms, interworking matrices, and exhaustive technical glossary, read:
-
-👉 **[`DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md`](DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md)**
-
-This document details:
-- Complete reverse-engineering breakdown of `ULTIMATE_AGENT_ARCHITECTURE.md`, `Learning+Agent+Dynamic+Not.tar.gz`, `Verbal+Kit+Hermes+Modelfile.tar.gz`, `Fraymus+Persona+Forge.tar.gz`, `rea-main.zip`, and `obsidian-micro-emotional-detection.html`.
-- Interworking dynamics between all core systems.
-- Categorized glossary of all functions, methods, modules, libraries, and algorithms.
-- Entity-Component System (ECS) data schemas and system processors.
+- 👉 **[`DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md`](DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md)**: Reverse-engineering analysis of all attached systems, interworking dynamics, and exhaustive technical glossary.
+- 👉 **[`docs/MASTER_DESIGN_COUNCIL_AND_GAP_ANALYSIS.md`](docs/MASTER_DESIGN_COUNCIL_AND_GAP_ANALYSIS.md)**: Master Design Council (5 Masters in UX, UI, AI, Media, Tools), gap analysis, 4-tier shared memory architecture, and local MCP server specification.
 
 ---
 
@@ -40,18 +33,25 @@ This document details:
 de-fraymed/
 ├── DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md  # Master architectural specification & glossary
 ├── README.md                                               # Platform overview & quickstart
+├── docs/                                                   # In-depth architectural blueprints
+│   └── MASTER_DESIGN_COUNCIL_AND_GAP_ANALYSIS.md           # Master council, gap analysis & MCP guide
 ├── ecs/                                                    # True Entity-Component System implementation
-│   ├── __init__.py                                         # Package export (32 core ECS types)
+│   ├── __init__.py                                         # Package export (44 core ECS types)
 │   ├── core.py                                             # Entity, Component, System base types & registry
-│   ├── components.py                                       # Component schemas (Identity, Hebbian, FlyGNN, Emotion, etc.)
+│   ├── components.py                                       # Component schemas (Identity, Memory, GNN, Emotion, Specs)
 │   ├── systems.py                                          # Stateless system logic processors
 │   ├── micro_emotion_lexicon.py                            # Offline 7-axis affective lexicon & emoji dictionary
-│   └── test_ecs.py                                         # Unit test verification suite (12 tests)
+│   ├── shared_memory.py                                    # 4-tier shared memory lattice & hybrid search
+│   ├── content_tools.py                                    # Universal content ingestion & site/code/hardware generators
+│   ├── mcp_server.py                                       # Local Model Context Protocol (MCP) server
+│   ├── api_gateway.py                                      # Sovereign local API gateway ($0.00 compute)
+│   └── test_ecs.py                                         # Unit test verification suite (17 tests)
 ├── modelfiles/                                             # Free offline Ollama model definitions
 │   ├── Modelfile.hermes3                                   # Studio/Agency build & orchestration agent
 │   └── Modelfile.tinyllama                                 # Sovereign persona edge agent
-└── personas/                                               # Canon persona definitions & traits
-    └── canon_personas.json                                 # 9 Canon personas with affective profiles
+└── personas/                                               # Persona definitions & council teams
+    ├── canon_personas.json                                 # 14 personas (9 canon + 5 master design personas)
+    └── master_design_council.json                          # Dedicated 5-master design council
 ```
 
 ---
