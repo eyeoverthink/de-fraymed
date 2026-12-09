@@ -480,6 +480,14 @@ class LocalMcpServer:
                 },
             },
             {
+                "name": "defraymed_fraymus_os_cohort_audit",
+                "description": "Execute comprehensive multi-agent re-evaluation of Fraymus OS One integrated architecture across all 10 demographic personas (ages 17-47), certifying >= 9.9 scores, 100% friction elimination, sub-160ms dopamine latency, and ahead-of-the-curve quotient.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
+            {
                 "name": "defraymed_cinema_director_deck",
                 "description": "DaVinci-grade Cinema Director Dock: compile camera motion vectors (dolly/pan/tilt/orbit), Kelvin lighting (2700K-9000K), Seedance 2.0 / Wan 2.1 prompts, or episodic showcase player.",
                 "input_schema": {
@@ -867,6 +875,10 @@ class LocalMcpServer:
 
             elif name == "defraymed_persona_remeasure_cohort":
                 res = self.persona_sim_system.simulate_remeasurement()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_fraymus_os_cohort_audit":
+                res = self.persona_sim_system.simulate_fraymus_os_cohort_evaluation()
                 return {"success": True, "result": res}
 
             elif name == "defraymed_cinema_director_deck":

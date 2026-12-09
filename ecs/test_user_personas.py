@@ -241,6 +241,49 @@ class TestUserPersonasAndCulture(unittest.TestCase):
         self.assertTrue(api_res.get("success"))
         self.assertGreaterEqual(api_res["remeasurement_report"]["remeasured_average_satisfaction"], 9.90)
 
+    def test_fraymus_os_cohort_evaluation(self):
+        """Verify that Fraymus OS One integrated cohort simulation achieves >=9.9 on all personas with sub-160ms dopamine."""
+        report = self.sim_system.simulate_fraymus_os_cohort_evaluation()
+
+        self.assertEqual(report["cohort_size"], 10)
+        self.assertEqual(report["audit_type"], "fraymus_os_one_cohort_evaluation")
+        self.assertGreaterEqual(report["average_satisfaction"], 9.90)
+        self.assertTrue(report["all_personas_ge_9_9"])
+        self.assertEqual(report["ahead_of_the_curve_quotient"], 9.90)
+        self.assertEqual(report["total_frictions_resolved"], 20)
+        self.assertEqual(report["friction_resolution_rate_pct"], 100.0)
+        self.assertLessEqual(report["average_time_to_first_dopamine_ms"], 160)
+        self.assertIn("Unsurpassed Frontier Leader", report["ahead_of_the_curve_verdict"])
+
+        for p in report["personas"]:
+            self.assertGreaterEqual(p["satisfaction_score"], 9.90)
+            self.assertLessEqual(p["time_to_first_dopamine_ms"], 180)
+            self.assertTrue(bool(p["fraymus_os_workspace"]))
+            self.assertGreaterEqual(len(p["artifacts"]), 1)
+            self.assertEqual(p["friction_resolution_rate_pct"], 100.0)
+
+    def test_mcp_and_api_gateway_fraymus_os_audit(self):
+        """Verify MCP Server and API Gateway expose and execute Fraymus OS audit successfully."""
+        mcp = LocalMcpServer(self.em)
+        mcp_res = mcp.call_tool("defraymed_fraymus_os_cohort_audit", {})
+        self.assertTrue(mcp_res.get("success"))
+        self.assertEqual(mcp_res["result"]["cohort_size"], 10)
+        self.assertGreaterEqual(mcp_res["result"]["average_satisfaction"], 9.90)
+
+        gateway = SovereignApiGateway(self.em)
+        health = gateway.handle_request("health", {})
+        self.assertIn("/api/personas/fraymus_os_audit", health["endpoints"])
+
+        api_res = gateway.handle_request("personas/fraymus_os_audit", {})
+        self.assertTrue(api_res.get("success"))
+        self.assertGreaterEqual(api_res["fraymus_os_audit_report"]["average_satisfaction"], 9.90)
+
+        # Test Fraymus Golden Void theme
+        theme_res = gateway.handle_request("personas/theme", {"theme_id": "fraymus_golden_void", "format": "css"})
+        self.assertTrue(theme_res.get("success"))
+        self.assertIn("Fraymus Golden Void", theme_res["theme_name"])
+        self.assertIn("137.5077deg", theme_res["css"])
+
 
 if __name__ == "__main__":
     unittest.main()

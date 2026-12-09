@@ -183,6 +183,7 @@ class SovereignApiGateway:
                     "/api/world_class/benchmark_audit",
                     "/api/personas/simulate",
                     "/api/personas/remeasure",
+                    "/api/personas/fraymus_os_audit",
                     "/api/personas/audit",
                     "/api/personas/theme",
                     "/api/cinema/director",
@@ -365,6 +366,10 @@ class SovereignApiGateway:
         elif ep in ["personas/remeasure", "api/personas/remeasure"]:
             report = self.persona_sim_system.simulate_remeasurement()
             return {"success": True, "remeasurement_report": report}
+
+        elif ep in ["personas/fraymus_os_audit", "api/personas/fraymus_os_audit"]:
+            report = self.persona_sim_system.simulate_fraymus_os_cohort_evaluation()
+            return {"success": True, "fraymus_os_audit_report": report}
 
         elif ep in ["personas/audit", "api/personas/audit", "culture/audit"]:
             audit = self.cultural_benchmark.run_full_cultural_audit()
