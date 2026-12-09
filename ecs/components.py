@@ -9,16 +9,20 @@ from typing import Dict, List, Set, Optional, Tuple, Any
 from .core import Component
 
 # Power-of-two bitmasks
-MASK_IDENTITY       = 1 << 0  # 0x0001
-MASK_PSYCHOLOGY     = 1 << 1  # 0x0002
-MASK_TRAITS         = 1 << 2  # 0x0004
-MASK_HEBBIAN_MEMORY = 1 << 3  # 0x0008
-MASK_FLYGNN_BRAIN   = 1 << 4  # 0x0010
-MASK_MODEL_BINDING  = 1 << 5  # 0x0020
-MASK_TOOL_GRANT     = 1 << 6  # 0x0040
-MASK_RECEIPT_LEDGER = 1 << 7  # 0x0080
-MASK_STUDIO_MEDIA   = 1 << 8  # 0x0100
-MASK_PHYSICS_BODY   = 1 << 9  # 0x0200
+MASK_IDENTITY          = 1 << 0   # 0x0001
+MASK_PSYCHOLOGY        = 1 << 1   # 0x0002
+MASK_TRAITS            = 1 << 2   # 0x0004
+MASK_HEBBIAN_MEMORY    = 1 << 3   # 0x0008
+MASK_FLYGNN_BRAIN      = 1 << 4   # 0x0010
+MASK_MODEL_BINDING     = 1 << 5   # 0x0020
+MASK_TOOL_GRANT        = 1 << 6   # 0x0040
+MASK_RECEIPT_LEDGER    = 1 << 7   # 0x0080
+MASK_STUDIO_MEDIA      = 1 << 8   # 0x0100
+MASK_PHYSICS_BODY      = 1 << 9   # 0x0200
+MASK_MICRO_EMOTION     = 1 << 10  # 0x0400
+MASK_EMPATHY_GROUNDING = 1 << 11  # 0x0800
+MASK_OBSIDIAN_VAULT    = 1 << 12  # 0x1000
+MASK_RADAR_WOBBLE      = 1 << 13  # 0x2000
 
 
 @dataclass
@@ -152,3 +156,82 @@ class PhysicsBodyComponent(Component):
     grounded: bool = True
     ragdoll: bool = False
     energy: float = 80.0
+
+
+@dataclass
+class EmotionTrigger:
+    word: str
+    emotion: str
+    negated: bool = False
+
+
+@dataclass
+class MicroEmotionComponent(Component):
+    """Stores 7-axis emotional scores, normalized distribution, valence, intensity, and triggers."""
+    BITMASK = MASK_MICRO_EMOTION
+    scores: Dict[str, float] = field(default_factory=lambda: {
+        "joy": 0.0, "sadness": 0.0, "anger": 0.0, "fear": 0.0,
+        "surprise": 0.0, "love": 0.0, "anxiety": 0.0
+    })
+    normalized: Dict[str, float] = field(default_factory=lambda: {
+        "joy": 0.14, "sadness": 0.14, "anger": 0.14, "fear": 0.14,
+        "surprise": 0.14, "love": 0.14, "anxiety": 0.14
+    })
+    primary: str = "neutral"
+    secondary: str = "neutral"
+    sentiment: float = 0.0   # Valence a in [-1.0, 1.0]
+    intensity: float = 0.15  # Arousal d in [0.15, 1.0]
+    confidence: float = 0.20 # Confidence c = max(normalized)
+    sarcasm: bool = False
+    triggers: List[EmotionTrigger] = field(default_factory=list)
+    word_count: int = 0
+    history: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class EmpatheticGroundingComponent(Component):
+    """Tracks cross-turn conversational continuity threads and active somatic/grounding protocols."""
+    BITMASK = MASK_EMPATHY_GROUNDING
+    last_trigger: Optional[str] = None
+    prior_trigger: Optional[str] = None
+    continuity_thread: List[str] = field(default_factory=list)
+    grounding_active: bool = False
+    active_technique: Optional[str] = None
+    grounding_count: int = 0
+
+
+@dataclass
+class ObsidianNoteRecord:
+    title: str
+    fingerprint: str
+    primary_emotion: str
+    sentiment: float
+    intensity: float
+    emotions: Dict[str, float]
+    markdown_content: str
+    created_at: float = field(default_factory=time.time)
+    receipt_hash: str = ""
+
+
+@dataclass
+class ObsidianVaultComponent(Component):
+    """Maintains sovereign offline Obsidian markdown notes with full YAML frontmatter."""
+    BITMASK = MASK_OBSIDIAN_VAULT
+    vault_name: str = "Obsidian Micro Vault"
+    notes: List[ObsidianNoteRecord] = field(default_factory=list)
+    tags: List[str] = field(default_factory=lambda: ["emotion", "obsidian", "fraymus", "nomad"])
+
+
+@dataclass
+class RadarWobbleComponent(Component):
+    """Computes animated wobble perturbations, low-pass smoothing, and visual tokens for Studio."""
+    BITMASK = MASK_RADAR_WOBBLE
+    smoothed_scores: Dict[str, float] = field(default_factory=lambda: {
+        "joy": 0.14, "sadness": 0.14, "anger": 0.14, "fear": 0.14,
+        "surprise": 0.14, "love": 0.14, "anxiety": 0.14
+    })
+    wobble_offsets: List[float] = field(default_factory=lambda: [0.0] * 7)
+    primary_color: str = "#d8d3f5"
+    stroke_color: str = "#eaff8a"
+    smoothing_factor: float = 0.12
+

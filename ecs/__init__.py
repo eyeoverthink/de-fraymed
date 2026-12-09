@@ -15,6 +15,12 @@ from .components import (
     ReceiptLedgerComponent,
     StudioMediaComponent,
     PhysicsBodyComponent,
+    EmotionTrigger,
+    MicroEmotionComponent,
+    EmpatheticGroundingComponent,
+    ObsidianNoteRecord,
+    ObsidianVaultComponent,
+    RadarWobbleComponent,
 )
 from .systems import (
     IntentRouterSystem,
@@ -23,6 +29,10 @@ from .systems import (
     FlyGNNNeuromorphicSystem,
     CouncilDeliberationSystem,
     ProvenanceReceiptSystem,
+    MicroEmotionalDetectionSystem,
+    EmpatheticContinuitySystem,
+    ObsidianVaultLedgerSystem,
+    RadarWobbleSystem,
 )
 
 __all__ = [
@@ -42,10 +52,20 @@ __all__ = [
     "ReceiptLedgerComponent",
     "StudioMediaComponent",
     "PhysicsBodyComponent",
+    "EmotionTrigger",
+    "MicroEmotionComponent",
+    "EmpatheticGroundingComponent",
+    "ObsidianNoteRecord",
+    "ObsidianVaultComponent",
+    "RadarWobbleComponent",
     "IntentRouterSystem",
     "HebbianLearningSystem",
     "BabelTranslationSystem",
     "FlyGNNNeuromorphicSystem",
     "CouncilDeliberationSystem",
     "ProvenanceReceiptSystem",
+    "MicroEmotionalDetectionSystem",
+    "EmpatheticContinuitySystem",
+    "ObsidianVaultLedgerSystem",
+    "RadarWobbleSystem",
 ]

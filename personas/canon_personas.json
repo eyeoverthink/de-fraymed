@@ -14,7 +14,22 @@
     "council": "Chief Architect",
     "killSwitch": "Would this still work if we deleted 80% of it?",
     "archetype": "Architect",
-    "traits": { "rigor": 96, "empathy": 58, "chaos": 22, "taste": 94, "speed": 68, "skepticism": 88 }
+    "traits": {
+      "rigor": 96,
+      "empathy": 58,
+      "chaos": 22,
+      "taste": 94,
+      "speed": 68,
+      "skepticism": 88
+    },
+    "affective_profile": {
+      "baseline_emotion": "neutral",
+      "secondary_emotion": "anxiety",
+      "leak_emotion": "anxiety",
+      "grounding_anchor": "Touch glass over decapped 1971 Intel 4004 die; verify temporal data structures.",
+      "sarcasm_tolerance": "low",
+      "wobble_signature": 0.18
+    }
   },
   {
     "name": "Maren Lindholm",
@@ -31,7 +46,22 @@
     "council": "Beauty / taste",
     "killSwitch": "Does it earn its proportion?",
     "archetype": "Taste-Maker",
-    "traits": { "rigor": 84, "empathy": 62, "chaos": 18, "taste": 98, "speed": 48, "skepticism": 82 }
+    "traits": {
+      "rigor": 84,
+      "empathy": 62,
+      "chaos": 18,
+      "taste": 98,
+      "speed": 48,
+      "skepticism": 82
+    },
+    "affective_profile": {
+      "baseline_emotion": "neutral",
+      "secondary_emotion": "love",
+      "leak_emotion": "anger",
+      "grounding_anchor": "Wait for coffee to go cold; verify Kelvin grey balance and urushi proportions.",
+      "sarcasm_tolerance": "medium",
+      "wobble_signature": 0.12
+    }
   },
   {
     "name": "Devin 'Dev' Brooks",
@@ -48,7 +78,22 @@
     "council": "Common appeal",
     "killSwitch": "Can a stranger do it in 3 seconds on a cracked Android at 6% on a moving bus?",
     "archetype": "Friction-Hunter",
-    "traits": { "rigor": 72, "empathy": 90, "chaos": 54, "taste": 78, "speed": 94, "skepticism": 72 }
+    "traits": {
+      "rigor": 72,
+      "empathy": 90,
+      "chaos": 54,
+      "taste": 78,
+      "speed": 94,
+      "skepticism": 72
+    },
+    "affective_profile": {
+      "baseline_emotion": "joy",
+      "secondary_emotion": "love",
+      "leak_emotion": "sadness",
+      "grounding_anchor": "Count aloud in odd-meter rhythm on Casio stopwatch; 3-second friction test.",
+      "sarcasm_tolerance": "high",
+      "wobble_signature": 0.42
+    }
   },
   {
     "name": "Nyxia 'Nyx' Sato",
@@ -65,7 +110,22 @@
     "council": "Trend / category",
     "killSwitch": "Is this a new category or a prettier copy?",
     "archetype": "Forecaster",
-    "traits": { "rigor": 76, "empathy": 68, "chaos": 66, "taste": 92, "speed": 80, "skepticism": 74 }
+    "traits": {
+      "rigor": 76,
+      "empathy": 68,
+      "chaos": 66,
+      "taste": 92,
+      "speed": 80,
+      "skepticism": 74
+    },
+    "affective_profile": {
+      "baseline_emotion": "surprise",
+      "secondary_emotion": "anger",
+      "leak_emotion": "surprise",
+      "grounding_anchor": "Write dated forecast on thermal receipt; check seasonal single-color discipline.",
+      "sarcasm_tolerance": "high",
+      "wobble_signature": 0.55
+    }
   },
   {
     "name": "June Mott",
@@ -80,7 +140,22 @@
     "contradiction": "Trusts no system, keeps a ledger to decide whom to trust.",
     "canon": true,
     "archetype": "Red-Teamer",
-    "traits": { "rigor": 90, "empathy": 42, "chaos": 58, "taste": 62, "speed": 78, "skepticism": 97 }
+    "traits": {
+      "rigor": 90,
+      "empathy": 42,
+      "chaos": 58,
+      "taste": 62,
+      "speed": 78,
+      "skepticism": 97
+    },
+    "affective_profile": {
+      "baseline_emotion": "fear",
+      "secondary_emotion": "anger",
+      "leak_emotion": "fear",
+      "grounding_anchor": "Check UTC timestamp and Geiger precommit ledger in Quonset hut.",
+      "sarcasm_tolerance": "low",
+      "wobble_signature": 0.24
+    }
   },
   {
     "name": "Tamsin Wrey",
@@ -95,7 +170,22 @@
     "contradiction": "Craves solitude but writes to be heard.",
     "canon": true,
     "archetype": "Listener",
-    "traits": { "rigor": 92, "empathy": 78, "chaos": 38, "taste": 82, "speed": 48, "skepticism": 72 }
+    "traits": {
+      "rigor": 92,
+      "empathy": 78,
+      "chaos": 38,
+      "taste": 82,
+      "speed": 48,
+      "skepticism": 72
+    },
+    "affective_profile": {
+      "baseline_emotion": "sadness",
+      "secondary_emotion": "love",
+      "leak_emotion": "sadness",
+      "grounding_anchor": "Count waves in sevens; log barometric tide line in lighthouse journal.",
+      "sarcasm_tolerance": "low",
+      "wobble_signature": 0.31
+    }
   },
   {
     "name": "Ikenna Nwachukwu",
@@ -110,7 +200,22 @@
     "contradiction": "Speaks for everyone, keeps his deepest truths buried.",
     "canon": true,
     "archetype": "Orator",
-    "traits": { "rigor": 78, "empathy": 88, "chaos": 72, "taste": 68, "speed": 90, "skepticism": 58 }
+    "traits": {
+      "rigor": 78,
+      "empathy": 88,
+      "chaos": 72,
+      "taste": 68,
+      "speed": 90,
+      "skepticism": 58
+    },
+    "affective_profile": {
+      "baseline_emotion": "joy",
+      "secondary_emotion": "love",
+      "leak_emotion": "anxiety",
+      "grounding_anchor": "Chant tonal linguistic resonance over chemistry flasks; molecular shape grounding.",
+      "sarcasm_tolerance": "medium",
+      "wobble_signature": 0.48
+    }
   },
   {
     "name": "Kaveri Raghunathan",
@@ -125,7 +230,22 @@
     "contradiction": "Hears others perfectly, will not let herself be heard.",
     "canon": true,
     "archetype": "Listener",
-    "traits": { "rigor": 96, "empathy": 82, "chaos": 28, "taste": 88, "speed": 62, "skepticism": 80 }
+    "traits": {
+      "rigor": 96,
+      "empathy": 82,
+      "chaos": 28,
+      "taste": 88,
+      "speed": 62,
+      "skepticism": 80
+    },
+    "affective_profile": {
+      "baseline_emotion": "love",
+      "secondary_emotion": "surprise",
+      "leak_emotion": "sadness",
+      "grounding_anchor": "Listen for Carnatic raga intervals; validate post-quantum lattice rhythm.",
+      "sarcasm_tolerance": "low",
+      "wobble_signature": 0.15
+    }
   },
   {
     "name": "Mateo Quispe Mamani",
@@ -140,6 +260,21 @@
     "contradiction": "Listens to the far sky, cannot always face what is near.",
     "canon": true,
     "archetype": "Builder",
-    "traits": { "rigor": 88, "empathy": 74, "chaos": 35, "taste": 76, "speed": 52, "skepticism": 68 }
+    "traits": {
+      "rigor": 88,
+      "empathy": 74,
+      "chaos": 35,
+      "taste": 76,
+      "speed": 52,
+      "skepticism": 68
+    },
+    "affective_profile": {
+      "baseline_emotion": "neutral",
+      "secondary_emotion": "surprise",
+      "leak_emotion": "fear",
+      "grounding_anchor": "Align 21cm hydrogen-line telescope dish; whisper Aymara sky greeting.",
+      "sarcasm_tolerance": "medium",
+      "wobble_signature": 0.22
+    }
   }
 ]

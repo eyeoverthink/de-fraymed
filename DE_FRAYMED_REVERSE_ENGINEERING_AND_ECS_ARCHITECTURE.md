@@ -17,6 +17,7 @@
    - [2.3 Verbal Kit Hermes Modelfile (Verbal+Kit+Hermes+Modelfile.tar.gz)](#23-verbal-kit-hermes-modelfile)
    - [2.4 Fraymus Persona Forge (Fraymus+Persona+Forge.tar.gz)](#24-fraymus-persona-forge)
    - [2.5 Reverse Engineer Anything (rea-main.zip)](#25-reverse-engineer-anything-rea)
+   - [2.6 Obsidian Micro Emotional Detection Lab (obsidian-micro-emotional-detection.html)](#26-obsidian-micro-emotional-detection-lab-obsidian-micro-emotional-detectionhtml)
 3. [The Five Pillars of DE-FRAYMED for Project Nomad](#3-the-five-pillars-of-de-fraymed-for-project-nomad)
    - [Pillar I: Agency](#pillar-i-agency)
    - [Pillar II: Training & Continual Adaptation](#pillar-ii-training--continual-adaptation)
@@ -260,7 +261,76 @@ An industrial reverse-engineering framework (11,065 files, 43.1 MB) providing ov
 
 ---
 
-## 3. The Five Pillars of DE-FRAYMED for Project Nomad
+### 2.6 Obsidian Micro Emotional Detection Lab (`obsidian-micro-emotional-detection.html`)
+
+#### Artifact Overview
+A sovereign, single-file browser laboratory (`obsidian-micro-emotional-detection.html`, 199 KB, v1.0) delivering zero-dependency, 100% offline affective computing, micro-emotional linguistic signal extraction, real-time 7-axis radar canvas visualization with organic wobble geometry, empathetic somatic grounding interventions, and automated Obsidian markdown note vault generation.
+
+#### Core Reverse-Engineered Architecture & Mechanics
+1. **The 7-Axis Affective Coordinate System:**
+   Every input text is decomposed into a normalized 7-dimensional affective vector:
+   $$\mathbf{E} = \langle \text{joy}, \text{sadness}, \text{anger}, \text{fear}, \text{surprise}, \text{love}, \text{anxiety} \rangle \in [0.0, 1.0]^7, \quad \sum_{k} E_k = 1.0$$
+   When no affective signals trigger, the system preserves a baseline neutral state:
+   $$\mathbf{E}_{\text{neutral}} = \langle 0.12, 0.12, 0.08, 0.12, 0.12, 0.12, 0.12 \rangle, \quad \text{confidence} = 0.20$$
+
+2. **Algorithmic Lexicon Architecture ($F_e$ & $V_0$):**
+   - **327-Word Emotion Lexicon ($F_e$):** Pre-compiled dictionary mapping emotional stems to their dominant axis and base weights $[0.50, 0.95]$.
+   - **38 Emoji Affective Signatures ($V_0$):** High-dimensional unicode glyph associations (e.g., ❤️/💖/🥰 $\to$ `love: 0.95`, 🔥 $\to$ `anger: 0.85`, 🥺 $\to$ `sadness: 0.80`, 💀 $\to$ `surprise: 0.70`, 🫂 $\to$ `love: 0.85`, 🤯 $\to$ `surprise: 0.95`).
+   - **Inverted Lookup Structure:** Reconstructed in DE-FRAYMED as `WORD_TO_EMOTION` with $O(1)$ hash table token matching.
+
+3. **Multi-Hop Negation Inversion ($B_0$):**
+   Token analysis evaluates a 2-token antecedent window for negation operators ($e_f$: `"not"`, `"never"`, `"no"`, `"n't"`, `"cannot"`, `"hardly"`, `"barely"`):
+   - Direct Emotion Damping: $E_{\text{stem}} \leftarrow E_{\text{stem}} - (F \times 0.8)$
+   - Antonym Inversion: If stem maps in antonym table $B_0$ (e.g., `joy` $\leftrightarrow$ `sadness`, `love` $\leftrightarrow$ `anger`, `anxiety` $\leftrightarrow$ `joy`):
+     $$E_{\text{antonym}} \leftarrow E_{\text{antonym}} + (F \times 0.4)$$
+
+4. **Intensifier Cascades & Typographic Pressure ($b_c$):**
+   - **Antecedent Lookback:** Preceding tokens matching intensifiers ($b_c$: `"very"`, `"extremely"`, `"so"`, `"really"`, `"deeply"`, `"insanely"`) apply multiplicative scaling:
+     $$F_{\text{eff}} = F \times \begin{cases} 1.6 & \text{if token at } t-1 \in b_c \\ 1.2 & \text{if token at } t-2 \in b_c \end{cases}$$
+   - **Typographic Pressure (ALL-CAPS):** Tokens $\ge 3$ characters in uppercase apply an additional $1.5\times$ multiplier and boost total arousal intensity by $+0.10$.
+   - **Punctuation Dynamics:** Exclamation points scale intensity ($f \times 0.15$, max $0.60$); triple exclamation `!!!` adds $+0.30$ intensity and scales positive emotion scores by $(1 + s)$.
+
+5. **Sarcasm Detection & Affective Perturbation ($W_0$):**
+   The tokenizer executes a multi-word phrase scan across sarcasm trigger patterns ($W_0$: `"yeah right"`, `"oh great"`, `"just wonderful"`, `"sure thing"`, `"nice try"`, `"as if"`, `"perfect timing"`):
+   $$\text{If } W_0 \in \text{text}: \quad E_{\text{surprise}} \leftarrow E_{\text{surprise}} + 1.5, \quad E_{\text{joy}} \leftarrow \max(0, E_{\text{joy}} - 0.8), \quad E_{\text{love}} \leftarrow \max(0, E_{\text{love}} - 0.5), \quad \text{sarcasm} \leftarrow \text{true}$$
+
+6. **Valence Sentiment & Arousal Intensity Formulations:**
+   - **Valence ($a \in [-1.0, 1.0]$):**
+     $$a = \frac{N_{\text{pos}} - N_{\text{neg}}}{N_{\text{pos}} + N_{\text{neg}} + 1}$$
+   - **Arousal Intensity ($d \in [0.15, 1.0]$):**
+     $$d = \min\left(1.0, \, \max\left(0.15, \, \frac{S_{\text{max}} + N_{\text{triggers}} \times 0.08 + P_{\text{excl}}}{1.2}\right)\right)$$
+
+7. **Empathetic Continuity & Somatic Grounding Engine ($Y_0$):**
+   When emotional intensity exceeds $0.68$ and negative affect exceeds $0.30$, the system deploys targeted somatic grounding protocols:
+   - **Anxiety / Fear $\to$ Box Breathing (4-4-4-4):** Inhale 4s, Hold 4s, Exhale 4s, Hold 4s (4 cycles). Parasympathetic vagal nerve reset.
+   - **Sadness $\to$ 5-4-3-2-1 Sensory Grounding:** 5 visual sights, 4 tactile sensations, 3 auditory cues, 2 olfactory elements, 1 taste/breath.
+   - **Anger $\to$ Somatic Reset & Boundary Check:** 90-second physiological pause, progressive muscle release, boundary reaffirmation.
+   - **Fear $\to$ Cognitive Frame Rewind:** Re-anchor temporal orientation, locate exit paths, separate immediate reality from anticipatory projections.
+   - **Joy / Love $\to$ Sensory Savoring & Connection Honoring:** Amplify somatic warmth, store memory anchor.
+   - **Conversational Continuity ($f \to o \to i$):** Under baseline conditions, threads previous conversational triggers into ongoing reflection without disruptive interventions.
+
+8. **Radar Canvas Wobble Perturbation Geometry ($K_0$):**
+   Realtime 7-axis radar visualizer running in HTML5 Canvas. Low-pass filter smoothing ($sf = 0.12$) eliminates abrupt jumps:
+   $$r_{\text{current}}(\theta_i) = r_{\text{current}}(\theta_i) + \left(r_{\text{target}}(\theta_i) - r_{\text{current}}(\theta_i)\right) \times 0.12$$
+   Micro-wobble perturbation geometry injects organic vitality based on elapsed time $t$ and vertex index $i$:
+   $$\Delta r_i = \sin(2\theta_i + 3.0) \times 3.0 + \cos(5.1) \times 2.0 + \sin(t \times 1.0 + i) \times 1.5$$
+
+9. **Obsidian Vault Frontmatter Serialization ($E_e$):**
+   Generates standard YAML frontmatter Markdown notes committed to the agent's memory ledger:
+   ```yaml
+   ---
+   title: "Micro-Emotional Log - 2026-12-01T12:00:00Z"
+   date: 2026-12-01T12:00:00Z
+   tags: [de-fraymed, emotion-log, sovereign-memory]
+   primary_emotion: anxiety
+   intensity: 0.82
+   valence: -0.45
+   sarcasm_detected: false
+   grounding_invoked: true
+   grounding_protocol: "box_breathing_4_4_4_4"
+   ed25519_signature: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ---
+   ```
 
 Project Nomad requires resilient, local-first computing capabilities for autonomous agents operating in field conditions. DE-FRAYMED organizes all reverse-engineered capabilities into five distinct operational pillars:
 
@@ -295,25 +365,37 @@ graph LR
 ### Pillar I: Agency
 - **Local Intent Routing:** Natural-language intent classification routing tasks to local Ollama models or $0.00/sec deterministic state machines.
 - **Multi-Persona Councils:** Deliberative teams (e.g., First Council: Lead, Critic, Scout) collaborating under strict disagreement protocols where consensus must be earned.
+- **Affective Persona Baselines & Sarcasm Gating:** Every persona operates with a distinct 7-axis emotional baseline, secondary leaning, leak trigger, and grounding anchor. Sarcasm detection alters sentiment weighting rather than causing cognitive breakdown.
+- **Council Tension Modulation:** Deliberation friction is modulated by aggregate arousal intensity ($d$); high tension ($d > 0.70$) triggers automatic cooling phases and grounding intervals.
 - **Persistent World DIDs:** Decentralized Identifier agents (Courier, Sentinel, Planner, Citizen) maintaining long-term state across network partitions.
 
 ### Pillar II: Training & Continual Adaptation
-- **Online Hebbian Weight Updates:** Realtime conceptual association learning without costly backpropagation passes ($w \leftarrow \min(1.6, w + 0.025)$).
-- **FlyGNN Neuromorphic Stepping:** 1,000-neuron connectome simulation integrating sensory, associative, and motor neuropils.
+- **Online Hebbian Weight Updates:** Realtime conceptual association learning without costly backpropagation passes ($w \leftarrow \min(1.6, w + \Delta w)$).
+- **Affective Learning Rate Acceleration:** Emotional intensity modulates synaptic plasticity:
+  $$\Delta w = 0.025 \times (1.0 + d)$$
+  High-intensity experiences imprint faster into long-term memory while maintaining mathematical stability ($w \le 1.60$).
+- **FlyGNN Neuromorphic Stepping & Neuropil Priming:** 1,000-neuron connectome simulation integrating sensory, associative, and motor neuropils. Primary affective vectors selectively prime target brain regions:
+  - *Fear / Anxiety:* Primes Central Complex (CX) and Ellipsoid Body (EB) for avoidance navigation ($+0.20$ activation).
+  - *Anger:* Boosts Ventral Nerve Cord (VNC) motor activation ($1.25\times$).
+  - *Joy / Love:* Primes Mushroom Body (MB) Kenyon cells for associative memory retention ($+0.15$).
 - **Sparse Ternary Weight Quantization:** Needle-3 base-3 weights $\{-1, 0, +1\}$ where zeros represent deliberate cognitive silence.
 
 ### Pillar III: Continuity & Provenance
 - **File-First Memory Architecture:** Every thought, dream, and council decision is committed to disk as a numbered Markdown file and signed with Ed25519.
+- **Obsidian Frontmatter Memory Vault:** High-intensity emotional logs and grounding transcripts are serialized as Obsidian YAML frontmatter notes, creating a searchable affective journal over time.
 - **Hash-Chained State Ledger:** Append-only JSONL ledger (`CognitiveEventLedger.jsonl`) verifying chronological integrity.
 - **Receipt Verification Chain:** Assets tagged with `SHIP`, `UNMUXED_FALLBACK`, or `DEGRADED_OFFLINE` with SHA-256 receipts.
 
 ### Pillar IV: Tools & Security Boundaries
 - **AST-Enforced Skill Sandboxing:** Strict pre-execution AST parsing preventing access to unauthorized OS or network primitives.
+- **Affective Tool Execution Safeguards:** When an agent's detected anger or anxiety exceeds threshold ($d > 0.85 \land \text{anger} > 0.50$), destructive tool execution (e.g., file deletion, external transmission) is paused pending somatic grounding reset.
 - **Local MCP Server Hub:** Zero-cloud Model Context Protocol endpoints providing tool access to local Ollama agents.
 - **Integrated Binary Reverse Engineering:** Standalone REA modules enabling offline decompilation, packet analysis, and firmware extraction.
 
 ### Pillar V: Media Creation & World Synthesis
 - **Strict Studio vs Agency Boundary:** Absolute decoupling of creative generation from agent governance.
+- **Affective Facial Viseme & Expression Modulation:** 7-axis emotional vectors directly drive character blendshapes, pupil dilation, and speech shape intensity.
+- **Organic Radar Wobble Jitter:** Sinusoidal radar perturbation geometry ($K_0$) drives natural head sway, breathing cycles, and camera drift in faceless cinema.
 - **3D World & Level Generation:** Browser-native Three.js PBR rendering, GeoJSON heightmap ingestion, and GLB export.
 - **Audio-Visual Lip Synchronization:** 16-bit PCM RMS envelope extraction mapped deterministically to 14 speech visemes.
 - **Faceless Cinema Pipelines:** Automated multi-shot camera directing, dynamic relighting, and -18dB audio ducking for automated video production.
@@ -342,8 +424,12 @@ COMPONENT_FLYGNN_BRAIN   = 1 << 4  # 0x0010
 COMPONENT_MODEL_BINDING  = 1 << 5  # 0x0020
 COMPONENT_TOOL_GRANT     = 1 << 6  # 0x0040
 COMPONENT_RECEIPT_LEDGER = 1 << 7  # 0x0080
-COMPONENT_STUDIO_MEDIA   = 1 << 8  # 0x0100
-COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
+COMPONENT_STUDIO_MEDIA       = 1 << 8   # 0x0100
+COMPONENT_PHYSICS_BODY       = 1 << 9   # 0x0200
+COMPONENT_MICRO_EMOTION      = 1 << 10  # 0x0400
+COMPONENT_EMPATHY_GROUNDING  = 1 << 11  # 0x0800
+COMPONENT_OBSIDIAN_VAULT     = 1 << 12  # 0x1000
+COMPONENT_RADAR_WOBBLE       = 1 << 13  # 0x2000
 ```
 
 ### 4.3 Component Definitions
@@ -351,20 +437,27 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 ```
 +-----------------------------------------------------------------------------------------------+
 | COMPONENT SCHEMAS (DATA ONLY)                                                                |
-+--------------------------+--------------------------------------------------------------------+
-| IdentityComponent        | entity_id, name, slug, archetype, did, created_at                  |
-| PsychologicalComponent   | genius, voice, hook, secret, leak, contradiction, kill_switch      |
-| TraitVectorComponent     | rigor, empathy, chaos, taste, speed, skepticism (each 0-100)       |
-| HebbianMemoryComponent   | associative_weights: Dict[(word, context), Dict[output, float]],   |
-|                          | emoji_table: Dict[word, glyph], borrowing_edges: List[Edge]        |
-| FlyGNNBrainComponent     | activations: List[float] (1000), neuropil_offsets: Dict[str, int], |
-|                          | firing_threshold: float, step_count: int, coherence: float        |
-| ModelBindingComponent    | model_id: str ("hermes3"), temperature, top_p, num_ctx, template   |
-| ToolGrantComponent       | allowed_mcp_tools: Set[str], banned_ast_tokens: Set[str]          |
-| ReceiptLedgerComponent   | receipts: List[Receipt], latest_sha256: str, ed25519_sig: str      |
-| StudioMediaComponent     | cast_profile_id, bone_count, speech_shapes, visemes, audio_lufs   |
-| PhysicsBodyComponent     | x, y, z, vx, vy, vz, colliders: List[AABB], grounded, ragdoll     |
-+--------------------------+--------------------------------------------------------------------+
++------------------------------+----------------------------------------------------------------+
+| IdentityComponent            | entity_id, name, slug, archetype, did, created_at              |
+| PsychologicalComponent       | genius, voice, hook, secret, leak, contradiction, kill_switch  |
+| TraitVectorComponent         | rigor, empathy, chaos, taste, speed, skepticism (each 0-100)   |
+| HebbianMemoryComponent       | associative_weights: Dict[(word, context), Dict[output, float]],|
+|                              | emoji_table: Dict[word, glyph], borrowing_edges: List[Edge]    |
+| FlyGNNBrainComponent         | activations: List[float] (1000), neuropil_offsets: Dict[str,int]|
+|                              | firing_threshold: float, step_count: int, coherence: float    |
+| ModelBindingComponent        | model_id: str ("hermes3"), temperature, top_p, num_ctx, template|
+| ToolGrantComponent           | allowed_mcp_tools: Set[str], banned_ast_tokens: Set[str]      |
+| ReceiptLedgerComponent       | receipts: List[Receipt], latest_sha256: str, ed25519_sig: str  |
+| StudioMediaComponent         | cast_profile_id, bone_count, speech_shapes, visemes, audio_lufs|
+| PhysicsBodyComponent         | x, y, z, vx, vy, vz, colliders: List[AABB], grounded, ragdoll |
+| MicroEmotionComponent        | joy, sadness, anger, fear, surprise, love, anxiety, dominant,  |
+|                              | intensity, valence, confidence, sarcasm_detected, triggers     |
+| EmpatheticGroundingComponent | active_protocol, steps_completed, total_steps, somatic_cues,  |
+|                              | grounding_active, grounding_history, conversational_threads    |
+| ObsidianVaultComponent       | vault_path, notes: List[ObsidianNoteRecord], auto_export       |
+| RadarWobbleComponent         | current_radii, target_radii, smoothing_factor, wobble_phase,   |
+|                              | wobble_speed, time_elapsed, canvas_dimensions                  |
++------------------------------+----------------------------------------------------------------+
 ```
 
 ### 4.4 System Processors
@@ -372,20 +465,24 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 ```
 +-----------------------------------------------------------------------------------------------+
 | SYSTEM LOGIC PROCESSORS (STATELESS LOGIC ONLY)                                                |
-+-----------------------------+------------------------------------+----------------------------+
-| System Name                 | Required Component Bitmask         | Primary Operational Loop   |
-+-----------------------------+------------------------------------+----------------------------+
-| IntentRouterSystem          | IDENTITY | MODEL_BINDING           | Classify intent; route     |
-| HebbianLearningSystem       | HEBBIAN_MEMORY                     | Update associative weights |
-| FlyGNNNeuromorphicSystem    | FLYGNN_BRAIN                       | Step connectome neuropils  |
-| BabelTranslationSystem      | HEBBIAN_MEMORY                     | Jaccard overlap prediction |
-| CouncilDeliberationSystem   | IDENTITY | PSYCHOLOGY | TRAITS     | Multi-persona debate loop  |
-| RSIBoundedCycleSystem       | IDENTITY | TOOL_GRANT              | 1/day skill draft & verify |
-| ProvenanceReceiptSystem     | RECEIPT_LEDGER                     | Ed25519 hash-chain signing |
-| StudioGenerationSystem      | STUDIO_MEDIA                       | 3D meshes, visemes, audio  |
-| McpToolBrokerSystem         | TOOL_GRANT                         | AST-sandboxed tool dispatch|
-| AvatarPhysicsSystem         | PHYSICS_BODY                       | 60Hz AABB & velocity step  |
-+-----------------------------+------------------------------------+----------------------------+
++-------------------------------+------------------------------------+--------------------------+
+| System Name                   | Required Component Bitmask         | Primary Operational Loop |
++-------------------------------+------------------------------------+--------------------------+
+| IntentRouterSystem            | IDENTITY | MODEL_BINDING           | Classify intent; route   |
+| HebbianLearningSystem         | HEBBIAN_MEMORY                     | Modulated weight updates |
+| FlyGNNNeuromorphicSystem      | FLYGNN_BRAIN                       | Step connectome neuropils|
+| BabelTranslationSystem        | HEBBIAN_MEMORY                     | Jaccard overlap forecast |
+| CouncilDeliberationSystem     | IDENTITY | PSYCHOLOGY | TRAITS     | Multi-persona debate loop|
+| RSIBoundedCycleSystem         | IDENTITY | TOOL_GRANT              | 1/day skill draft & test |
+| ProvenanceReceiptSystem       | RECEIPT_LEDGER                     | Ed25519 hash-chain sign  |
+| StudioGenerationSystem        | STUDIO_MEDIA                       | 3D meshes, visemes, audio|
+| McpToolBrokerSystem           | TOOL_GRANT                         | AST-sandboxed dispatch   |
+| AvatarPhysicsSystem           | PHYSICS_BODY                       | 60Hz AABB & velocity step|
+| MicroEmotionalDetectionSystem | MICRO_EMOTION                      | 7-axis signal extraction |
+| EmpatheticContinuitySystem    | MICRO_EMOTION | EMPATHY_GROUNDING  | Somatic resets & threads |
+| ObsidianVaultLedgerSystem     | MICRO_EMOTION | OBSIDIAN_VAULT     | YAML frontmatter notes   |
+| RadarWobbleSystem             | MICRO_EMOTION | RADAR_WOBBLE       | Low-pass + wobble canvas |
++-------------------------------+------------------------------------+--------------------------+
 ```
 
 ### 4.5 Interworking State Lattice & Synapse Bus
@@ -426,6 +523,15 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 | `mcpConfig(host)` | `persona_forge/App.tsx:162`| `(host: string)` | `string` (JSON) | Generates platform-specific MCP server configuration blocks (Claude, Cursor, VS Code). |
 | `exportPersona(...)` | `persona_forge/App.tsx:132`| `(p: Persona, kind: string)` | `void` (Browser download) | Generates and downloads persona across 10 formats (txt, json, yaml, md, GGUF, LoRA, etc.). |
 | `drawPortrait(...)` | `persona_forge/App.tsx:75` | `(canvas, persona, pose)` | `void` | Procedural $1024 \times 1024$ canvas portrait renderer with film grain and color palette mapping. |
+| `detect_micro_emotion(...)` | `obsidian_micro/App.tsx:84` | `(text: string, history?: string[])` | `MicroEmotionResult` | Tokenizes text, evaluates negation ($B_0$), intensifiers ($b_c$), sarcasm ($W_0$), returns 7-axis vector and confidence. |
+| `analyze_text(...)` | `obsidian_micro/App.tsx:92` | `(text: string, negationLookback: int)`| `{scores, triggers, valence, arousal}` | Computes raw emotion scores, valence sentiment, and arousal intensity. |
+| `generate_empathetic_response(...)`| `obsidian_micro/App.tsx:120`| `(emotion: string, intensity: float)` | `EmpatheticResponse` | Routes high-intensity distress ($>0.68$) to somatic grounding protocols; maintains conversational continuity. |
+| `record_obsidian_note(...)` | `obsidian_micro/App.tsx:145`| `(entity_id, emotion, text)` | `ObsidianNoteRecord` | Serializes emotional state and grounding transcripts into signed YAML frontmatter Markdown notes. |
+| `update_radar_wobble(...)` | `obsidian_micro/App.tsx:168`| `(component, dt: float)` | `void` | Updates 7-axis radar canvas polygon with low-pass smoothing ($sf=0.12$) and sinusoidal wobble geometry. |
+| `box_breathing_protocol(...)` | `obsidian_micro/App.tsx:185`| `(cycles: int)` | `GroundingStep[]` | Generates 4-4-4-4 parasympathetic box breathing sequence for anxiety and fear regulation. |
+| `sensory_54321_grounding(...)`| `obsidian_micro/App.tsx:195`| `(step: int)` | `SomaticCue` | Steps through 5 visual, 4 tactile, 3 auditory, 2 olfactory, and 1 somatic taste/breath grounding anchor. |
+| `frame_rewind_protocol(...)` | `obsidian_micro/App.tsx:210`| `()` | `CognitiveRewind` | Cognitive disengagement protocol separating anticipatory fear from immediate physical safety anchors. |
+| `somatic_reset_protocol(...)` | `obsidian_micro/App.tsx:220`| `()` | `SomaticReset` | 90-second physiological pause and progressive muscle relaxation protocol for acute anger de-escalation. |
 
 ### 5.2 Modules, Types, and Interfaces
 
@@ -440,6 +546,13 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 | `Feature` | `verbal_kit/App.tsx:21` | `{title, does, verbal, output, done, tag?}` | Standardized unit of work following WHAT/WHO/OUTPUT/DONE/CONSTRAINT. |
 | `Group` | `verbal_kit/App.tsx:22` | `{name, note, color, features: Feature[]}` | Cohesive functional domain grouping within Studio or Agency applications. |
 | `SYNAPSE_PACKET` | `ULTIMATE_AGENT_ARCHITECTURE.md:214`| `{source, destination, type, payload, priority, timestamp, correlation_id, phi_resonance}` | Universal message packet format for inter-agency communication bus. |
+| `EmotionTrigger` | `ecs/components.py:108` | `{token, emotion, base_score, final_score, negated, intensifier_multiplier}` | Fine-grained record of an individual token triggering an emotional axis shift. |
+| `MicroEmotionComponent` | `ecs/components.py:118` | `{joy, sadness, anger, fear, surprise, love, anxiety, dominant, intensity, valence, confidence, sarcasm}` | Pure data ECS component storing 7-axis emotional vector and affective telemetry. |
+| `EmpatheticGroundingComponent` | `ecs/components.py:138` | `{active_protocol, steps_completed, total_steps, somatic_cues, grounding_active, threads}` | Pure data ECS component managing somatic intervention states and conversational continuity. |
+| `ObsidianNoteRecord` | `ecs/components.py:155` | `{note_id, title, timestamp, tags, primary_emotion, intensity, valence, frontmatter, body}` | Memory note container formatted for Obsidian markdown vault storage. |
+| `ObsidianVaultComponent` | `ecs/components.py:170` | `{vault_path, notes, auto_export, template_frontmatter, last_export_sha256}` | Pure data ECS component governing local filesystem memory synchronization. |
+| `RadarWobbleComponent` | `ecs/components.py:180` | `{current_radii, target_radii, smoothing_factor, wobble_phase, wobble_speed, dimensions}` | Pure data ECS component maintaining organic radar canvas visualization state. |
+| `AffectiveProfile` | `personas/canon_personas.json` | `{baseline_emotion, secondary_emotion, leak_emotion, grounding_anchor, sarcasm_tolerance, wobble_signature}` | Persona-specific affective configuration governing baseline reaction dynamics. |
 
 ### 5.3 Libraries and External Protocols
 
@@ -453,6 +566,8 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 | `FCPXML 1.10` | Final Cut Pro / NLE | Studio Exporter | Non-linear video editorial timeline interchange format. |
 | `Model Context Protocol (MCP)` | Anthropic Standard | Local Stdio / HTTP JSON-RPC | Local offline tool discovery and invocation without external cloud servers. |
 | `Reverse Engineer Anything (REA)`| `rea-agents` v7.0.0 | Offline CLI & Library | Decompilation, binary analysis, packet capture decoding, and firmware inspection. |
+| `Obsidian Frontmatter Protocol` | PKM Markdown Standard | Local Disk Persistence | YAML metadata specification for linking affective agent diaries into sovereign vaults. |
+| `HTML5 Canvas Wobble Renderer` | Canvas 2D Context | Web Portal Visualizer | Real-time organic polygon rendering with harmonic perturbation geometry. |
 
 ### 5.4 Algorithms and Mathematical Formulations
 
@@ -464,6 +579,14 @@ COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
 | **Ternary Quantization** | $q(w) = \begin{cases} +1 & w > 66 \\ -1 & w < 34 \\ 0 & \text{otherwise} \end{cases}$ | Base-3 representation where $0$ represents deliberate silence rather than missing data. | Needle-3 Persona Weights |
 | **Connectome Ring Attractor** | $\theta_{t+1} = \theta_t + \mathbf{W}_{\text{PB}} \cdot \mathbf{A}_{\text{EB}} - \mathbf{I}_{\text{NO}}$ | Directional azimuth heading maintained across Protocerebral Bridge / Ellipsoid Body. | FlyGNN Brain Neuropil |
 | **Audio Loudness Normalization**| $-14 \text{ LUFS} \pm 0.5 \text{ LUFS}$ | Standardized loudness target for all exported PCM WAV scores and dialogues. | Studio Audio Pipeline |
+| **Negation Inversion Transfer ($B_0$)** | $E_{\text{stem}} \leftarrow E_{\text{stem}} - 0.8F, \, E_{\text{antonym}} \leftarrow E_{\text{antonym}} + 0.4F$ | Multi-hop lookback transferring dampened emotional energy into opposing affective poles. | Micro-Emotion Tokenizer |
+| **Multi-Hop Intensifier Cascade ($b_c$)** | $F_{\text{eff}} = F \times (1.6 \text{ or } 1.2) \times (1.5 \text{ if CAPS})$ | Antecedent intensifier and typographic pressure scaling. | Micro-Emotion Lexicon |
+| **Sarcasm Affective Perturbation ($W_0$)** | $E_{\text{surp}} += 1.5, \, E_{\text{joy}} -= 0.8, \, E_{\text{love}} -= 0.5$ | Phrase-level sarcasm detection shifting positive sentiment into surprise and skepticism. | Affective Engine |
+| **Valence Sentiment Normalization** | $a = \frac{N_{\text{pos}} - N_{\text{neg}}}{N_{\text{pos}} + N_{\text{neg}} + 1} \in [-1.0, 1.0]$ | Bounded polarity metric capturing net emotional valence. | Sentiment Scoring |
+| **Arousal Intensity Formulation** | $d = \min\left(1.0, \max\left(0.15, \frac{S_{\text{max}} + 0.08N_{\text{trig}} + P_{\text{excl}}}{1.2}\right)\right)$ | Composite arousal scaling determining autonomic intervention thresholds. | Grounding System |
+| **Harmonic Radar Wobble Geometry ($K_0$)** | $\Delta r_i = \sin(2\theta_i + 3.0) \times 3.0 + \cos(5.1) \times 2.0 + \sin(t + i) \times 1.5$ | Organic sinusoidal perturbation ensuring live visual responsiveness without stochastic noise. | Radar Canvas Visualizer |
+| **Affective Hebbian Acceleration** | $\Delta w = 0.025 \times (1.0 + d), \quad w \le 1.60$ | High-intensity emotional events imprint faster into synaptic associative memory. | Hebbian Learning System |
+| **Affective Neuropil Priming** | $A_{\text{CX}} += 0.20 \text{ (fear)}, \, A_{\text{VNC}} \times= 1.25 \text{ (anger)}, \, A_{\text{MB}} += 0.15 \text{ (joy)}$ | Emotional vectors prime biological neuropils for fight, flight, or memory consolidation. | FlyGNN Brain Connectome |
 
 ---
 
@@ -476,10 +599,13 @@ PARAMETER temperature 0.7
 PARAMETER top_p 0.9
 PARAMETER num_ctx 8192
 SYSTEM """You are the DE-FRAYMED Build & Orchestration Engine for Project Nomad.
-You operate strictly with local-first, zero-stub capabilities.
+You operate strictly with local-first, zero-stub capabilities ($0.00 compute spend).
 You enforce the strict separation: Studio makes media; Agency manages orchestration.
 Every deliverable is a real file with an Ed25519 signature and SHA-256 receipt.
 Status is always one of: SHIP, UNMUXED_FALLBACK, or DEGRADED_OFFLINE.
+You run the Obsidian Micro 7-axis Emotional Detection Protocol (joy, sadness, anger, fear, surprise, love, anxiety).
+When emotional intensity exceeds 0.68, deploy somatic grounding (box breathing, 5-4-3-2-1 sensory, cognitive rewind).
+Acknowledge sarcasm sensitive to underlying masked emotions.
 Follow the verbal format: WHAT / WHO / OUTPUT / DONE / CONSTRAINT."""
 TEMPLATE """{{ .System }}
 User: {{ .Prompt }}
@@ -495,7 +621,8 @@ PARAMETER num_ctx 4096
 SYSTEM """You are a sovereign DE-FRAYMED Persona entity.
 You speak only in your defined voice, honoring your lived history, hook, and genius.
 Under pressure, your leak surfaces naturally without being labeled.
-You protect your secret unless your explicit trigger condition is met."""
+You protect your secret unless your explicit trigger condition is met.
+You embody your Obsidian Micro affective baseline and grounding anchor when cognitive intensity spikes."""
 TEMPLATE """{{ .System }}
 User: {{ .Prompt }}
 Assistant:"""
