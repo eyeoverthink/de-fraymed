@@ -33,6 +33,14 @@ from .components import (
     WorldClassTrendsComponent,
     WorldClassTriggersComponent,
     WorldClassPitchesComponent,
+    CinemaStudioDirectorComponent,
+    MultiReferenceLockerComponent,
+    Spatial3DPrintComponent,
+)
+from .creative_studio import (
+    CinemaStudioDirectorDeck,
+    MultiReferenceIdentityLocker,
+    SpatialTopology3DPrintEngine,
 )
 
 
@@ -41,11 +49,17 @@ def _sha256(data: str) -> str:
 
 
 # ==============================================================================
-# 1. CREATIVE TOOLS ENGINE (Figma, Firefly, Runway, Canva, Blender)
+# 1. CREATIVE TOOLS ENGINE (Figma, Firefly, Runway, Canva, Blender, DaVinci, Tripo, OpenArt)
 # ==============================================================================
 
 class CreativeToolsEngine(System):
     REQUIRED_MASK = WorldClassCreativeComponent.BITMASK
+
+    def __init__(self):
+        super().__init__()
+        self.director_deck = CinemaStudioDirectorDeck()
+        self.reference_locker = MultiReferenceIdentityLocker()
+        self.spatial_3d_engine = SpatialTopology3DPrintEngine()
 
     def generate_vector_svg(
         self,
@@ -254,6 +268,119 @@ class CreativeToolsEngine(System):
             comp.pbr_scene_graphs.append(scene)
 
         return scene
+
+    def compile_cinema_motion_prompt(
+        self,
+        em: Optional[EntityManager],
+        entity: Optional[Entity],
+        base_prompt: str,
+        engine: str = "seedance_2.0_fast",
+        camera_vector: str = "dolly_in",
+        kelvin_temperature: int = 4200,
+        aspect_ratio: str = "2.39:1",
+        duration_sec: float = 4.0,
+        resolution: str = "1080p",
+        lut_look: str = "east_end_noir"
+    ) -> Dict[str, Any]:
+        """Compiles camera motion vectors, Kelvin lighting, and LUT looks for Seedance/Wan engines."""
+        spec = self.director_deck.compile_motion_prompt(
+            base_prompt=base_prompt,
+            engine=engine,
+            camera_vector=camera_vector,
+            kelvin_temperature=kelvin_temperature,
+            aspect_ratio=aspect_ratio,
+            duration_sec=duration_sec,
+            resolution=resolution,
+            lut_look=lut_look
+        )
+        if em and entity and em.has_component(entity, CinemaStudioDirectorComponent.BITMASK):
+            comp: CinemaStudioDirectorComponent = em.get_component(entity, CinemaStudioDirectorComponent.BITMASK)
+            comp.motion_prompts.append(spec)
+        return spec
+
+    def create_episodic_showcase(
+        self,
+        em: Optional[EntityManager],
+        entity: Optional[Entity],
+        series_title: str,
+        genre: str,
+        logline: str,
+        episodes: List[Dict[str, Any]],
+        creator_name: str = "Vaughn D. Scott"
+    ) -> Dict[str, Any]:
+        """Creates a DaVinci TV style streaming episodic showcase with narrative metadata and episode cards."""
+        return self.director_deck.create_episodic_showcase(
+            em=em,
+            entity=entity,
+            series_title=series_title,
+            genre=genre,
+            logline=logline,
+            episodes=episodes,
+            creator_name=creator_name
+        )
+
+    def allocate_reference_slots(
+        self,
+        em: Optional[EntityManager],
+        entity: Optional[Entity],
+        character_name: str,
+        face_spec: Dict[str, Any],
+        costume_spec: Dict[str, Any],
+        world_spec: Optional[Dict[str, Any]] = None,
+        style_spec: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """Allocates OpenArt-grade 14-slot visual reference matrix for character and world persistence."""
+        return self.reference_locker.allocate_reference_slots(
+            em=em,
+            entity=entity,
+            character_name=character_name,
+            face_spec=face_spec,
+            costume_spec=costume_spec,
+            world_spec=world_spec,
+            style_spec=style_spec
+        )
+
+    def inspect_3d_mesh_topology(
+        self,
+        em: Optional[EntityManager],
+        entity: Optional[Entity],
+        model_name: str = "Ice Wolf 3D Model",
+        faces: int = 4907326,
+        vertices: int = 2576064,
+        topology_type: str = "Triangle",
+        bounding_box_mm: Tuple[float, float, float] = (142.5, 185.0, 120.2)
+    ) -> Dict[str, Any]:
+        """Analyzes Tripo-grade 3D mesh polygon density, vertex topology, and surface manifold status."""
+        return self.spatial_3d_engine.inspect_mesh_topology(
+            em=em,
+            entity=entity,
+            model_name=model_name,
+            faces=faces,
+            vertices=vertices,
+            topology_type=topology_type,
+            bounding_box_mm=bounding_box_mm
+        )
+
+    def validate_3d_printability(
+        self,
+        em: Optional[EntityManager],
+        entity: Optional[Entity],
+        topology_report: Dict[str, Any],
+        nozzle_size_mm: float = 0.4,
+        layer_height_mm: float = 0.16,
+        infill_percentage: int = 15,
+        material_type: str = "PLA"
+    ) -> Dict[str, Any]:
+        """Validates watertight integrity, minimum wall thickness, and filament consumption for physical fabrication."""
+        return self.spatial_3d_engine.validate_3d_printability(
+            em=em,
+            entity=entity,
+            topology_report=topology_report,
+            nozzle_size_mm=nozzle_size_mm,
+            layer_height_mm=layer_height_mm,
+            infill_percentage=infill_percentage,
+            material_type=material_type
+        )
 
 
 # ==============================================================================

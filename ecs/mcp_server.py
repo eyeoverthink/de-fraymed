@@ -32,6 +32,9 @@ from .components import (
     WorldClassTrendsComponent,
     WorldClassTriggersComponent,
     WorldClassPitchesComponent,
+    CinemaStudioDirectorComponent,
+    MultiReferenceLockerComponent,
+    Spatial3DPrintComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -51,6 +54,11 @@ from .world_class_engines import (
     TrendsEngine,
     TriggersAutomationEngine,
     PitchesEngine,
+)
+from .creative_studio import (
+    CinemaStudioDirectorDeck,
+    MultiReferenceIdentityLocker,
+    SpatialTopology3DPrintEngine,
 )
 from .world_class_council import WorldClassCouncilSystem
 from .user_personas import (
@@ -84,6 +92,9 @@ class LocalMcpServer:
         self.em.add_component(self.root_entity, WorldClassTrendsComponent())
         self.em.add_component(self.root_entity, WorldClassTriggersComponent())
         self.em.add_component(self.root_entity, WorldClassPitchesComponent())
+        self.em.add_component(self.root_entity, CinemaStudioDirectorComponent())
+        self.em.add_component(self.root_entity, MultiReferenceLockerComponent())
+        self.em.add_component(self.root_entity, Spatial3DPrintComponent())
 
         # Instantiate systems
         self.shared_mem_system = SharedMemorySystem()
@@ -93,6 +104,9 @@ class LocalMcpServer:
         self.empathy_system = EmpatheticContinuitySystem()
         self.council_system = CouncilDeliberationSystem()
         self.creative_engine = CreativeToolsEngine()
+        self.director_deck = CinemaStudioDirectorDeck()
+        self.reference_locker = MultiReferenceIdentityLocker()
+        self.spatial_3d_engine = SpatialTopology3DPrintEngine()
         self.ai_app_engine = AiInAppEngine()
         self.agentic_engine = AgenticSoftwareEngine()
         self.dev_tools_engine = DevToolsEngine()
@@ -429,6 +443,60 @@ class LocalMcpServer:
                     "properties": {},
                 },
             },
+            {
+                "name": "defraymed_cinema_director_deck",
+                "description": "DaVinci-grade Cinema Director Dock: compile camera motion vectors (dolly/pan/tilt/orbit), Kelvin lighting (2700K-9000K), Seedance 2.0 / Wan 2.1 prompts, or episodic showcase player.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["motion_prompt", "episodic_showcase", "export_player"], "default": "motion_prompt"},
+                        "prompt": {"type": "string", "default": "Cinematic sequence on London cobblestones"},
+                        "engine": {"type": "string", "enum": ["seedance_2.0_fast", "wan_2.1_offline"], "default": "seedance_2.0_fast"},
+                        "camera_vector": {"type": "string", "enum": ["pan_left", "pan_right", "tilt_up", "tilt_down", "dolly_in", "dolly_out", "crane_up", "orbit_clockwise", "handheld_indie", "fpv_drone"], "default": "dolly_in"},
+                        "kelvin": {"type": "integer", "default": 4200},
+                        "aspect_ratio": {"type": "string", "enum": ["2.39:1", "16:9", "9:16", "4:3", "1:1"], "default": "2.39:1"},
+                        "duration_sec": {"type": "number", "default": 4.0},
+                        "lut_look": {"type": "string", "enum": ["east_end_noir", "technicolor_vibrant", "neo_tokyo_cyber", "sovereign_terminal"], "default": "east_end_noir"},
+                        "series_title": {"type": "string", "default": "The Siblings of Bethnal Green"},
+                        "genre": {"type": "string", "default": "Crime, Drama, Thriller"},
+                        "logline": {"type": "string", "default": "In 1960s East End London, siblings build an empire on loyalty and fear."},
+                        "episodes": {"type": "array", "items": {"type": "object"}},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_multi_reference_locker",
+                "description": "OpenArt-grade 14-slot visual reference matrix for character face/hair/costume locks, world lighting, and style conditioning (steampunk anime, ink sketch).",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["allocate_slots", "compile_prompt"], "default": "allocate_slots"},
+                        "character_name": {"type": "string", "default": "Arthur_Pendleton"},
+                        "face_spec": {"type": "object"},
+                        "costume_spec": {"type": "object"},
+                        "world_spec": {"type": "object"},
+                        "style_spec": {"type": "object"},
+                        "shot_action": {"type": "string", "default": "stepping out of a steam tram into rain"},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_spatial_3d_print_inspector",
+                "description": "Tripo3D-grade 3D mesh topology inspection (faces, vertices, manifold), PBR preview spheres, physical 3D print check, and standalone turntable viewer.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["inspect_topology", "validate_printability", "export_turntable"], "default": "inspect_topology"},
+                        "model_name": {"type": "string", "default": "Ice Wolf 3D Model"},
+                        "faces": {"type": "integer", "default": 4907326},
+                        "vertices": {"type": "integer", "default": 2576064},
+                        "topology_type": {"type": "string", "default": "Triangle"},
+                        "bounding_box_mm": {"type": "array", "items": {"type": "number"}, "default": [142.5, 185.0, 120.2]},
+                        "material": {"type": "string", "default": "PLA"},
+                        "nozzle_size_mm": {"type": "number", "default": 0.4},
+                    },
+                },
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -677,6 +745,111 @@ class LocalMcpServer:
 
             elif name == "defraymed_persona_remeasure_cohort":
                 res = self.persona_sim_system.simulate_remeasurement()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_cinema_director_deck":
+                action = arguments.get("action", "motion_prompt")
+                if action == "motion_prompt":
+                    res = self.director_deck.compile_motion_prompt(
+                        base_prompt=arguments.get("prompt", "Cinematic shot"),
+                        engine=arguments.get("engine", "seedance_2.0_fast"),
+                        camera_vector=arguments.get("camera_vector", "dolly_in"),
+                        kelvin_temperature=arguments.get("kelvin", 4200),
+                        aspect_ratio=arguments.get("aspect_ratio", "2.39:1"),
+                        duration_sec=arguments.get("duration_sec", 4.0),
+                        lut_look=arguments.get("lut_look", "east_end_noir")
+                    )
+                elif action == "episodic_showcase":
+                    res = self.director_deck.create_episodic_showcase(
+                        em=self.em,
+                        entity=self.root_entity,
+                        series_title=arguments.get("series_title", "The Siblings of Bethnal Green"),
+                        genre=arguments.get("genre", "Crime, Drama, Thriller"),
+                        logline=arguments.get("logline", "1960s East End London crime drama."),
+                        episodes=arguments.get("episodes", [
+                            {"title": "Pilot: Blood & Cobblestones", "duration": "4:20", "shots": 8},
+                            {"title": "Act II: The Blind Tiger", "duration": "5:15", "shots": 12}
+                        ])
+                    )
+                else:  # export_player
+                    showcase = self.director_deck.create_episodic_showcase(
+                        em=self.em,
+                        entity=self.root_entity,
+                        series_title=arguments.get("series_title", "The Siblings of Bethnal Green"),
+                        genre=arguments.get("genre", "Crime, Drama, Thriller"),
+                        logline=arguments.get("logline", "1960s East End London crime drama."),
+                        episodes=arguments.get("episodes", [{"title": "Pilot: Blood & Cobblestones", "duration": "4:20", "shots": 8}])
+                    )
+                    motion = self.director_deck.compile_motion_prompt(
+                        base_prompt=arguments.get("prompt", "Cinematic push-in shot"),
+                        engine=arguments.get("engine", "seedance_2.0_fast")
+                    )
+                    html = self.director_deck.export_cinema_player_html(showcase, motion)
+                    res = {"series_title": showcase["series_title"], "html": html, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_multi_reference_locker":
+                action = arguments.get("action", "allocate_slots")
+                char_name = arguments.get("character_name", "Arthur_Pendleton")
+                if action == "allocate_slots":
+                    face = arguments.get("face_spec", {"facial_structure": "Angular jawline, piercing hazel eyes", "hair_style": "Wavy textured dark hair"})
+                    costume = arguments.get("costume_spec", {"coat": "Vintage double-breasted tweed trench coat", "accessory": "Circular amber-tinted wireframe sunglasses"})
+                    world = arguments.get("world_spec", {"setting": "Victorian Steampunk Neo-London", "architecture": "Cobblestone alleys and brass clocktowers"})
+                    style = arguments.get("style_spec", {"style_name": "Retro Steampunk Anime", "linework": "Crisp dynamic ink linework"})
+                    res = self.reference_locker.allocate_reference_slots(
+                        em=self.em,
+                        entity=self.root_entity,
+                        character_name=char_name,
+                        face_spec=face,
+                        costume_spec=costume,
+                        world_spec=world,
+                        style_spec=style
+                    )
+                else:  # compile_prompt
+                    record = self.reference_locker.allocate_reference_slots(
+                        em=self.em,
+                        entity=self.root_entity,
+                        character_name=char_name,
+                        face_spec=arguments.get("face_spec", {}),
+                        costume_spec=arguments.get("costume_spec", {})
+                    )
+                    res = self.reference_locker.compile_conditioned_prompt(
+                        reference_record=record,
+                        shot_action=arguments.get("shot_action", "stepping out of a steam tram into rain")
+                    )
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_spatial_3d_print_inspector":
+                action = arguments.get("action", "inspect_topology")
+                model_name = arguments.get("model_name", "Ice Wolf 3D Model")
+                faces = arguments.get("faces", 4907326)
+                vertices = arguments.get("vertices", 2576064)
+                poly_type = arguments.get("topology_type", "Triangle")
+                bbox = tuple(arguments.get("bounding_box_mm", [142.5, 185.0, 120.2]))
+                
+                topo = self.spatial_3d_engine.inspect_mesh_topology(
+                    em=self.em,
+                    entity=self.root_entity,
+                    model_name=model_name,
+                    faces=faces,
+                    vertices=vertices,
+                    topology_type=poly_type,
+                    bounding_box_mm=bbox
+                )
+                if action == "inspect_topology":
+                    res = topo
+                elif action == "validate_printability":
+                    res = self.spatial_3d_engine.validate_3d_printability(
+                        em=self.em,
+                        entity=self.root_entity,
+                        topology_report=topo,
+                        nozzle_size_mm=arguments.get("nozzle_size_mm", 0.4),
+                        material_type=arguments.get("material", "PLA")
+                    )
+                else:  # export_turntable
+                    print_audit = self.spatial_3d_engine.validate_3d_printability(self.em, self.root_entity, topo)
+                    html = self.spatial_3d_engine.export_turntable_viewer_html(topo, print_audit)
+                    res = {"model_name": model_name, "html": html, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
                 return {"success": True, "result": res}
 
             else:

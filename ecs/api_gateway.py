@@ -29,6 +29,9 @@ from .components import (
     WorldClassTrendsComponent,
     WorldClassTriggersComponent,
     WorldClassPitchesComponent,
+    CinemaStudioDirectorComponent,
+    MultiReferenceLockerComponent,
+    Spatial3DPrintComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -37,6 +40,11 @@ from .systems import (
     EmpatheticContinuitySystem,
     CouncilDeliberationSystem,
     IntentRouterSystem,
+)
+from .creative_studio import (
+    CinemaStudioDirectorDeck,
+    MultiReferenceIdentityLocker,
+    SpatialTopology3DPrintEngine,
 )
 from .world_class_engines import (
     CreativeToolsEngine,
@@ -82,6 +90,9 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, WorldClassTrendsComponent())
         self.em.add_component(self.gateway_entity, WorldClassTriggersComponent())
         self.em.add_component(self.gateway_entity, WorldClassPitchesComponent())
+        self.em.add_component(self.gateway_entity, CinemaStudioDirectorComponent())
+        self.em.add_component(self.gateway_entity, MultiReferenceLockerComponent())
+        self.em.add_component(self.gateway_entity, Spatial3DPrintComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -92,6 +103,9 @@ class SovereignApiGateway:
         self.empathy_sys = EmpatheticContinuitySystem()
         self.council_sys = CouncilDeliberationSystem()
         self.creative_engine = CreativeToolsEngine()
+        self.director_deck = CinemaStudioDirectorDeck()
+        self.reference_locker = MultiReferenceIdentityLocker()
+        self.spatial_3d_engine = SpatialTopology3DPrintEngine()
         self.ai_app_engine = AiInAppEngine()
         self.agentic_engine = AgenticSoftwareEngine()
         self.dev_tools_engine = DevToolsEngine()
@@ -133,6 +147,9 @@ class SovereignApiGateway:
                     "/api/personas/remeasure",
                     "/api/personas/audit",
                     "/api/personas/theme",
+                    "/api/cinema/director",
+                    "/api/studio/reference_locker",
+                    "/api/studio/spatial_3d_print",
                 ],
             }
 
@@ -322,6 +339,103 @@ class SovereignApiGateway:
                 css = export_theme_css(theme_id)
                 return {"success": True, "theme_id": theme_id, "theme_name": theme_spec["name"], "css": css}
             return {"success": True, "theme_id": theme_id, "theme": theme_spec}
+
+        elif ep in ["cinema/director", "api/cinema/director"]:
+            action = payload.get("action", "motion_prompt")
+            if action == "motion_prompt":
+                res = self.director_deck.compile_motion_prompt(
+                    base_prompt=payload.get("prompt", "Cinematic street scene"),
+                    engine=payload.get("engine", "seedance_2.0_fast"),
+                    camera_vector=payload.get("camera_vector", "dolly_in"),
+                    kelvin_temperature=payload.get("kelvin", 4200),
+                    aspect_ratio=payload.get("aspect_ratio", "2.39:1"),
+                    duration_sec=payload.get("duration_sec", 4.0),
+                    lut_look=payload.get("lut_look", "east_end_noir")
+                )
+            elif action == "episodic_showcase":
+                res = self.director_deck.create_episodic_showcase(
+                    em=self.em,
+                    entity=self.gateway_entity,
+                    series_title=payload.get("series_title", "The Siblings of Bethnal Green"),
+                    genre=payload.get("genre", "Crime, Drama, Thriller"),
+                    logline=payload.get("logline", "In 1960s East End London, siblings build an empire on loyalty and fear."),
+                    episodes=payload.get("episodes", [
+                        {"title": "Pilot: Blood & Cobblestones", "duration": "4:20", "shots": 8}
+                    ])
+                )
+            else:
+                showcase = self.director_deck.create_episodic_showcase(
+                    em=self.em,
+                    entity=self.gateway_entity,
+                    series_title=payload.get("series_title", "The Siblings of Bethnal Green"),
+                    genre=payload.get("genre", "Crime, Drama, Thriller"),
+                    logline=payload.get("logline", "In 1960s East End London, siblings build an empire on loyalty and fear."),
+                    episodes=payload.get("episodes", [{"title": "Pilot: Blood & Cobblestones", "duration": "4:20", "shots": 8}])
+                )
+                motion = self.director_deck.compile_motion_prompt(base_prompt="Low angle push-in shot")
+                html = self.director_deck.export_cinema_player_html(showcase, motion)
+                res = {"series_title": showcase["series_title"], "html": html}
+            return {"success": True, "cinema_director": res}
+
+        elif ep in ["studio/reference_locker", "api/studio/reference_locker"]:
+            action = payload.get("action", "allocate_slots")
+            char_name = payload.get("character_name", "Arthur_Pendleton")
+            if action == "allocate_slots":
+                res = self.reference_locker.allocate_reference_slots(
+                    em=self.em,
+                    entity=self.gateway_entity,
+                    character_name=char_name,
+                    face_spec=payload.get("face_spec", {"facial_structure": "Strong jawline", "hair_style": "Wavy textured"}),
+                    costume_spec=payload.get("costume_spec", {"coat": "Vintage double-breasted coat", "accessory": "Round wireframe glasses"}),
+                    world_spec=payload.get("world_spec", {"setting": "Victorian Neo-London"}),
+                    style_spec=payload.get("style_spec", {"style_name": "Retro Steampunk Anime"})
+                )
+            else:
+                record = self.reference_locker.allocate_reference_slots(
+                    em=self.em,
+                    entity=self.gateway_entity,
+                    character_name=char_name,
+                    face_spec=payload.get("face_spec", {}),
+                    costume_spec=payload.get("costume_spec", {})
+                )
+                res = self.reference_locker.compile_conditioned_prompt(
+                    reference_record=record,
+                    shot_action=payload.get("shot_action", "looking out into the rain")
+                )
+            return {"success": True, "reference_locker": res}
+
+        elif ep in ["studio/spatial_3d_print", "api/studio/spatial_3d_print"]:
+            action = payload.get("action", "inspect_topology")
+            model_name = payload.get("model_name", "Ice Wolf 3D Model")
+            faces = payload.get("faces", 4907326)
+            vertices = payload.get("vertices", 2576064)
+            poly_type = payload.get("topology_type", "Triangle")
+            bbox = tuple(payload.get("bounding_box_mm", [142.5, 185.0, 120.2]))
+
+            topo = self.spatial_3d_engine.inspect_mesh_topology(
+                em=self.em,
+                entity=self.gateway_entity,
+                model_name=model_name,
+                faces=faces,
+                vertices=vertices,
+                topology_type=poly_type,
+                bounding_box_mm=bbox
+            )
+            if action == "inspect_topology":
+                res = topo
+            elif action == "validate_printability":
+                res = self.spatial_3d_engine.validate_3d_printability(
+                    em=self.em,
+                    entity=self.gateway_entity,
+                    topology_report=topo,
+                    nozzle_size_mm=payload.get("nozzle_size_mm", 0.4),
+                    material_type=payload.get("material", "PLA")
+                )
+            else:
+                print_audit = self.spatial_3d_engine.validate_3d_printability(self.em, self.gateway_entity, topo)
+                html = self.spatial_3d_engine.export_turntable_viewer_html(topo, print_audit)
+                res = {"model_name": model_name, "html": html}
+            return {"success": True, "spatial_3d": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}

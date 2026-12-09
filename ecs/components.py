@@ -38,6 +38,9 @@ MASK_WORLD_CLASS_TRIGGERS   = 1 << 25  # 0x2000000
 MASK_WORLD_CLASS_PITCHES    = 1 << 26  # 0x4000000
 MASK_USER_PERSONA           = 1 << 27  # 0x8000000
 MASK_AESTHETIC_CULTURE      = 1 << 28  # 0x10000000
+MASK_CINEMA_STUDIO          = 1 << 29  # 0x20000000
+MASK_MULTI_REFERENCE_LOCK   = 1 << 30  # 0x40000000
+MASK_SPATIAL_3D_PRINT       = 1 << 31  # 0x80000000
 
 
 @dataclass
@@ -468,6 +471,55 @@ class AestheticCultureComponent(Component):
     commercial_references: List[str] = field(default_factory=list)
     curve_rating: float = 0.0  # 0.0 to 10.0
     curve_audit: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class CinemaStudioDirectorComponent(Component):
+    """
+    Manages DaVinci-grade cinematic director dock, camera motion vectors, Kelvin film looks,
+    Seedance/Wan prompt compilers, and episodic streaming showcase.
+    """
+    BITMASK = MASK_CINEMA_STUDIO
+    director_mode: str = "cinema"  # cinema, marketing, fashion
+    active_engine: str = "seedance_2.0_fast"  # seedance_2.0_fast, wan_2.1_offline
+    active_projects: List[Dict[str, Any]] = field(default_factory=list)
+    camera_vectors: List[Dict[str, Any]] = field(default_factory=list)
+    film_looks: List[Dict[str, Any]] = field(default_factory=list)
+    motion_prompts: List[Dict[str, Any]] = field(default_factory=list)
+    episodic_showcase: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class MultiReferenceLockerComponent(Component):
+    """
+    Manages OpenArt-grade 14-slot visual reference matrix for character face/hair/costume consistency,
+    world/lighting persistence, and style embeddings (steampunk anime, ink cross-hatch, halftone comic).
+    """
+    BITMASK = MASK_MULTI_REFERENCE_LOCK
+    max_slots: int = 14
+    allocated_slots: List[Dict[str, Any]] = field(default_factory=list)
+    character_locks: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    world_locks: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    style_embeddings: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    deterministic_seed: int = 42
+    negative_prompts: List[str] = field(default_factory=lambda: [
+        "blurry", "deformed face", "extra limbs", "temporal flicker",
+        "jpeg artifacts", "overexposed", "plastic skin", "mutated hands"
+    ])
+
+
+@dataclass
+class Spatial3DPrintComponent(Component):
+    """
+    Manages Tripo3D-grade mesh topology inspection (faces, vertices, edges), PBR shading preview spheres
+    (clay, obsidian, metallic, gold, iridescent, wireframe), 3D print check validation, and offline turntable viewers.
+    """
+    BITMASK = MASK_SPATIAL_3D_PRINT
+    inspected_meshes: List[Dict[str, Any]] = field(default_factory=list)
+    shading_passes: List[Dict[str, Any]] = field(default_factory=list)
+    printability_audits: List[Dict[str, Any]] = field(default_factory=list)
+    offline_turntables: List[Dict[str, Any]] = field(default_factory=list)
+
 
 
 
