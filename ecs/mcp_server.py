@@ -53,6 +53,12 @@ from .world_class_engines import (
     PitchesEngine,
 )
 from .world_class_council import WorldClassCouncilSystem
+from .user_personas import (
+    UserPersonaSimulationSystem,
+    CulturalAestheticBenchmark,
+    ADAPTIVE_DESIGN_THEMES,
+    export_theme_css,
+)
 
 
 class LocalMcpServer:
@@ -97,6 +103,8 @@ class LocalMcpServer:
         self.triggers_engine = TriggersAutomationEngine()
         self.pitches_engine = PitchesEngine()
         self.benchmark_council = WorldClassCouncilSystem(self.em)
+        self.persona_sim_system = UserPersonaSimulationSystem(self.em)
+        self.cultural_benchmark = CulturalAestheticBenchmark()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -378,6 +386,41 @@ class LocalMcpServer:
                     "properties": {},
                 },
             },
+            {
+                "name": "defraymed_persona_simulate_cohort",
+                "description": "Simulate 10 demographic user personas (ages 17-47) across post, play, use, sell, fix, email, pitch, ad, automate, and audit workflows.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
+            {
+                "name": "defraymed_persona_cultural_audit",
+                "description": "Run multi-axis cultural aesthetic audit comparing DE-FRAYMED to anime, cartoons, shorts, ads, commercials, typography, and compute Ahead-of-the-Curve rating.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
+            {
+                "name": "defraymed_persona_generate_theme",
+                "description": "Generate adaptive CSS theme tokens and typography pairings for Obsidian Cyber-Anime, Tactile Neo-Brutalist, Kinetic Glass Studio, or Sovereign Terminal Void.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "theme_id": {
+                            "type": "string",
+                            "enum": ["obsidian_cyber_anime", "tactile_neo_brutalist", "kinetic_glass_studio", "sovereign_terminal_void"],
+                            "default": "obsidian_cyber_anime"
+                        },
+                        "format": {
+                            "type": "string",
+                            "enum": ["json", "css"],
+                            "default": "css"
+                        }
+                    },
+                },
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -604,6 +647,25 @@ class LocalMcpServer:
             elif name == "defraymed_benchmark_audit":
                 res = self.benchmark_council.run_benchmark_audit()
                 return {"success": True, "result": res}
+
+            elif name == "defraymed_persona_simulate_cohort":
+                res = self.persona_sim_system.simulate_all_personas()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_persona_cultural_audit":
+                res = self.cultural_benchmark.run_full_cultural_audit()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_persona_generate_theme":
+                theme_id = arguments.get("theme_id", "obsidian_cyber_anime")
+                fmt = arguments.get("format", "css")
+                if theme_id not in ADAPTIVE_DESIGN_THEMES:
+                    return {"error": f"Unknown theme_id: {theme_id}. Available: {list(ADAPTIVE_DESIGN_THEMES.keys())}"}
+                theme_spec = ADAPTIVE_DESIGN_THEMES[theme_id]
+                if fmt == "css":
+                    css = export_theme_css(theme_id)
+                    return {"success": True, "theme_id": theme_id, "theme_name": theme_spec["name"], "css": css}
+                return {"success": True, "theme_id": theme_id, "theme": theme_spec}
 
             else:
                 return {"error": f"Unknown tool: {name}"}

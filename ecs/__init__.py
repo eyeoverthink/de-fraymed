@@ -37,6 +37,8 @@ from .components import (
     WorldClassTrendsComponent,
     WorldClassTriggersComponent,
     WorldClassPitchesComponent,
+    UserPersonaComponent,
+    AestheticCultureComponent,
     MASK_IDENTITY,
     MASK_PSYCHOLOGY,
     MASK_TRAITS,
@@ -64,6 +66,8 @@ from .components import (
     MASK_WORLD_CLASS_TRENDS,
     MASK_WORLD_CLASS_TRIGGERS,
     MASK_WORLD_CLASS_PITCHES,
+    MASK_USER_PERSONA,
+    MASK_AESTHETIC_CULTURE,
 )
 from .systems import (
     IntentRouterSystem,
@@ -94,6 +98,13 @@ from .world_class_engines import (
     PitchesEngine,
 )
 from .world_class_council import WorldClassCouncilSystem
+from .user_personas import (
+    USER_PERSONAS_COHORT_SPEC,
+    ADAPTIVE_DESIGN_THEMES,
+    CulturalAestheticBenchmark,
+    UserPersonaSimulationSystem,
+    export_theme_css,
+)
 
 __all__ = [
     "Entity",
@@ -187,4 +198,13 @@ __all__ = [
     "TriggersAutomationEngine",
     "PitchesEngine",
     "WorldClassCouncilSystem",
+    "UserPersonaComponent",
+    "AestheticCultureComponent",
+    "MASK_USER_PERSONA",
+    "MASK_AESTHETIC_CULTURE",
+    "USER_PERSONAS_COHORT_SPEC",
+    "ADAPTIVE_DESIGN_THEMES",
+    "CulturalAestheticBenchmark",
+    "UserPersonaSimulationSystem",
+    "export_theme_css",
 ]

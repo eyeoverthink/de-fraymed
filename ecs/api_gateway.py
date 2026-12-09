@@ -51,6 +51,12 @@ from .world_class_engines import (
     PitchesEngine,
 )
 from .world_class_council import WorldClassCouncilSystem
+from .user_personas import (
+    UserPersonaSimulationSystem,
+    CulturalAestheticBenchmark,
+    ADAPTIVE_DESIGN_THEMES,
+    export_theme_css,
+)
 
 
 class SovereignApiGateway:
@@ -96,6 +102,8 @@ class SovereignApiGateway:
         self.triggers_engine = TriggersAutomationEngine()
         self.pitches_engine = PitchesEngine()
         self.benchmark_council = WorldClassCouncilSystem(self.em)
+        self.persona_sim_system = UserPersonaSimulationSystem(self.em)
+        self.cultural_benchmark = CulturalAestheticBenchmark()
 
     def handle_request(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -120,6 +128,10 @@ class SovereignApiGateway:
                     "/api/create/media",
                     "/api/cope/grounding",
                     "/api/council/deliberate",
+                    "/api/world_class/benchmark_audit",
+                    "/api/personas/simulate",
+                    "/api/personas/audit",
+                    "/api/personas/theme",
                 ],
             }
 
@@ -286,6 +298,25 @@ class SovereignApiGateway:
         elif ep == "world_class/benchmark_audit":
             audit = self.benchmark_council.run_benchmark_audit()
             return {"success": True, "audit": audit}
+
+        elif ep in ["personas/simulate", "api/personas/simulate"]:
+            report = self.persona_sim_system.simulate_all_personas()
+            return {"success": True, "cohort_report": report}
+
+        elif ep in ["personas/audit", "api/personas/audit", "culture/audit"]:
+            audit = self.cultural_benchmark.run_full_cultural_audit()
+            return {"success": True, "cultural_audit": audit}
+
+        elif ep in ["personas/theme", "api/personas/theme"]:
+            theme_id = payload.get("theme_id", "obsidian_cyber_anime")
+            fmt = payload.get("format", "css")
+            if theme_id not in ADAPTIVE_DESIGN_THEMES:
+                return {"error": f"Unknown theme_id: {theme_id}. Available: {list(ADAPTIVE_DESIGN_THEMES.keys())}"}
+            theme_spec = ADAPTIVE_DESIGN_THEMES[theme_id]
+            if fmt == "css":
+                css = export_theme_css(theme_id)
+                return {"success": True, "theme_id": theme_id, "theme_name": theme_spec["name"], "css": css}
+            return {"success": True, "theme_id": theme_id, "theme": theme_spec}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}

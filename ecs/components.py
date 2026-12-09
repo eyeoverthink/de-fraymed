@@ -36,6 +36,8 @@ MASK_WORLD_CLASS_TELEMETRY  = 1 << 23  # 0x800000
 MASK_WORLD_CLASS_TRENDS     = 1 << 24  # 0x1000000
 MASK_WORLD_CLASS_TRIGGERS   = 1 << 25  # 0x2000000
 MASK_WORLD_CLASS_PITCHES    = 1 << 26  # 0x4000000
+MASK_USER_PERSONA           = 1 << 27  # 0x8000000
+MASK_AESTHETIC_CULTURE      = 1 << 28  # 0x10000000
 
 
 @dataclass
@@ -428,6 +430,41 @@ class WorldClassPitchesComponent(Component):
     executive_one_pagers: List[Dict[str, Any]] = field(default_factory=list)
     elevator_pitches: List[Dict[str, Any]] = field(default_factory=list)
     market_sizings: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class UserPersonaComponent(Component):
+    """Stores demographic, psychographic, workflow task, and critique data for user personas (ages 17-47)."""
+    BITMASK = MASK_USER_PERSONA
+    persona_id: str
+    name: str
+    age: int
+    generation: str  # Gen Z, Zillennial, Millennial, Gen X
+    role: str
+    primary_goal: str  # post, play, use, sell, fix, email, pitch, ad, automate, audit
+    test_scenario: str
+    expectations: List[str] = field(default_factory=list)
+    friction_points: List[str] = field(default_factory=list)
+    aesthetic_preference: str = ""
+    satisfaction_score: float = 0.0  # 0.0 to 10.0
+    created_artifacts: List[Dict[str, Any]] = field(default_factory=list)
+    feedback_notes: List[str] = field(default_factory=list)
+
+
+@dataclass
+class AestheticCultureComponent(Component):
+    """Stores aesthetic benchmarking, typography pairings, color harmonies, and curve evaluation metrics."""
+    BITMASK = MASK_AESTHETIC_CULTURE
+    active_theme: str = "Obsidian Cyber-Anime"
+    color_palette: Dict[str, str] = field(default_factory=dict)
+    typography_scale: Dict[str, str] = field(default_factory=dict)
+    anime_references: List[str] = field(default_factory=list)
+    shorts_references: List[str] = field(default_factory=list)
+    ad_references: List[str] = field(default_factory=list)
+    commercial_references: List[str] = field(default_factory=list)
+    curve_rating: float = 0.0  # 0.0 to 10.0
+    curve_audit: Dict[str, Any] = field(default_factory=dict)
+
 
 
 
