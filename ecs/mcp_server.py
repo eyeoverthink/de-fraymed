@@ -23,6 +23,15 @@ from .components import (
     IdentityComponent,
     PsychologicalComponent,
     TraitVectorComponent,
+    WorldClassCreativeComponent,
+    WorldClassAiAppComponent,
+    WorldClassDevOpsComponent,
+    WorldClassPublishingComponent,
+    WorldClassCommerceComponent,
+    WorldClassTelemetryComponent,
+    WorldClassTrendsComponent,
+    WorldClassTriggersComponent,
+    WorldClassPitchesComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -31,6 +40,19 @@ from .systems import (
     EmpatheticContinuitySystem,
     CouncilDeliberationSystem,
 )
+from .world_class_engines import (
+    CreativeToolsEngine,
+    AiInAppEngine,
+    AgenticSoftwareEngine,
+    DevToolsEngine,
+    PublishingEngine,
+    CommerceEngine,
+    TrackingTelemetryEngine,
+    TrendsEngine,
+    TriggersAutomationEngine,
+    PitchesEngine,
+)
+from .world_class_council import WorldClassCouncilSystem
 
 
 class LocalMcpServer:
@@ -47,6 +69,15 @@ class LocalMcpServer:
         self.em.add_component(self.root_entity, SoftwareHardwareSpecComponent())
         self.em.add_component(self.root_entity, MicroEmotionComponent())
         self.em.add_component(self.root_entity, EmpatheticGroundingComponent())
+        self.em.add_component(self.root_entity, WorldClassCreativeComponent())
+        self.em.add_component(self.root_entity, WorldClassAiAppComponent())
+        self.em.add_component(self.root_entity, WorldClassDevOpsComponent())
+        self.em.add_component(self.root_entity, WorldClassPublishingComponent())
+        self.em.add_component(self.root_entity, WorldClassCommerceComponent())
+        self.em.add_component(self.root_entity, WorldClassTelemetryComponent())
+        self.em.add_component(self.root_entity, WorldClassTrendsComponent())
+        self.em.add_component(self.root_entity, WorldClassTriggersComponent())
+        self.em.add_component(self.root_entity, WorldClassPitchesComponent())
 
         # Instantiate systems
         self.shared_mem_system = SharedMemorySystem()
@@ -55,6 +86,17 @@ class LocalMcpServer:
         self.emotion_system = MicroEmotionalDetectionSystem()
         self.empathy_system = EmpatheticContinuitySystem()
         self.council_system = CouncilDeliberationSystem()
+        self.creative_engine = CreativeToolsEngine()
+        self.ai_app_engine = AiInAppEngine()
+        self.agentic_engine = AgenticSoftwareEngine()
+        self.dev_tools_engine = DevToolsEngine()
+        self.publishing_engine = PublishingEngine()
+        self.commerce_engine = CommerceEngine()
+        self.telemetry_engine = TrackingTelemetryEngine()
+        self.trends_engine = TrendsEngine()
+        self.triggers_engine = TriggersAutomationEngine()
+        self.pitches_engine = PitchesEngine()
+        self.benchmark_council = WorldClassCouncilSystem(self.em)
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -190,6 +232,152 @@ class LocalMcpServer:
                     "required": ["topic"],
                 },
             },
+            {
+                "name": "defraymed_creative_generate",
+                "description": "Generate vector SVG, Kelvin spatial glass tokens, multitrack video/audio timeline, or 3D PBR scene.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "asset_type": {"type": "string", "enum": ["svg", "tokens", "timeline", "scene_3d"]},
+                        "title": {"type": "string", "default": "Sovereign Asset"},
+                        "shape_type": {"type": "string", "default": "radar_chart"},
+                    },
+                    "required": ["asset_type"],
+                },
+            },
+            {
+                "name": "defraymed_ai_in_app",
+                "description": "Cursor/v0-grade inline unified diff, surgical AST patch, codebase symbol indexing, or live preview bridge.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["diff", "patch", "symbols", "preview"]},
+                        "file_path": {"type": "string", "default": "app.py"},
+                        "original_code": {"type": "string", "default": ""},
+                        "modified_code": {"type": "string", "default": ""},
+                        "patch_diff": {"type": "string", "default": ""},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_agentic_loop",
+                "description": "Run Devin-grade autonomous Plan -> Act -> Observe -> Verify -> Self-Heal loop or generate git commit patch.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "task": {"type": "string"},
+                        "context_files": {"type": "object"},
+                        "max_iterations": {"type": "integer", "default": 4},
+                    },
+                    "required": ["task"],
+                },
+            },
+            {
+                "name": "defraymed_dev_tools",
+                "description": "Generate hardened Dockerfiles, GitHub Actions CI/CD workflows, OpenAPI 3.1 schemas, or DB migrations.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["dockerfile", "github_actions", "openapi", "db_schema"]},
+                        "language": {"type": "string", "default": "python"},
+                        "repo_name": {"type": "string", "default": "sovereign_repo"},
+                        "endpoints": {"type": "array", "items": {"type": "string"}},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_publishing_tools",
+                "description": "Publish multi-format post (Markdown, HTML5, JSON-LD), RSS 2.0 feed, or deployment configs (Vercel/Netlify/Caddy).",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["publish", "rss_feed", "deploy_bundle"]},
+                        "title": {"type": "string", "default": "Post Title"},
+                        "slug": {"type": "string", "default": "post-slug"},
+                        "markdown": {"type": "string", "default": ""},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_commerce_tools",
+                "description": "Product catalog SKU, Stripe Checkout contract, cryptographically signed invoice, or license token.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["product", "stripe_checkout", "invoice", "license"]},
+                        "sku": {"type": "string", "default": "SKU-001"},
+                        "name": {"type": "string", "default": "Digital Item"},
+                        "price_cents": {"type": "integer", "default": 4900},
+                        "customer": {"type": "string", "default": "Customer"},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_tracking_telemetry",
+                "description": "Zero-cloud client event tracking, Sentry exception capture, compute benchmark probe, or funnel analysis.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["event", "exception", "benchmark", "funnel"]},
+                        "event_name": {"type": "string", "default": "action_clicked"},
+                        "distinct_id": {"type": "string", "default": "anon_user"},
+                        "duration_ms": {"type": "number", "default": 1.5},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_trends_engine",
+                "description": "Trend velocity calculation, acceleration, z-score anomaly burst detection, and trend radar report.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "topic": {"type": "string", "default": "sovereign_ai"},
+                        "sample_volumes": {"type": "array", "items": {"type": "integer"}},
+                    },
+                    "required": ["topic"],
+                },
+            },
+            {
+                "name": "defraymed_triggers_automation",
+                "description": "Register reactive event trigger and evaluate trigger payload through multi-step action cascade.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["register", "evaluate"]},
+                        "trigger_id": {"type": "string", "default": "trig_001"},
+                        "trigger_type": {"type": "string", "default": "webhook"},
+                        "payload": {"type": "object"},
+                    },
+                    "required": ["action"],
+                },
+            },
+            {
+                "name": "defraymed_pitches_engine",
+                "description": "Generate 10-slide YC/Sequoia pitch deck, interactive HTML5 presentation, investor 1-pager, or TAM calculator.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "startup_name": {"type": "string", "default": "Nomad"},
+                        "one_liner": {"type": "string", "default": "Sovereign AI Platform"},
+                        "problem": {"type": "string", "default": "Cloud lock-in and high fees"},
+                        "solution": {"type": "string", "default": "Zero-cloud edge agent system"},
+                    },
+                    "required": ["startup_name"],
+                },
+            },
+            {
+                "name": "defraymed_benchmark_audit",
+                "description": "Run automated 10-category benchmark audit against global top apps and verify all categories score >= 9.0/10.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -322,6 +510,100 @@ class LocalMcpServer:
 
                 res = self.council_system.deliberate(self.em, council_entities, topic)
                 return {"success": True, "deliberation": res}
+
+            elif name == "defraymed_creative_generate":
+                atype = arguments.get("asset_type", "svg")
+                if atype == "svg":
+                    res = self.creative_engine.generate_vector_svg(self.em, self.root_entity, arguments.get("shape_type", "radar_chart"), title=arguments.get("title", "Vector Asset"))
+                elif atype == "tokens":
+                    res = self.creative_engine.generate_design_tokens(self.em, self.root_entity, theme_name=arguments.get("title", "Sovereign Glass"))
+                elif atype == "timeline":
+                    res = self.creative_engine.generate_multitrack_timeline(self.em, self.root_entity, project_name=arguments.get("title", "Timeline Project"))
+                else:
+                    res = self.creative_engine.generate_pbr_3d_scene(self.em, self.root_entity, scene_name=arguments.get("title", "3D Scene"))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_ai_in_app":
+                action = arguments.get("action", "diff")
+                if action == "diff":
+                    res = self.ai_app_engine.generate_inline_diff(self.em, self.root_entity, arguments.get("file_path", "app.py"), arguments.get("original_code", ""), arguments.get("modified_code", ""))
+                elif action == "patch":
+                    res = self.ai_app_engine.apply_surgical_patch(arguments.get("original_code", ""), arguments.get("patch_diff", ""))
+                elif action == "symbols":
+                    res = self.ai_app_engine.index_codebase_symbols(self.em, self.root_entity, {arguments.get("file_path", "app.py"): arguments.get("original_code", "")})
+                else:
+                    res = self.ai_app_engine.scaffold_live_preview_bridge(self.em, self.root_entity, arguments.get("file_path", "App"))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_agentic_loop":
+                res = self.agentic_engine.execute_agentic_loop(arguments["task"], arguments.get("context_files", {}), max_iterations=arguments.get("max_iterations", 4))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_dev_tools":
+                action = arguments.get("action", "dockerfile")
+                if action == "dockerfile":
+                    res = self.dev_tools_engine.generate_dockerfile(self.em, self.root_entity, language=arguments.get("language", "python"))
+                elif action == "github_actions":
+                    res = self.dev_tools_engine.generate_github_actions_ci(self.em, self.root_entity, repo_name=arguments.get("repo_name", "sovereign_repo"))
+                elif action == "openapi":
+                    res = self.dev_tools_engine.generate_openapi_spec(self.em, self.root_entity, api_title=arguments.get("repo_name", "Sovereign API"), endpoints=arguments.get("endpoints", ["health"]))
+                else:
+                    res = self.dev_tools_engine.generate_db_schema_and_migrations(self.em, self.root_entity, schema_name=arguments.get("repo_name", "app_schema"), tables={"records": {"key": "text", "val": "text"}})
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_publishing_tools":
+                action = arguments.get("action", "publish")
+                if action == "publish":
+                    res = self.publishing_engine.publish_post(self.em, self.root_entity, title=arguments.get("title", "Post"), slug=arguments.get("slug", "post"), markdown_body=arguments.get("markdown", ""))
+                elif action == "rss_feed":
+                    res = self.publishing_engine.generate_rss_feed(self.em, self.root_entity, site_title=arguments.get("title", "Feed"), site_url="https://nomad.local", posts=[{"title": arguments.get("title", "Post"), "slug": arguments.get("slug", "post"), "markdown": arguments.get("markdown", "")}])
+                else:
+                    res = self.publishing_engine.generate_deployment_bundle(self.em, self.root_entity, site_name=arguments.get("title", "site"))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_commerce_tools":
+                action = arguments.get("action", "product")
+                if action == "product":
+                    res = self.commerce_engine.create_product(self.em, self.root_entity, sku=arguments.get("sku", "SKU-1"), name=arguments.get("name", "Item"), price_cents=arguments.get("price_cents", 4900))
+                elif action == "stripe_checkout":
+                    res = self.commerce_engine.scaffold_stripe_checkout(self.em, self.root_entity, sku=arguments.get("sku", "SKU-1"), customer_email="customer@nomad.local", price_cents=arguments.get("price_cents", 4900), product_name=arguments.get("name", "Item"))
+                elif action == "invoice":
+                    res = self.commerce_engine.generate_invoice(self.em, self.root_entity, invoice_number="INV-1", customer_name=arguments.get("customer", "Customer"), line_items=[{"desc": arguments.get("name", "Item"), "qty": 1, "price": arguments.get("price_cents", 4900)/100.0}])
+                else:
+                    res = self.commerce_engine.issue_license_token(self.em, self.root_entity, sku=arguments.get("sku", "SKU-1"), buyer_did="did:nomad:buyer")
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_tracking_telemetry":
+                action = arguments.get("action", "event")
+                if action == "event":
+                    res = self.telemetry_engine.track_event(self.em, self.root_entity, event_name=arguments.get("event_name", "action"), distinct_id=arguments.get("distinct_id", "anon"))
+                elif action == "exception":
+                    res = self.telemetry_engine.capture_exception(self.em, self.root_entity, exception_type="Error", message="Test exception", stack_frames=[{"file": "app.py", "line": 1}])
+                elif action == "benchmark":
+                    res = self.telemetry_engine.record_performance_benchmark(self.em, self.root_entity, operation_name="audit", duration_ms=arguments.get("duration_ms", 1.5), memory_kb=200.0)
+                else:
+                    res = self.telemetry_engine.compute_funnel_analytics(self.em, self.root_entity, steps=["step1", "step2"], events=[{"event": "step1"}, {"event": "step2"}])
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_trends_engine":
+                res = self.trends_engine.calculate_trend_velocity(self.em, self.root_entity, topic=arguments.get("topic", "sovereign_ai"), sample_volumes=arguments.get("sample_volumes"))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_triggers_automation":
+                action = arguments.get("action", "evaluate")
+                if action == "register":
+                    res = self.triggers_engine.register_trigger(self.em, self.root_entity, trigger_id=arguments.get("trigger_id", "trig_1"), trigger_type=arguments.get("trigger_type", "webhook"), action_cascade=[{"action": "log"}])
+                else:
+                    res = self.triggers_engine.evaluate_trigger_event(self.em, self.root_entity, trigger_id=arguments.get("trigger_id", "trig_1"), event_payload=arguments.get("payload", {"test": True}))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_pitches_engine":
+                res = self.pitches_engine.generate_pitch_deck(self.em, self.root_entity, startup_name=arguments.get("startup_name", "Nomad"), one_liner=arguments.get("one_liner", "Sovereign AI"), problem=arguments.get("problem", "Lock-in"), solution=arguments.get("solution", "Zero-cloud"))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_benchmark_audit":
+                res = self.benchmark_council.run_benchmark_audit()
+                return {"success": True, "result": res}
 
             else:
                 return {"error": f"Unknown tool: {name}"}

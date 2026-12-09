@@ -27,6 +27,15 @@ MASK_SHARED_MEMORY     = 1 << 14  # 0x4000
 MASK_CONTENT_HARVESTER = 1 << 15  # 0x8000
 MASK_MEDIA_CREATION    = 1 << 16  # 0x10000
 MASK_HARDWARE_SPEC     = 1 << 17  # 0x20000
+MASK_WORLD_CLASS_CREATIVE   = 1 << 18  # 0x040000
+MASK_WORLD_CLASS_AI_APP     = 1 << 19  # 0x080000
+MASK_WORLD_CLASS_DEV_OPS    = 1 << 20  # 0x100000
+MASK_WORLD_CLASS_PUBLISHING = 1 << 21  # 0x200000
+MASK_WORLD_CLASS_COMMERCE   = 1 << 22  # 0x400000
+MASK_WORLD_CLASS_TELEMETRY  = 1 << 23  # 0x800000
+MASK_WORLD_CLASS_TRENDS     = 1 << 24  # 0x1000000
+MASK_WORLD_CLASS_TRIGGERS   = 1 << 25  # 0x2000000
+MASK_WORLD_CLASS_PITCHES    = 1 << 26  # 0x4000000
 
 
 @dataclass
@@ -328,5 +337,97 @@ class SoftwareHardwareSpecComponent(Component):
     software_specs: List[Dict[str, Any]] = field(default_factory=list)
     hardware_specs: List[Dict[str, Any]] = field(default_factory=list)
     firmware_sketches: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassCreativeComponent(Component):
+    """Stores vector assets, design tokens, multitrack video/audio sequences, and 3D PBR scene graphs."""
+    BITMASK = MASK_WORLD_CLASS_CREATIVE
+    vector_assets: List[Dict[str, Any]] = field(default_factory=list)
+    design_token_sets: List[Dict[str, Any]] = field(default_factory=list)
+    multitrack_timelines: List[Dict[str, Any]] = field(default_factory=list)
+    pbr_scene_graphs: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassAiAppComponent(Component):
+    """Stores in-app AI editing sessions, unified surgical diffs, AST symbol tables, and live preview bridges."""
+    BITMASK = MASK_WORLD_CLASS_AI_APP
+    diff_patches: List[Dict[str, Any]] = field(default_factory=list)
+    symbol_tables: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    live_preview_bridges: List[Dict[str, Any]] = field(default_factory=list)
+    editing_sessions: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+
+
+@dataclass
+class WorldClassDevOpsComponent(Component):
+    """Stores containerization manifests, CI/CD matrices, OpenAPI specs, and DB migration scripts."""
+    BITMASK = MASK_WORLD_CLASS_DEV_OPS
+    dockerfiles: List[Dict[str, Any]] = field(default_factory=list)
+    cicd_workflows: List[Dict[str, Any]] = field(default_factory=list)
+    openapi_specs: List[Dict[str, Any]] = field(default_factory=list)
+    db_schemas_and_migrations: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassPublishingComponent(Component):
+    """Stores published articles, multi-format feeds (RSS/JSON), SSG deployment configs, and newsletter templates."""
+    BITMASK = MASK_WORLD_CLASS_PUBLISHING
+    published_posts: List[Dict[str, Any]] = field(default_factory=list)
+    rss_feeds: List[Dict[str, Any]] = field(default_factory=list)
+    deployment_bundles: List[Dict[str, Any]] = field(default_factory=list)
+    newsletter_templates: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassCommerceComponent(Component):
+    """Stores product SKUs, checkout specs, cryptographically signed invoices, and licensing records."""
+    BITMASK = MASK_WORLD_CLASS_COMMERCE
+    product_catalog: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    checkout_contracts: List[Dict[str, Any]] = field(default_factory=list)
+    invoices: List[Dict[str, Any]] = field(default_factory=list)
+    license_tokens: List[Dict[str, Any]] = field(default_factory=list)
+    pricing_matrices: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassTelemetryComponent(Component):
+    """Stores zero-cloud events, exception stack traces, latency benchmarks, funnels, and cohorts."""
+    BITMASK = MASK_WORLD_CLASS_TELEMETRY
+    events: List[Dict[str, Any]] = field(default_factory=list)
+    exceptions: List[Dict[str, Any]] = field(default_factory=list)
+    performance_benchmarks: List[Dict[str, Any]] = field(default_factory=list)
+    funnel_reports: List[Dict[str, Any]] = field(default_factory=list)
+    retention_cohorts: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassTrendsComponent(Component):
+    """Stores keyword velocity metrics, emergence anomalies, momentum scores, and radar reports."""
+    BITMASK = MASK_WORLD_CLASS_TRENDS
+    signals: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    velocity_metrics: Dict[str, Dict[str, float]] = field(default_factory=dict)
+    lifecycle_states: Dict[str, str] = field(default_factory=dict)
+    trend_reports: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassTriggersComponent(Component):
+    """Stores reactive triggers (cron, webhook, metric), action cascades, and execution audit logs."""
+    BITMASK = MASK_WORLD_CLASS_TRIGGERS
+    registered_triggers: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    action_cascades: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    execution_audit_log: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class WorldClassPitchesComponent(Component):
+    """Stores 10-slide pitch decks, interactive HTML5 presentations, executive 1-pagers, and TAM calculations."""
+    BITMASK = MASK_WORLD_CLASS_PITCHES
+    pitch_decks: List[Dict[str, Any]] = field(default_factory=list)
+    executive_one_pagers: List[Dict[str, Any]] = field(default_factory=list)
+    elevator_pitches: List[Dict[str, Any]] = field(default_factory=list)
+    market_sizings: List[Dict[str, Any]] = field(default_factory=list)
+
 
 

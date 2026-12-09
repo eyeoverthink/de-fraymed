@@ -434,6 +434,15 @@ COMPONENT_SHARED_MEMORY      = 1 << 14  # 0x4000
 COMPONENT_CONTENT_HARVESTER  = 1 << 15  # 0x8000
 COMPONENT_MEDIA_CREATION     = 1 << 16  # 0x10000
 COMPONENT_HARDWARE_SPEC      = 1 << 17  # 0x20000
+COMPONENT_WORLD_CLASS_CREATIVE   = 1 << 18  # 0x040000
+COMPONENT_WORLD_CLASS_AI_APP     = 1 << 19  # 0x080000
+COMPONENT_WORLD_CLASS_DEV_OPS    = 1 << 20  # 0x100000
+COMPONENT_WORLD_CLASS_PUBLISHING = 1 << 21  # 0x200000
+COMPONENT_WORLD_CLASS_COMMERCE   = 1 << 22  # 0x400000
+COMPONENT_WORLD_CLASS_TELEMETRY  = 1 << 23  # 0x800000
+COMPONENT_WORLD_CLASS_TRENDS     = 1 << 24  # 0x1000000
+COMPONENT_WORLD_CLASS_TRIGGERS   = 1 << 25  # 0x2000000
+COMPONENT_WORLD_CLASS_PITCHES    = 1 << 26  # 0x4000000
 ```
 
 ### 4.3 Component Definitions
@@ -466,6 +475,15 @@ COMPONENT_HARDWARE_SPEC      = 1 << 17  # 0x20000
 | ContentHarvesterComponent    | articles, feed_sources, books, media_catalog                   |
 | MediaCreationComponent       | storyboards, audio_specs, image_prompts, scene_3d_specs        |
 | SoftwareHardwareSpecComponent| site_scaffolds, software_specs, hardware_specs, firmware_cpp  |
+| WorldClassCreativeComponent  | vector_assets, design_token_sets, multitrack_timelines, scenes |
+| WorldClassAiAppComponent     | diff_patches, symbol_tables, live_preview_bridges, sessions    |
+| WorldClassDevOpsComponent    | dockerfiles, cicd_workflows, openapi_specs, db_migrations      |
+| WorldClassPublishingComponent| published_posts, rss_feeds, deployment_bundles, newsletters    |
+| WorldClassCommerceComponent  | product_catalog, checkout_contracts, invoices, license_tokens  |
+| WorldClassTelemetryComponent | events, exceptions, performance_benchmarks, funnels, cohorts   |
+| WorldClassTrendsComponent    | signals, velocity_metrics, lifecycle_states, trend_reports     |
+| WorldClassTriggersComponent  | registered_triggers, action_cascades, execution_audit_log      |
+| WorldClassPitchesComponent   | pitch_decks, executive_one_pagers, elevator_pitches, sizings   |
 +------------------------------+----------------------------------------------------------------+
 ```
 
@@ -494,7 +512,18 @@ COMPONENT_HARDWARE_SPEC      = 1 << 17  # 0x20000
 | SharedMemorySystem            | SHARED_MEMORY                      | 4-tier lattice & search  |
 | UniversalContentSystem        | CONTENT_HARVESTER                  | Ingest web, feeds, books |
 | UniversalCreationSystem       | HARDWARE_SPEC | MEDIA_CREATION     | Scaffolds sites, HW, MCU |
-| LocalMcpServer                | N/A (Broker Hub)                   | Stdio/JSON-RPC MCP Hub   |
+| CreativeToolsEngine           | WORLD_CLASS_CREATIVE               | Vector SVG, tokens, 3D   |
+| AiInAppEngine                 | WORLD_CLASS_AI_APP                 | Diffs, AST, live preview |
+| AgenticSoftwareEngine         | WORLD_CLASS_AI_APP                 | Plan-Act-Verify-Heal loop|
+| DevToolsEngine                | WORLD_CLASS_DEV_OPS                | Docker, CI/CD, OpenAPI   |
+| PublishingEngine              | WORLD_CLASS_PUBLISHING             | RSS, SSG, OpenGraph meta |
+| CommerceEngine                | WORLD_CLASS_COMMERCE               | Invoices, Stripe, SKUs   |
+| TrackingTelemetryEngine       | WORLD_CLASS_TELEMETRY              | Privacy events, Sentry   |
+| TrendsEngine                  | WORLD_CLASS_TRENDS                 | Velocity, Z-score bursts |
+| TriggersAutomationEngine      | WORLD_CLASS_TRIGGERS               | Event bus & action logic |
+| PitchesEngine                 | WORLD_CLASS_PITCHES                | YC 10-slide deck, TAM    |
+| WorldClassCouncilSystem       | N/A (Multi-Agent Council)          | Continuous >=9.0 ratings |
+| LocalMcpServer                | N/A (Broker Hub)                   | 21 Stdio/JSON-RPC Tools  |
 | SovereignApiGateway           | N/A (REST Router)                  | Local REST/JSON-RPC API  |
 +-------------------------------+------------------------------------+--------------------------+
 ```

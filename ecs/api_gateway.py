@@ -20,6 +20,15 @@ from .components import (
     SoftwareHardwareSpecComponent,
     MicroEmotionComponent,
     EmpatheticGroundingComponent,
+    WorldClassCreativeComponent,
+    WorldClassAiAppComponent,
+    WorldClassDevOpsComponent,
+    WorldClassPublishingComponent,
+    WorldClassCommerceComponent,
+    WorldClassTelemetryComponent,
+    WorldClassTrendsComponent,
+    WorldClassTriggersComponent,
+    WorldClassPitchesComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -29,6 +38,19 @@ from .systems import (
     CouncilDeliberationSystem,
     IntentRouterSystem,
 )
+from .world_class_engines import (
+    CreativeToolsEngine,
+    AiInAppEngine,
+    AgenticSoftwareEngine,
+    DevToolsEngine,
+    PublishingEngine,
+    CommerceEngine,
+    TrackingTelemetryEngine,
+    TrendsEngine,
+    TriggersAutomationEngine,
+    PitchesEngine,
+)
+from .world_class_council import WorldClassCouncilSystem
 
 
 class SovereignApiGateway:
@@ -45,6 +67,15 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, SoftwareHardwareSpecComponent())
         self.em.add_component(self.gateway_entity, MicroEmotionComponent())
         self.em.add_component(self.gateway_entity, EmpatheticGroundingComponent())
+        self.em.add_component(self.gateway_entity, WorldClassCreativeComponent())
+        self.em.add_component(self.gateway_entity, WorldClassAiAppComponent())
+        self.em.add_component(self.gateway_entity, WorldClassDevOpsComponent())
+        self.em.add_component(self.gateway_entity, WorldClassPublishingComponent())
+        self.em.add_component(self.gateway_entity, WorldClassCommerceComponent())
+        self.em.add_component(self.gateway_entity, WorldClassTelemetryComponent())
+        self.em.add_component(self.gateway_entity, WorldClassTrendsComponent())
+        self.em.add_component(self.gateway_entity, WorldClassTriggersComponent())
+        self.em.add_component(self.gateway_entity, WorldClassPitchesComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -54,6 +85,17 @@ class SovereignApiGateway:
         self.emotion_sys = MicroEmotionalDetectionSystem()
         self.empathy_sys = EmpatheticContinuitySystem()
         self.council_sys = CouncilDeliberationSystem()
+        self.creative_engine = CreativeToolsEngine()
+        self.ai_app_engine = AiInAppEngine()
+        self.agentic_engine = AgenticSoftwareEngine()
+        self.dev_tools_engine = DevToolsEngine()
+        self.publishing_engine = PublishingEngine()
+        self.commerce_engine = CommerceEngine()
+        self.telemetry_engine = TrackingTelemetryEngine()
+        self.trends_engine = TrendsEngine()
+        self.triggers_engine = TriggersAutomationEngine()
+        self.pitches_engine = PitchesEngine()
+        self.benchmark_council = WorldClassCouncilSystem(self.em)
 
     def handle_request(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -198,6 +240,52 @@ class SovereignApiGateway:
 
             delib = self.council_sys.deliberate(self.em, council_entities, topic)
             return {"success": True, "deliberation": delib}
+
+        elif ep == "world_class/creative":
+            svg = self.creative_engine.generate_vector_svg(self.em, self.gateway_entity, payload.get("shape_type", "radar_chart"), title=payload.get("title", "Vector Asset"))
+            tokens = self.creative_engine.generate_design_tokens(self.em, self.gateway_entity)
+            return {"success": True, "svg": svg, "tokens": tokens}
+
+        elif ep == "world_class/ai_app":
+            diff = self.ai_app_engine.generate_inline_diff(self.em, self.gateway_entity, payload.get("file_path", "app.py"), payload.get("original", ""), payload.get("modified", ""))
+            return {"success": True, "diff": diff}
+
+        elif ep == "world_class/agentic":
+            loop = self.agentic_engine.execute_agentic_loop(payload.get("task", "task"), payload.get("context_files", {}), max_iterations=payload.get("max_iterations", 4))
+            return {"success": True, "agentic_loop": loop}
+
+        elif ep == "world_class/dev_tools":
+            docker = self.dev_tools_engine.generate_dockerfile(self.em, self.gateway_entity, language=payload.get("language", "python"))
+            ci = self.dev_tools_engine.generate_github_actions_ci(self.em, self.gateway_entity, repo_name=payload.get("repo_name", "app"))
+            return {"success": True, "dockerfile": docker, "ci_workflow": ci}
+
+        elif ep == "world_class/publishing":
+            post = self.publishing_engine.publish_post(self.em, self.gateway_entity, title=payload.get("title", "Post"), slug=payload.get("slug", "post"), markdown_body=payload.get("markdown", ""))
+            return {"success": True, "post": post}
+
+        elif ep == "world_class/commerce":
+            inv = self.commerce_engine.generate_invoice(self.em, self.gateway_entity, invoice_number=payload.get("invoice_number", "INV-001"), customer_name=payload.get("customer", "Customer"), line_items=payload.get("line_items", [{"desc": "Item", "qty": 1, "price": 50.0}]))
+            return {"success": True, "invoice": inv}
+
+        elif ep == "world_class/telemetry":
+            ev = self.telemetry_engine.track_event(self.em, self.gateway_entity, event_name=payload.get("event", "action"), distinct_id=payload.get("distinct_id", "anon"))
+            return {"success": True, "event": ev}
+
+        elif ep == "world_class/trends":
+            rep = self.trends_engine.generate_trend_report(self.em, self.gateway_entity, payload.get("topics", ["ai", "edge"]))
+            return {"success": True, "trend_report": rep}
+
+        elif ep == "world_class/triggers":
+            res = self.triggers_engine.evaluate_trigger_event(self.em, self.gateway_entity, trigger_id=payload.get("trigger_id", "trig_1"), event_payload=payload.get("payload", {}))
+            return {"success": True, "trigger_evaluation": res}
+
+        elif ep == "world_class/pitches":
+            deck = self.pitches_engine.generate_pitch_deck(self.em, self.gateway_entity, startup_name=payload.get("startup_name", "Nomad"), one_liner=payload.get("one_liner", "Sovereign AI"), problem=payload.get("problem", "Lock-in"), solution=payload.get("solution", "Edge AI"))
+            return {"success": True, "pitch_deck": deck}
+
+        elif ep == "world_class/benchmark_audit":
+            audit = self.benchmark_council.run_benchmark_audit()
+            return {"success": True, "audit": audit}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
