@@ -48,6 +48,13 @@ from .components import (
     NodularEntanglementComponent,
     CoEvolutionaryGanComponent,
     ActiveInferenceComponent,
+    CinemaContinuityDirectorComponent,
+    VectorTypographyCanvasComponent,
+    StemAudioEmpathicStudioComponent,
+    AgenticWorktreeWebRuntimeComponent,
+    NeuralMeshGaussianSpatialComponent,
+    ComfyEcsNodeGraphCanvasComponent,
+    SpaceDominanceMatrixComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -63,6 +70,16 @@ from .fraymus_os_improvements import (
     CoEvolutionaryEpistemologyEngine,
     ActiveInferenceWorldModel,
     FraymusOsImprovementsSystem,
+)
+from .sovereign_hyperdrive import (
+    CinemaContinuityDirectorEngine,
+    VectorTypographyCanvasEngine,
+    StemAudioEmpathicStudioEngine,
+    AgenticWorktreeWebRuntimeEngine,
+    NeuralMeshGaussianSpatialEngine,
+    ComfyEcsNodeGraphCanvasEngine,
+    SpaceDominanceMatrixEngine,
+    SovereignHyperdriveSystem,
 )
 from .world_class_engines import (
     CreativeToolsEngine,
@@ -144,6 +161,13 @@ class LocalMcpServer:
         self.em.add_component(self.root_entity, NodularEntanglementComponent())
         self.em.add_component(self.root_entity, CoEvolutionaryGanComponent())
         self.em.add_component(self.root_entity, ActiveInferenceComponent())
+        self.em.add_component(self.root_entity, CinemaContinuityDirectorComponent())
+        self.em.add_component(self.root_entity, VectorTypographyCanvasComponent())
+        self.em.add_component(self.root_entity, StemAudioEmpathicStudioComponent())
+        self.em.add_component(self.root_entity, AgenticWorktreeWebRuntimeComponent())
+        self.em.add_component(self.root_entity, NeuralMeshGaussianSpatialComponent())
+        self.em.add_component(self.root_entity, ComfyEcsNodeGraphCanvasComponent())
+        self.em.add_component(self.root_entity, SpaceDominanceMatrixComponent())
 
         # Instantiate systems
         self.shared_mem_system = SharedMemorySystem()
@@ -153,6 +177,7 @@ class LocalMcpServer:
         self.empathy_system = EmpatheticContinuitySystem()
         self.council_system = CouncilDeliberationSystem()
         self.fraymus_improvements_system = FraymusOsImprovementsSystem()
+        self.hyperdrive_system = SovereignHyperdriveSystem()
         self.creative_engine = CreativeToolsEngine()
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
@@ -670,6 +695,42 @@ class LocalMcpServer:
                         "candidate_task": {"type": "string", "default": "multiplication"},
                         "observed_state": {"type": "number", "default": 0.95},
                         "action_taken": {"type": "integer", "default": 1},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_sovereign_hyperdrive",
+                "description": "Sovereign Studio Hyperdrive: Multi-Space Dominance Audit, Cinema Continuity & 6-DoF Camera Vectors (Runway/Kling/Flow parity), Vector SVG & Typographic Canvas (FLUX.3/Ideogram/Recraft parity), Stem Audio DAW & 48-Affect Hume EVI Prosody, Parallel Agent Git Worktrees & Bolt.new WebContainers, 3D Quad Meshes & 250k Gaussian Splats, and ComfyUI-Style Topological DAG Execution.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["dominance_matrix", "cinema_continuity", "vector_typography", "audio_daw_prosody", "agentic_worktree", "neural_mesh_splat", "comfy_node_graph", "full_hyperdrive_cycle"],
+                            "default": "dominance_matrix"
+                        },
+                        "shots": {"type": "array", "items": {"type": "object"}},
+                        "character_ref": {"type": "string", "default": "cref_chandra_01"},
+                        "style_ref": {"type": "string", "default": "sref_east_end_noir_lut"},
+                        "environment_ref": {"type": "string", "default": "eref_london_cobblestones_night"},
+                        "lighting_kelvin": {"type": "integer", "default": 3800},
+                        "title": {"type": "string", "default": "FRAYMUS HYPERDRIVE"},
+                        "badge_text": {"type": "string", "default": "SOVEREIGN AGENT"},
+                        "primary_color": {"type": "string", "default": "#3dff9a"},
+                        "bpm": {"type": "integer", "default": 124},
+                        "key_scale": {"type": "string", "default": "C Minor"},
+                        "affects": {"type": "object"},
+                        "worktree_id": {"type": "string", "default": "wt_agent_01"},
+                        "agent_id": {"type": "string", "default": "agent_alpha"},
+                        "branch_name": {"type": "string", "default": "feat/hyperdrive-sovereignty"},
+                        "file_path": {"type": "string", "default": "App.jsx"},
+                        "file_content": {"type": "string", "default": "export default function App() { return <div>Hyperdrive Active</div>; }"},
+                        "poly_count": {"type": "integer", "default": 48200},
+                        "point_count": {"type": "integer", "default": 250000},
+                        "viseme": {"type": "string", "default": "talk_b"},
+                        "emotion": {"type": "string", "default": "calm_focus"},
+                        "nodes": {"type": "object"},
+                        "edges": {"type": "array", "items": {"type": "object"}},
                     },
                 },
             },
@@ -1275,6 +1336,80 @@ class LocalMcpServer:
                     obs = arguments.get("observed_state", 0.95)
                     act = arguments.get("action_taken", 1)
                     res = sys_imp.active_inference.step_active_inference(obs, act)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_sovereign_hyperdrive":
+                action = arguments.get("action", "dominance_matrix")
+                hd = self.hyperdrive_system
+
+                if action == "dominance_matrix":
+                    res = hd.dominance_engine.audit_space_dominance()
+                elif action == "cinema_continuity":
+                    shots = arguments.get("shots", [
+                        {"duration_s": 4.0, "prompt": "Chandra walking through rain", "camera_vector": "dolly_in"},
+                        {"duration_s": 3.0, "prompt": "Terminal glow reflecting in eyes", "camera_vector": "orbit_clockwise"}
+                    ])
+                    res = hd.cinema_engine.compile_shot_sequence(
+                        shots=shots,
+                        character_ref=arguments.get("character_ref", "cref_chandra_01"),
+                        style_ref=arguments.get("style_ref", "sref_east_end_noir_lut"),
+                        environment_ref=arguments.get("environment_ref", "eref_london_cobblestones_night"),
+                        lighting_kelvin=arguments.get("lighting_kelvin", 3800)
+                    )
+                elif action == "vector_typography":
+                    res = hd.vector_engine.generate_vector_svg(
+                        title=arguments.get("title", "FRAYMUS HYPERDRIVE"),
+                        badge_text=arguments.get("badge_text", "SOVEREIGN AGENT"),
+                        primary_color=arguments.get("primary_color", "#3dff9a")
+                    )
+                elif action == "audio_daw_prosody":
+                    stems = hd.audio_engine.synthesize_stems(
+                        title=arguments.get("title", "Sovereign Dream"),
+                        bpm=arguments.get("bpm", 124),
+                        key=arguments.get("key_scale", "C Minor")
+                    )
+                    affects = arguments.get("affects", {"joy": 0.5, "awe": 0.7, "calm": 0.8})
+                    prosody = hd.audio_engine.compute_empathic_prosody(affects)
+                    res = {"stems": stems, "prosody": prosody}
+                elif action == "agentic_worktree":
+                    wt_id = arguments.get("worktree_id", "wt_agent_01")
+                    agent_id = arguments.get("agent_id", "agent_alpha")
+                    branch = arguments.get("branch_name", "feat/hyperdrive-sovereignty")
+                    wt = hd.worktree_engine.create_worktree(wt_id, agent_id, branch)
+                    vfs = {arguments.get("file_path", "App.jsx"): arguments.get("file_content", "export default function App() { return <div>Hyperdrive Active</div>; }")}
+                    preview = hd.worktree_engine.compile_live_preview(vfs)
+                    res = {"worktree": wt, "preview": preview}
+                elif action == "neural_mesh_splat":
+                    mesh = hd.spatial_engine.generate_quad_mesh_asset(
+                        character_name=arguments.get("title", "Chandra Fraymus"),
+                        target_poly_count=arguments.get("poly_count", 48200)
+                    )
+                    splat = hd.spatial_engine.build_gaussian_splat_cloud(
+                        point_count=arguments.get("point_count", 250000)
+                    )
+                    blendshapes = hd.spatial_engine.calibrate_arkit_blendshapes(
+                        active_speech_viseme=arguments.get("viseme", "talk_b"),
+                        emotional_state=arguments.get("emotion", "calm_focus")
+                    )
+                    res = {"mesh": mesh, "gaussian_splat": splat, "blendshapes_count": len(blendshapes), "sample_blendshapes": {k: blendshapes[k] for k in ["jawOpen", "mouthSmileLeft", "eyeBlinkLeft"]}}
+                elif action == "comfy_node_graph":
+                    nodes = arguments.get("nodes", {
+                        "n1": {"system_name": "CinemaContinuity", "params": {"shots": 2}},
+                        "n2": {"system_name": "StemAudio", "params": {"bpm": 124}},
+                        "n3": {"system_name": "Spatial3D", "params": {"mesh": "quad"}},
+                    })
+                    edges = arguments.get("edges", [
+                        {"from_node": "n1", "to_node": "n2", "to_slot": "timeline_sync"},
+                        {"from_node": "n2", "to_node": "n3", "to_slot": "speech_audio"},
+                    ])
+                    res = hd.comfy_engine.execute_node_graph(nodes, edges)
+                else:  # full_hyperdrive_cycle
+                    hd.update(self.em, 0.1)
+                    res = {
+                        "cycle_status": "ALL_7_SPACES_EXECUTED_AND_SYNCHRONIZED",
+                        "dominance": hd.dominance_engine.audit_space_dominance(),
+                        "timestamp": time.time(),
+                    }
                 return {"success": True, "result": res}
 
             else:

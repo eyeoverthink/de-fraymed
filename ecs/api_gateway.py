@@ -44,6 +44,13 @@ from .components import (
     NodularEntanglementComponent,
     CoEvolutionaryGanComponent,
     ActiveInferenceComponent,
+    CinemaContinuityDirectorComponent,
+    VectorTypographyCanvasComponent,
+    StemAudioEmpathicStudioComponent,
+    AgenticWorktreeWebRuntimeComponent,
+    NeuralMeshGaussianSpatialComponent,
+    ComfyEcsNodeGraphCanvasComponent,
+    SpaceDominanceMatrixComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -54,6 +61,7 @@ from .systems import (
     IntentRouterSystem,
 )
 from .fraymus_os_improvements import FraymusOsImprovementsSystem
+from .sovereign_hyperdrive import SovereignHyperdriveSystem
 from .creative_studio import (
     CinemaStudioDirectorDeck,
     MultiReferenceIdentityLocker,
@@ -137,6 +145,13 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, NodularEntanglementComponent())
         self.em.add_component(self.gateway_entity, CoEvolutionaryGanComponent())
         self.em.add_component(self.gateway_entity, ActiveInferenceComponent())
+        self.em.add_component(self.gateway_entity, CinemaContinuityDirectorComponent())
+        self.em.add_component(self.gateway_entity, VectorTypographyCanvasComponent())
+        self.em.add_component(self.gateway_entity, StemAudioEmpathicStudioComponent())
+        self.em.add_component(self.gateway_entity, AgenticWorktreeWebRuntimeComponent())
+        self.em.add_component(self.gateway_entity, NeuralMeshGaussianSpatialComponent())
+        self.em.add_component(self.gateway_entity, ComfyEcsNodeGraphCanvasComponent())
+        self.em.add_component(self.gateway_entity, SpaceDominanceMatrixComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -147,6 +162,7 @@ class SovereignApiGateway:
         self.empathy_sys = EmpatheticContinuitySystem()
         self.council_sys = CouncilDeliberationSystem()
         self.fraymus_improvements_sys = FraymusOsImprovementsSystem()
+        self.hyperdrive_sys = SovereignHyperdriveSystem()
         self.creative_engine = CreativeToolsEngine()
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
@@ -720,6 +736,116 @@ class SovereignApiGateway:
                 act = payload.get("action_taken", 1)
                 res = sys_imp.active_inference.step_active_inference(obs, act)
             return {"success": True, "fraymus_improvements": res}
+
+        elif ep in ["hyperdrive/dominance", "api/hyperdrive/dominance", "hyperdrive/matrix", "api/hyperdrive/matrix"]:
+            audit = self.hyperdrive_sys.dominance_engine.audit_space_dominance()
+            return {"success": True, "dominance_audit": audit}
+
+        elif ep in ["hyperdrive/cinema", "api/hyperdrive/cinema"]:
+            action = payload.get("action", "compile")
+            if action == "edit":
+                res = self.hyperdrive_sys.cinema_engine.apply_in_context_edit(
+                    shot_id=payload.get("shot_id", "shot_001"),
+                    edit_type=payload.get("edit_type", "relight"),
+                    parameters=payload.get("parameters", {"kelvin": 3200})
+                )
+            elif action == "sync_audio":
+                res = self.hyperdrive_sys.cinema_engine.synchronize_native_audio(
+                    dialogue=payload.get("dialogue", []),
+                    sfx=payload.get("sfx", [])
+                )
+            else:
+                shots = payload.get("shots", [
+                    {"duration_s": 4.0, "prompt": "Chandra walking through rain", "camera_vector": "dolly_in"},
+                    {"duration_s": 3.0, "prompt": "Terminal glow reflecting in eyes", "camera_vector": "orbit_clockwise"}
+                ])
+                res = self.hyperdrive_sys.cinema_engine.compile_shot_sequence(
+                    shots=shots,
+                    character_ref=payload.get("character_ref", "cref_chandra_01"),
+                    style_ref=payload.get("style_ref", "sref_east_end_noir_lut")
+                )
+            return {"success": True, "cinema_continuity": res}
+
+        elif ep in ["hyperdrive/vector", "api/hyperdrive/vector"]:
+            action = payload.get("action", "svg")
+            if action == "badge":
+                res = self.hyperdrive_sys.vector_engine.compile_typography_badge(
+                    text=payload.get("text", "Sovereign Agent"),
+                    style=payload.get("style", "pill")
+                )
+            else:
+                res = self.hyperdrive_sys.vector_engine.generate_vector_svg(
+                    title=payload.get("title", "FRAYMUS HYPERDRIVE"),
+                    badge_text=payload.get("badge_text", "SOVEREIGN AGENT"),
+                    primary_color=payload.get("primary_color", "#3dff9a")
+                )
+            return {"success": True, "vector_typography": res}
+
+        elif ep in ["hyperdrive/audio", "api/hyperdrive/audio"]:
+            action = payload.get("action", "stems")
+            if action == "prosody":
+                affects = payload.get("affects", {"joy": 0.5, "awe": 0.7, "calm": 0.8})
+                res = self.hyperdrive_sys.audio_engine.compute_empathic_prosody(affects)
+            elif action == "inpaint":
+                res = self.hyperdrive_sys.audio_engine.inpaint_stem_slice(
+                    track_name=payload.get("track_name", "vocals"),
+                    start_ms=payload.get("start_ms", 1200.0),
+                    end_ms=payload.get("end_ms", 2800.0)
+                )
+            else:
+                res = self.hyperdrive_sys.audio_engine.synthesize_stems(
+                    title=payload.get("title", "Sovereign Dream"),
+                    bpm=payload.get("bpm", 124),
+                    key=payload.get("key_scale", "C Minor")
+                )
+            return {"success": True, "stem_audio": res}
+
+        elif ep in ["hyperdrive/worktree", "api/hyperdrive/worktree"]:
+            action = payload.get("action", "create")
+            if action == "preview":
+                vfs = payload.get("virtual_fs", {"App.jsx": "export default function App() { return <div>Hyperdrive</div>; }"})
+                res = self.hyperdrive_sys.worktree_engine.compile_live_preview(vfs)
+            else:
+                res = self.hyperdrive_sys.worktree_engine.create_worktree(
+                    worktree_id=payload.get("worktree_id", "wt_001"),
+                    agent_id=payload.get("agent_id", "agent_alpha"),
+                    branch_name=payload.get("branch_name", "feat/hyperdrive")
+                )
+            return {"success": True, "agentic_worktree": res}
+
+        elif ep in ["hyperdrive/3d", "api/hyperdrive/3d"]:
+            action = payload.get("action", "mesh")
+            if action == "splat":
+                res = self.hyperdrive_sys.spatial_engine.build_gaussian_splat_cloud(
+                    point_count=payload.get("point_count", 250000)
+                )
+            elif action == "blendshapes":
+                res = self.hyperdrive_sys.spatial_engine.calibrate_arkit_blendshapes(
+                    active_speech_viseme=payload.get("viseme", "talk_b"),
+                    emotional_state=payload.get("emotion", "calm_focus")
+                )
+            else:
+                res = self.hyperdrive_sys.spatial_engine.generate_quad_mesh_asset(
+                    character_name=payload.get("character_name", "Chandra Fraymus"),
+                    target_poly_count=payload.get("poly_count", 48200)
+                )
+            return {"success": True, "spatial_3d": res}
+
+        elif ep in ["hyperdrive/comfy", "api/hyperdrive/comfy"]:
+            nodes = payload.get("nodes", {
+                "n1": {"system_name": "CinemaContinuity", "params": {"shots": 2}},
+                "n2": {"system_name": "StemAudio", "params": {"bpm": 124}},
+            })
+            edges = payload.get("edges", [
+                {"from_node": "n1", "to_node": "n2", "to_slot": "timeline_sync"}
+            ])
+            res = self.hyperdrive_sys.comfy_engine.execute_node_graph(nodes, edges)
+            return {"success": True, "comfy_dag": res}
+
+        elif ep in ["hyperdrive/execute", "api/hyperdrive/execute", "hyperdrive/cycle", "api/hyperdrive/cycle"]:
+            self.hyperdrive_sys.update(self.em, 0.1)
+            audit = self.hyperdrive_sys.dominance_engine.audit_space_dominance()
+            return {"success": True, "cycle_status": "COMPLETED", "dominance_audit": audit}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
