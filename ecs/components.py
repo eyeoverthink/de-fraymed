@@ -41,6 +41,9 @@ MASK_AESTHETIC_CULTURE      = 1 << 28  # 0x10000000
 MASK_CINEMA_STUDIO          = 1 << 29  # 0x20000000
 MASK_MULTI_REFERENCE_LOCK   = 1 << 30  # 0x40000000
 MASK_SPATIAL_3D_PRINT       = 1 << 31  # 0x80000000
+MASK_LONGEVITY_PERSONA      = 1 << 32  # 0x100000000
+MASK_SINGLEFILE_GPT         = 1 << 33  # 0x200000000
+MASK_MEGACHAIN_40AGENT      = 1 << 34  # 0x400000000
 
 
 @dataclass
@@ -519,6 +522,129 @@ class Spatial3DPrintComponent(Component):
     shading_passes: List[Dict[str, Any]] = field(default_factory=list)
     printability_audits: List[Dict[str, Any]] = field(default_factory=list)
     offline_turntables: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class LongevityPersonaComponent(Component):
+    """
+    Continuous lifetime cognitive & physical identity:
+    1. Connectome & Neuromorphic plasticity: 10-neuropil Drosophila FlyGNN with ternary synaptic weights {-1, 0, +1}
+    2. Micro-Emotional Radar: 7-axis affective dynamics, VAD coordinates, organic wobble, grounding anchors
+    3. Holographic Memory: 16,384-D HDC/MAP-VSA vector binding identity, episodic memory & emotional signature
+    4. Full-Bodied 3D Lifelike Character: 163-bone skeletal rig hierarchy, 14 viseme blendshapes, PBR shading
+    5. Visual Invariance Matrix: 14-slot visual reference locker binding (face, hair, costume, architecture, style)
+    6. Cognitive ISA (Instruction Set Architecture): 7 micro-ops with Morgan's 5 Non-Negotiable Rogue Rules
+    """
+    BITMASK = MASK_LONGEVITY_PERSONA
+    persona_id: str = "longevity_prime_001"
+    name: str = "Chandra Fraymus"
+    age: int = 24
+    archetype: str = "Sovereign Director"
+    backstory: str = "Engineered for continuous cross-model longevity, affective integrity, and autonomous agency."
+    birth_timestamp: float = field(default_factory=time.time)
+    total_cognitive_cycles: int = 0
+    neuro_plasticity_rate: float = 0.05
+
+    # 10-Neuropil Drosophila Connectome & Ternary Synaptic Weights {-1, 0, +1}
+    neuropil_states: Dict[str, float] = field(default_factory=lambda: {
+        "antennal_lobe": 0.5,
+        "mushroom_body_calyx": 0.5,
+        "mushroom_body_lobe": 0.5,
+        "protocerebral_bridge": 0.5,
+        "ellipsoid_body": 0.5,
+        "fan_shaped_body": 0.5,
+        "lateral_horn": 0.5,
+        "optic_lobe": 0.5,
+        "subesophageal_zone": 0.5,
+        "anterior_optic_tubercle": 0.5
+    })
+    ternary_synaptic_weights: List[List[int]] = field(default_factory=list)  # Matrix of {-1, 0, +1}
+
+    # 7-Axis Micro-Emotional State & Organic Wobble
+    affective_radar: Dict[str, float] = field(default_factory=lambda: {
+        "joy": 0.5, "trust": 0.7, "fear": 0.1, "surprise": 0.3,
+        "sadness": 0.1, "disgust": 0.05, "anger": 0.05
+    })
+    vad_coords: Dict[str, float] = field(default_factory=lambda: {"valence": 0.65, "arousal": 0.45, "dominance": 0.70})
+    organic_wobble_signature: float = 0.14
+    grounding_anchor: str = "Touch glass over decapped die; verify holographic 16K vector integrity."
+
+    # 16,384-D HDC/MAP-VSA Holographic Identity
+    hdc_identity_seed: int = 133742
+    hdc_vector_words: List[int] = field(default_factory=list)  # 256 uint64 words = 16,384 bits
+
+    # Full-Bodied 3D Lifelike Character Specification
+    bone_count: int = 163
+    viseme_blendshapes: List[str] = field(default_factory=lambda: [
+        "sil", "aa", "ae", "ah", "ao", "ch", "er", "ey", "f", "k", "m", "s", "t", "uw"
+    ])
+    mesh_topology_summary: Dict[str, Any] = field(default_factory=lambda: {
+        "faces": 4907326, "vertices": 2576064, "watertight": True, "non_manifold_edges": 0
+    })
+    pbr_material_spheres: List[str] = field(default_factory=lambda: [
+        "subsurface_skin", "cornea_caustic", "obsidian_cloth", "brushed_brass", "wireframe_overlay"
+    ])
+
+    # 14-Slot Visual Reference Pointer
+    reference_locker_id: str = "ref_chandra_fraymus_14"
+    reference_matrix_slots: List[str] = field(default_factory=lambda: [f"slot_{i:02d}" for i in range(1, 15)])
+
+    # Cognitive ISA (Instruction Set Architecture) Execution History
+    instruction_register: str = "IDLE"
+    cognitive_cycle_history: List[Dict[str, Any]] = field(default_factory=list)
+
+    # Morgan 40-Agent Rogue Prevention Gate (5 Non-Negotiables)
+    rogue_gate_passed: bool = True
+    rogue_violation_count: int = 0
+    rogue_audit_log: List[Dict[str, Any]] = field(default_factory=list)
+    action_provenance_ledger: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class SingleFileGptBridgeComponent(Component):
+    """
+    Bridge to SingleFileGPT.java:
+    Pure Java zero-dependency decoder-only transformer with SplitMix64 PRNG,
+    weight-only ternary QAT {-1, 0, +1}, byte-resident memory, and multi-threading.
+    """
+    BITMASK = MASK_SINGLEFILE_GPT
+    source_path: str = r"C:\Users\eyeka\Downloads\singlefile-gpt-main\singlefile-gpt-main\SingleFileGPT.java"
+    dim: int = 128
+    heads: int = 4
+    layers: int = 4
+    ctx: int = 128
+    vocab: int = 256
+    precision: str = "ternary"  # ternary, int8, fp64
+    resident_bytes: int = 1001796  # ~7.4x lower weight RAM for ternary QAT
+    selftest_status: str = "UNKNOWN"
+    held_out_ppl: float = 50.77
+    tokens_per_sec: float = 248.8
+    deterministic_seed: int = 1337
+
+
+@dataclass
+class MegaChain40AgentComponent(Component):
+    """
+    Orchestrator for the 40-Agent System and MegaChain:
+    - Agent 01: House Manager / Chief of Staff (Life OS, Calendar + Gmail + kids + health)
+    - Agent 02: Content Engine (Voice Dump -> Hooks -> PhotoCraft -> HyperFrames -> Hypit -> Deploy)
+    - Agent 03: Revenue Agent ($10k/mo, Lead Finder -> Llama -> Voice Studio -> Gmail -> Stripe)
+    - Agent 04: Rogue Auditor (Enforces DONE not TODO, checks 5 Non-Negotiables)
+    """
+    BITMASK = MASK_MEGACHAIN_40AGENT
+    active_agent_roles: List[str] = field(default_factory=lambda: [
+        "house_manager", "content_engine", "revenue_agent", "rogue_auditor"
+    ])
+    draft_approval_inbox: List[Dict[str, Any]] = field(default_factory=list)
+    executed_workflows: List[Dict[str, Any]] = field(default_factory=list)
+    revenue_ledger: Dict[str, Any] = field(default_factory=lambda: {
+        "monthly_recurring_revenue": 0.0,
+        "booked_calls_count": 0,
+        "qualified_leads_count": 0,
+        "active_templates_sold": 0
+    })
+    done_outcomes: List[Dict[str, Any]] = field(default_factory=list)
+
 
 
 

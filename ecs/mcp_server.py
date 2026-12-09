@@ -35,6 +35,9 @@ from .components import (
     CinemaStudioDirectorComponent,
     MultiReferenceLockerComponent,
     Spatial3DPrintComponent,
+    LongevityPersonaComponent,
+    SingleFileGptBridgeComponent,
+    MegaChain40AgentComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -59,6 +62,11 @@ from .creative_studio import (
     CinemaStudioDirectorDeck,
     MultiReferenceIdentityLocker,
     SpatialTopology3DPrintEngine,
+)
+from .longevity_engine import (
+    LongevityPersonaEngine,
+    SingleFileGptBridge,
+    MegaChain40AgentOrchestrator,
 )
 from .world_class_council import WorldClassCouncilSystem
 from .user_personas import (
@@ -107,6 +115,9 @@ class LocalMcpServer:
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
         self.spatial_3d_engine = SpatialTopology3DPrintEngine()
+        self.longevity_engine = LongevityPersonaEngine()
+        self.singlefile_gpt_bridge = SingleFileGptBridge()
+        self.megachain_orchestrator = MegaChain40AgentOrchestrator()
         self.ai_app_engine = AiInAppEngine()
         self.agentic_engine = AgenticSoftwareEngine()
         self.dev_tools_engine = DevToolsEngine()
@@ -497,6 +508,47 @@ class LocalMcpServer:
                     },
                 },
             },
+            {
+                "name": "defraymed_longevity_persona_engine",
+                "description": "Longevity Engineering: lifecycle, 10-neuropil Drosophila connectome with ternary {-1, 0, +1} weights, Obsidian 7-axis micro-emotional radar, 16K HDC binding, 163-bone 3D rig with 14 visemes, and Morgan's 5 rogue gates.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["create_persona", "step_hebbian", "cognitive_cycle", "generate_3d_rig", "export_avatar_html", "audit_rogue"], "default": "create_persona"},
+                        "name": {"type": "string", "default": "Chandra Fraymus"},
+                        "age": {"type": "integer", "default": 24},
+                        "archetype": {"type": "string", "default": "Sovereign Director"},
+                        "percept": {"type": "string", "default": "Observe holographic 16K vector integrity"},
+                        "intended_action": {"type": "object"},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_singlefile_gpt_bridge",
+                "description": "Bridge to SingleFileGPT.java: inspect source, run Java selftest (79 verified ops), or simulate byte-resident ternary QAT {-1, 0, +1} transformer forward pass with ~7.4x RAM reduction.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["inspect_source", "run_selftest", "simulate_ternary_qat"], "default": "inspect_source"},
+                        "tokens": {"type": "integer", "default": 128},
+                        "dim": {"type": "integer", "default": 128},
+                        "layers": {"type": "integer", "default": 4},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_megachain_40agent_orchestrator",
+                "description": "MegaChain 40-Agent System Orchestrator: House Manager (Life OS, calendar/gmail triage), Content Engine (voice dump to 10 viral hooks & cross-platform posts), or Revenue Agent ($10k/mo lead/stripe engine) with Rogue Gate approval.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["house_manager", "content_engine", "revenue_agent"], "default": "house_manager"},
+                        "transcript": {"type": "string", "default": "Voice dump on million dollar house manager idea"},
+                        "niche": {"type": "string", "default": "longevity engineering & autonomous agents"},
+                        "schedule": {"type": "object"},
+                    },
+                },
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -850,6 +902,95 @@ class LocalMcpServer:
                     print_audit = self.spatial_3d_engine.validate_3d_printability(self.em, self.root_entity, topo)
                     html = self.spatial_3d_engine.export_turntable_viewer_html(topo, print_audit)
                     res = {"model_name": model_name, "html": html, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_longevity_persona_engine":
+                action = arguments.get("action", "create_persona")
+                name_arg = arguments.get("name", "Chandra Fraymus")
+                age_arg = arguments.get("age", 24)
+                archetype_arg = arguments.get("archetype", "Sovereign Director")
+
+                ent, comp = self.longevity_engine.create_longevity_persona(
+                    em=self.em,
+                    name=name_arg,
+                    age=age_arg,
+                    archetype=archetype_arg
+                )
+
+                if action == "create_persona":
+                    res = {
+                        "persona_id": ent.id,
+                        "name": comp.name,
+                        "age": comp.age,
+                        "archetype": comp.archetype,
+                        "drosophila_neuropils_count": len(comp.neuropil_states),
+                        "ternary_weights_dims": [len(comp.ternary_synaptic_weights), len(comp.ternary_synaptic_weights[0])],
+                        "hdc_dims": 16384,
+                        "hdc_chunks": len(comp.hdc_vector_words),
+                        "bones_count": comp.bone_count,
+                        "visemes_count": len(comp.viseme_blendshapes),
+                        "rogue_gate_passed": comp.rogue_gate_passed
+                    }
+                elif action == "step_hebbian":
+                    res = self.longevity_engine.step_hebbian_connectome(
+                        em=self.em,
+                        entity=ent,
+                        activation_inputs={"antennal_lobe": 0.8, "mushroom_body_calyx": 0.9}
+                    )
+                elif action == "cognitive_cycle":
+                    percept = arguments.get("percept", "Observe holographic 16K vector integrity")
+                    intended = arguments.get("intended_action", {"type": "dialogue", "content": "DONE: Verified vector stability"})
+                    res = self.longevity_engine.execute_cognitive_isa_cycle(
+                        em=self.em,
+                        entity=ent,
+                        percept=percept,
+                        intended_action=intended
+                    )
+                elif action == "generate_3d_rig":
+                    res = self.longevity_engine.generate_full_body_3d_rig(em=self.em, entity=ent)
+                elif action == "export_avatar_html":
+                    rig = self.longevity_engine.generate_full_body_3d_rig(em=self.em, entity=ent)
+                    html = self.longevity_engine.export_threejs_avatar_html(rig, comp.affective_radar)
+                    res = {"character_name": comp.name, "html": html, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+                else:  # audit_rogue
+                    res = self.longevity_engine.audit_rogue_rules(arguments.get("intended_action", {}))
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_singlefile_gpt_bridge":
+                action = arguments.get("action", "inspect_source")
+                if action == "inspect_source":
+                    res = self.singlefile_gpt_bridge.inspect_source()
+                elif action == "run_selftest":
+                    res = self.singlefile_gpt_bridge.run_java_selftest()
+                else:  # simulate_ternary_qat
+                    res = self.singlefile_gpt_bridge.simulate_ternary_forward_pass(
+                        token_count=arguments.get("tokens", 128),
+                        dim=arguments.get("dim", 128),
+                        layers=arguments.get("layers", 4)
+                    )
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_megachain_40agent_orchestrator":
+                action = arguments.get("action", "house_manager")
+                ent = self.em.create_entity("megachain_execution_root")
+                comp = MegaChain40AgentComponent()
+                self.em.add_component(ent, comp)
+
+                if action == "house_manager":
+                    res = self.megachain_orchestrator.run_house_manager(self.em, ent, arguments.get("schedule", {}))
+                elif action == "content_engine":
+                    res = self.megachain_orchestrator.run_content_engine(
+                        self.em,
+                        ent,
+                        arguments.get("transcript", "Million dollar house manager idea"),
+                        arguments.get("niche", "longevity engineering & autonomous agents")
+                    )
+                else:  # revenue_agent
+                    res = self.megachain_orchestrator.run_revenue_agent(
+                        self.em,
+                        ent,
+                        arguments.get("niche", "Chiefs of Staff and Solopreneurs")
+                    )
                 return {"success": True, "result": res}
 
             else:

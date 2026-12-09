@@ -32,6 +32,9 @@ from .components import (
     CinemaStudioDirectorComponent,
     MultiReferenceLockerComponent,
     Spatial3DPrintComponent,
+    LongevityPersonaComponent,
+    SingleFileGptBridgeComponent,
+    MegaChain40AgentComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -45,6 +48,11 @@ from .creative_studio import (
     CinemaStudioDirectorDeck,
     MultiReferenceIdentityLocker,
     SpatialTopology3DPrintEngine,
+)
+from .longevity_engine import (
+    LongevityPersonaEngine,
+    SingleFileGptBridge,
+    MegaChain40AgentOrchestrator,
 )
 from .world_class_engines import (
     CreativeToolsEngine,
@@ -93,6 +101,9 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, CinemaStudioDirectorComponent())
         self.em.add_component(self.gateway_entity, MultiReferenceLockerComponent())
         self.em.add_component(self.gateway_entity, Spatial3DPrintComponent())
+        self.em.add_component(self.gateway_entity, LongevityPersonaComponent())
+        self.em.add_component(self.gateway_entity, SingleFileGptBridgeComponent())
+        self.em.add_component(self.gateway_entity, MegaChain40AgentComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -106,6 +117,9 @@ class SovereignApiGateway:
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
         self.spatial_3d_engine = SpatialTopology3DPrintEngine()
+        self.longevity_engine = LongevityPersonaEngine()
+        self.singlefile_gpt_bridge = SingleFileGptBridge()
+        self.megachain_orchestrator = MegaChain40AgentOrchestrator()
         self.ai_app_engine = AiInAppEngine()
         self.agentic_engine = AgenticSoftwareEngine()
         self.dev_tools_engine = DevToolsEngine()
@@ -150,6 +164,9 @@ class SovereignApiGateway:
                     "/api/cinema/director",
                     "/api/studio/reference_locker",
                     "/api/studio/spatial_3d_print",
+                    "/api/longevity/persona",
+                    "/api/longevity/singlefile_gpt",
+                    "/api/longevity/megachain",
                 ],
             }
 
@@ -436,6 +453,95 @@ class SovereignApiGateway:
                 html = self.spatial_3d_engine.export_turntable_viewer_html(topo, print_audit)
                 res = {"model_name": model_name, "html": html}
             return {"success": True, "spatial_3d": res}
+
+        elif ep in ["longevity/persona", "api/longevity/persona"]:
+            action = payload.get("action", "create_persona")
+            name_arg = payload.get("name", "Chandra Fraymus")
+            age_arg = payload.get("age", 24)
+            archetype_arg = payload.get("archetype", "Sovereign Director")
+
+            ent, comp = self.longevity_engine.create_longevity_persona(
+                em=self.em,
+                name=name_arg,
+                age=age_arg,
+                archetype=archetype_arg
+            )
+
+            if action == "create_persona":
+                res = {
+                    "persona_id": ent.id,
+                    "name": comp.name,
+                    "age": comp.age,
+                    "archetype": comp.archetype,
+                    "drosophila_neuropils": comp.neuropil_states,
+                    "ternary_weights_shape": [len(comp.ternary_synaptic_weights), len(comp.ternary_synaptic_weights[0])],
+                    "hdc_dims": 16384,
+                    "hdc_chunks": len(comp.hdc_vector_words),
+                    "bones_count": comp.bone_count,
+                    "visemes": comp.viseme_blendshapes,
+                    "rogue_gate_passed": comp.rogue_gate_passed
+                }
+            elif action == "step_hebbian":
+                res = self.longevity_engine.step_hebbian_connectome(
+                    em=self.em,
+                    entity=ent,
+                    activation_inputs=payload.get("activation_inputs", {"antennal_lobe": 0.8, "mushroom_body_calyx": 0.9})
+                )
+            elif action == "cognitive_cycle":
+                percept = payload.get("percept", "Observe holographic 16K vector integrity")
+                intended = payload.get("intended_action", {"type": "dialogue", "content": "DONE: Verified vector stability"})
+                res = self.longevity_engine.execute_cognitive_isa_cycle(
+                    em=self.em,
+                    entity=ent,
+                    percept=percept,
+                    intended_action=intended
+                )
+            elif action == "generate_3d_rig":
+                res = self.longevity_engine.generate_full_body_3d_rig(em=self.em, entity=ent)
+            elif action == "export_avatar_html":
+                rig = self.longevity_engine.generate_full_body_3d_rig(em=self.em, entity=ent)
+                html = self.longevity_engine.export_threejs_avatar_html(rig, comp.affective_radar)
+                res = {"character_name": comp.name, "html": html}
+            else:  # audit_rogue
+                res = self.longevity_engine.audit_rogue_rules(payload.get("intended_action", {}))
+            return {"success": True, "longevity_persona": res}
+
+        elif ep in ["longevity/singlefile_gpt", "api/longevity/singlefile_gpt"]:
+            action = payload.get("action", "inspect_source")
+            if action == "inspect_source":
+                res = self.singlefile_gpt_bridge.inspect_source()
+            elif action == "run_selftest":
+                res = self.singlefile_gpt_bridge.run_java_selftest()
+            else:  # simulate_ternary_qat
+                res = self.singlefile_gpt_bridge.simulate_ternary_forward_pass(
+                    token_count=payload.get("tokens", 128),
+                    dim=payload.get("dim", 128),
+                    layers=payload.get("layers", 4)
+                )
+            return {"success": True, "singlefile_gpt": res}
+
+        elif ep in ["longevity/megachain", "api/longevity/megachain"]:
+            action = payload.get("action", "house_manager")
+            ent = self.em.create_entity("api_megachain_root")
+            comp = MegaChain40AgentComponent()
+            self.em.add_component(ent, comp)
+
+            if action == "house_manager":
+                res = self.megachain_orchestrator.run_house_manager(self.em, ent, payload.get("schedule", {}))
+            elif action == "content_engine":
+                res = self.megachain_orchestrator.run_content_engine(
+                    self.em,
+                    ent,
+                    payload.get("transcript", "Million dollar house manager idea"),
+                    payload.get("niche", "longevity engineering & autonomous agents")
+                )
+            else:  # revenue_agent
+                res = self.megachain_orchestrator.run_revenue_agent(
+                    self.em,
+                    ent,
+                    payload.get("niche", "Chiefs of Staff and Solopreneurs")
+                )
+            return {"success": True, "megachain": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
