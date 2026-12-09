@@ -43,6 +43,11 @@ from .components import (
     FrayVmThinkLoopComponent,
     PixelAvatarMouthComponent,
     OpegPuiseuxReceiptComponent,
+    FlyGnnConnectomeComponent,
+    EmojiSteganographyComponent,
+    NodularEntanglementComponent,
+    CoEvolutionaryGanComponent,
+    ActiveInferenceComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -50,6 +55,14 @@ from .systems import (
     MicroEmotionalDetectionSystem,
     EmpatheticContinuitySystem,
     CouncilDeliberationSystem,
+)
+from .fraymus_os_improvements import (
+    FlyGnnConnectomeV10,
+    EmojiTransmutationCodec,
+    NodularEntanglementBus,
+    CoEvolutionaryEpistemologyEngine,
+    ActiveInferenceWorldModel,
+    FraymusOsImprovementsSystem,
 )
 from .world_class_engines import (
     CreativeToolsEngine,
@@ -126,6 +139,11 @@ class LocalMcpServer:
         self.em.add_component(self.root_entity, FrayVmThinkLoopComponent())
         self.em.add_component(self.root_entity, PixelAvatarMouthComponent())
         self.em.add_component(self.root_entity, OpegPuiseuxReceiptComponent())
+        self.em.add_component(self.root_entity, FlyGnnConnectomeComponent())
+        self.em.add_component(self.root_entity, EmojiSteganographyComponent())
+        self.em.add_component(self.root_entity, NodularEntanglementComponent())
+        self.em.add_component(self.root_entity, CoEvolutionaryGanComponent())
+        self.em.add_component(self.root_entity, ActiveInferenceComponent())
 
         # Instantiate systems
         self.shared_mem_system = SharedMemorySystem()
@@ -134,6 +152,7 @@ class LocalMcpServer:
         self.emotion_system = MicroEmotionalDetectionSystem()
         self.empathy_system = EmpatheticContinuitySystem()
         self.council_system = CouncilDeliberationSystem()
+        self.fraymus_improvements_system = FraymusOsImprovementsSystem()
         self.creative_engine = CreativeToolsEngine()
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
@@ -624,6 +643,33 @@ class LocalMcpServer:
                         "sample_rate": {"type": "integer", "default": 8000},
                         "base_freq": {"type": "number", "default": 432.0},
                         "mouth_rect": {"type": "object"},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_fraymus_os_improvements",
+                "description": "Fraymus OS One Advanced Sovereign Subsystems: FlyGNN v10 1000-Neuron Connectome with Dynamic Cortical Neurogenesis, Emoji/DNA-Quad/Zero-Width Transmutation Codec, Nodular Frequency Δt Coincidence Entanglement Bus with Booby-Trap Defense, Co-Evolutionary Epistemology Solver/Falsifier GAN, and Active Inference Causal World Model.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["full_cycle", "connectome_forward", "neurogenesis", "emoji_encode", "emoji_decode", "entanglement_step", "rainbow_chord", "booby_trap_probe", "gan_evaluate", "active_inference_step"],
+                            "default": "full_cycle"
+                        },
+                        "stimuli": {"type": "object"},
+                        "novelty_entropy": {"type": "number", "default": 0.85},
+                        "text_payload": {"type": "string", "default": "Sovereign Fraymus Secret Payload"},
+                        "cover_sentence": {"type": "string", "default": "The quick brown fox jumps over the lazy sovereign dreamer."},
+                        "glyph": {"type": "string", "default": "🧩"},
+                        "codec_mode": {"type": "string", "enum": ["variation_selector", "dna_quad", "zero_width", "faceblock"], "default": "variation_selector"},
+                        "encoded_data": {"type": "string"},
+                        "entanglement_steps": {"type": "integer", "default": 1},
+                        "probe_freq": {"type": "number", "default": 440.0},
+                        "candidate_code": {"type": "string", "default": "def multiply(a, b): return a * b"},
+                        "candidate_task": {"type": "string", "default": "multiplication"},
+                        "observed_state": {"type": "number", "default": 0.95},
+                        "action_taken": {"type": "integer", "default": 1},
                     },
                 },
             },
@@ -1166,6 +1212,69 @@ class LocalMcpServer:
                         wav_bytes=wav_bytes,
                         program_leaves={"css": "body{color:#3dff9a;}", "js": "console.log('FSEL');", "html": "<h1>FSEL</h1>", "wasm": "0x0061736d"}
                     )
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_fraymus_os_improvements":
+                action = arguments.get("action", "full_cycle")
+                sys_imp = self.fraymus_improvements_system
+
+                if action == "full_cycle":
+                    res = sys_imp.step_all(self.em, self.root_entity)
+                elif action == "connectome_forward":
+                    stimuli = arguments.get("stimuli", {"A": 0.85, "antennal_lobe": 0.9})
+                    res = sys_imp.connectome.forward_step(stimuli)
+                elif action == "neurogenesis":
+                    entropy = arguments.get("novelty_entropy", 0.85)
+                    res = sys_imp.connectome.spawn_cortical_macrocolumn(entropy)
+                elif action == "emoji_encode":
+                    mode = arguments.get("codec_mode", "variation_selector")
+                    payload_bytes = arguments.get("text_payload", "Sovereign").encode("utf-8")
+                    if mode == "variation_selector":
+                        glyph = arguments.get("glyph", "🧩")
+                        enc = sys_imp.emoji_codec.encode_glyph(glyph, payload_bytes)
+                        res = {"mode": mode, "glyph": glyph, "encoded_string": enc, "bytes_len": len(payload_bytes)}
+                    elif mode == "dna_quad":
+                        dna = sys_imp.emoji_codec.bytes_to_dna(payload_bytes)
+                        res = {"mode": mode, "dna_quad": dna, "bases_count": len(dna)}
+                    elif mode == "zero_width":
+                        cover = arguments.get("cover_sentence", "The quick brown fox jumps.")
+                        zw = sys_imp.emoji_codec.encode_zero_width(cover, payload_bytes)
+                        res = {"mode": mode, "steganographic_sentence": zw}
+                    else:  # faceblock
+                        sb = sys_imp.emoji_codec.scramble_faceblock(payload_bytes)
+                        res = {"mode": mode, "scrambled_bytes": list(sb)}
+                elif action == "emoji_decode":
+                    mode = arguments.get("codec_mode", "variation_selector")
+                    enc_data = arguments.get("encoded_data", "")
+                    if mode == "variation_selector":
+                        dec = sys_imp.emoji_codec.decode_glyph(enc_data)
+                        res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                    elif mode == "dna_quad":
+                        dec = sys_imp.emoji_codec.dna_to_bytes(enc_data)
+                        res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                    elif mode == "zero_width":
+                        dec = sys_imp.emoji_codec.decode_zero_width(enc_data)
+                        res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                    else:
+                        res = {"mode": mode, "error": "FaceBlock requires symmetric byte stream"}
+                elif action == "entanglement_step":
+                    steps = arguments.get("entanglement_steps", 1)
+                    res = sys_imp.entanglement_bus.advance_clocks(steps)
+                elif action == "rainbow_chord":
+                    res = {
+                        "rainbow_beat_chord_hz": sys_imp.entanglement_bus.generate_rainbow_beat_chord()
+                    }
+                elif action == "booby_trap_probe":
+                    probe_f = arguments.get("probe_freq", 440.0)
+                    res = sys_imp.entanglement_bus.trigger_booby_trap_instruction(probe_f)
+                elif action == "gan_evaluate":
+                    code_cand = arguments.get("candidate_code", "def multiply(a, b): return a * b")
+                    task_cand = arguments.get("candidate_task", "multiplication")
+                    res = sys_imp.gan_engine.evaluate_solver_candidate(task_cand, code_cand)
+                else:  # active_inference_step
+                    obs = arguments.get("observed_state", 0.95)
+                    act = arguments.get("action_taken", 1)
+                    res = sys_imp.active_inference.step_active_inference(obs, act)
                 return {"success": True, "result": res}
 
             else:

@@ -48,6 +48,11 @@ MASK_FRAYMUS_OS_DESKTOP     = 1 << 35  # 0x800000000
 MASK_FRAYVM_THINK_LOOP      = 1 << 36  # 0x1000000000
 MASK_PIXEL_AVATAR_MOUTH     = 1 << 37  # 0x2000000000
 MASK_OPEG_PUISEUX_RECEIPT   = 1 << 38  # 0x4000000000
+MASK_FLYGNN_CONNECTOME      = 1 << 39  # 0x8000000000
+MASK_EMOJI_STEGANOGRAPHY    = 1 << 40  # 0x10000000000
+MASK_NODULAR_ENTANGLEMENT   = 1 << 41  # 0x20000000000
+MASK_COEVOLUTIONARY_GAN     = 1 << 42  # 0x40000000000
+MASK_ACTIVE_INFERENCE       = 1 << 43  # 0x80000000000
 
 
 @dataclass
@@ -756,6 +761,104 @@ class OpegPuiseuxReceiptComponent(Component):
     ep3_exceptional_point: bool = False
     puiseux_branches: List[Dict[str, float]] = field(default_factory=list)
     sanitized_receipt: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class FlyGnnConnectomeComponent(Component):
+    """
+    1,000-Neuron Drosophila Connectome & Dynamic Cortical Neurogenesis Component.
+    Manages 10 neuropils (SEZ, AL, MB, CX, OL, VNC, PB, FB, EB, NO), 6 neurotransmitters,
+    13 dedicated 70-neuron symbol slices (910 neurons) + 90 spare subconscious neurons,
+    and auto-spawns macrocolumn tiles when novelty entropy exceeds threshold.
+    """
+    BITMASK = MASK_FLYGNN_CONNECTOME
+    total_neurons: int = 1000
+    active_tiles_count: int = 1
+    neuropils: List[str] = field(default_factory=lambda: [
+        "SEZ", "AL", "MB", "CX", "OL", "VNC", "PB", "FB", "EB", "NO"
+    ])
+    canonical_symbols: List[str] = field(default_factory=lambda: [
+        "mary", "had", "a", "little", "lamb", "fire", "steam", "safe", "hot", "rain", "wet", "move_hand", "stay"
+    ])
+    neurotransmitter_levels: Dict[str, float] = field(default_factory=lambda: {
+        "ACH": 1.0, "GABA": -1.0, "GLU": -1.0, "DA": 0.5, "SEROTONIN": 0.5, "OCT": 0.5
+    })
+    slice_isolation_ratio: float = 0.70
+    cross_talk_ratio: float = 0.30
+    spare_pool_capacity: int = 90
+    spare_pool_used: int = 0
+    novelty_entropy: float = 0.0
+
+
+@dataclass
+class EmojiSteganographyComponent(Component):
+    """
+    Emoji Transmutation & Cryptographic Steganography Component.
+    Manages Unicode variation selector encoding/decoding (toVS/fromVS), DNA quad encoding (2-bit ACGT),
+    zero-width binary steganography (U+200B/U+200D), FNV-1a 64-bit checksums, Merkle-41 hash trees,
+    and FaceBlock phase scrambling.
+    """
+    BITMASK = MASK_EMOJI_STEGANOGRAPHY
+    carrier_emoji: str = "🧩"
+    encoded_payloads_count: int = 0
+    fnv1a_checksum: str = ""
+    dna_quad_sequence: str = ""
+    zero_width_steg_length: int = 0
+    merkle_41_root: str = ""
+    faceblock_phase: float = 1.618033988749895
+
+
+@dataclass
+class NodularEntanglementComponent(Component):
+    """
+    Nodular Frequency Delta-t Coincidence Bus & Entanglement Component.
+    Counter-rotating phi/pi flicker clocks, hidden pi-index frequency key agreement (448.489872 Hz at index 847),
+    FreqEepromV2 6-tone rainbow beat chords, and booby-trap-as-instruction defensive security.
+    """
+    BITMASK = MASK_NODULAR_ENTANGLEMENT
+    clock_a_theta: float = 0.0
+    clock_b_theta: float = 0.0
+    coincidence_window_deg: float = 18.0
+    secret_pi_index: int = 847
+    carrier_freq_hz: float = 448.489872
+    rainbow_chord: List[float] = field(default_factory=lambda: [432.0, 448.49, 16.49, 880.49, 437.0, 634.0])
+    booby_trap_triggered: bool = False
+    tamper_event_log: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class CoEvolutionaryGanComponent(Component):
+    """
+    Co-Evolutionary Epistemology Solver + Adversarial Falsifier Component.
+    Synthesizes candidate solver programs (P_D) and adversarial property falsifiers (F_D)
+    across generational rounds until 100% metamorphic invariants pass with zero regressions.
+    """
+    BITMASK = MASK_COEVOLUTIONARY_GAN
+    active_generation: int = 1
+    max_generations: int = 10
+    solver_ast_hash: str = ""
+    falsifier_invariants: List[str] = field(default_factory=lambda: [
+        "conservation_of_energy", "associativity", "idempotence", "reversibility", "boundary_safety"
+    ])
+    discovered_counterexamples: List[Dict[str, Any]] = field(default_factory=list)
+    falsifier_pass_rate_pct: float = 100.0
+    equilibrium_achieved: bool = True
+
+
+@dataclass
+class ActiveInferenceComponent(Component):
+    """
+    Active Inference Causal World Model & Free Energy Minimization Component.
+    Maintains causal transition tensor W(s_t, a_t) -> (s_hat, sigma_hat), computes
+    Variational Free Energy F_t, and selects epistemic interventions for surprise collapse.
+    """
+    BITMASK = MASK_ACTIVE_INFERENCE
+    state_dimension: int = 64
+    action_space_size: int = 16
+    variational_free_energy: float = 0.008
+    prior_beliefs: Dict[str, float] = field(default_factory=dict)
+    surprise_history: List[float] = field(default_factory=list)
+    epistemic_curiosity_score: float = 0.98
 
 
 

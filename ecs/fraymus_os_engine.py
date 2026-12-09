@@ -1346,9 +1346,14 @@ def compute_opeg_receipt(coupling_g: float = 0.5, gamma: float = 1.0) -> Dict[st
 def generate_fraymus_os_portal_html(output_path: Optional[str] = None) -> str:
     """
     Generates the standalone, zero-dependency, in-browser Fraymus OS One Desktop & Web Studio HTML5 portal.
-    Weaves all 16 workspaces fluidly without clutter.
+    Weaves all workspaces and sovereign subsystems fluidly without clutter.
     """
-    html = """<!doctype html>
+    portal_file = os.path.join(os.path.dirname(__file__), "..", "portal", "fraymus_os_one.html")
+    if os.path.exists(portal_file):
+        with open(portal_file, "r", encoding="utf-8") as f:
+            html = f.read()
+    else:
+        html = """<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">

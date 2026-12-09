@@ -39,6 +39,11 @@ from .components import (
     FrayVmThinkLoopComponent,
     PixelAvatarMouthComponent,
     OpegPuiseuxReceiptComponent,
+    FlyGnnConnectomeComponent,
+    EmojiSteganographyComponent,
+    NodularEntanglementComponent,
+    CoEvolutionaryGanComponent,
+    ActiveInferenceComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -48,6 +53,7 @@ from .systems import (
     CouncilDeliberationSystem,
     IntentRouterSystem,
 )
+from .fraymus_os_improvements import FraymusOsImprovementsSystem
 from .creative_studio import (
     CinemaStudioDirectorDeck,
     MultiReferenceIdentityLocker,
@@ -126,6 +132,11 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, FrayVmThinkLoopComponent())
         self.em.add_component(self.gateway_entity, PixelAvatarMouthComponent())
         self.em.add_component(self.gateway_entity, OpegPuiseuxReceiptComponent())
+        self.em.add_component(self.gateway_entity, FlyGnnConnectomeComponent())
+        self.em.add_component(self.gateway_entity, EmojiSteganographyComponent())
+        self.em.add_component(self.gateway_entity, NodularEntanglementComponent())
+        self.em.add_component(self.gateway_entity, CoEvolutionaryGanComponent())
+        self.em.add_component(self.gateway_entity, ActiveInferenceComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -135,6 +146,7 @@ class SovereignApiGateway:
         self.emotion_sys = MicroEmotionalDetectionSystem()
         self.empathy_sys = EmpatheticContinuitySystem()
         self.council_sys = CouncilDeliberationSystem()
+        self.fraymus_improvements_sys = FraymusOsImprovementsSystem()
         self.creative_engine = CreativeToolsEngine()
         self.director_deck = CinemaStudioDirectorDeck()
         self.reference_locker = MultiReferenceIdentityLocker()
@@ -192,6 +204,7 @@ class SovereignApiGateway:
                     "/api/longevity/persona",
                     "/api/longevity/singlefile_gpt",
                     "/api/longevity/megachain",
+                    "/api/fraymus_os/improvements",
                 ],
             }
 
@@ -646,6 +659,67 @@ class SovereignApiGateway:
                     program_leaves={"css": "body{}", "js": "console.log();", "html": "<h1>FSEL</h1>", "wasm": "0x00"}
                 )
             return {"success": True, "pixel_avatar": res}
+
+        elif ep in ["fraymus/improvements", "api/fraymus/improvements", "fraymus_os/improvements", "api/fraymus_os/improvements"]:
+            action = payload.get("action", "full_cycle")
+            sys_imp = self.fraymus_improvements_sys
+
+            if action == "full_cycle":
+                res = sys_imp.step_all(self.em, self.gateway_entity)
+            elif action == "connectome_forward":
+                stim = payload.get("stimuli") or payload.get("symbol", "mary")
+                res = sys_imp.connectome.forward_step(stim)
+            elif action == "neurogenesis":
+                ent = payload.get("novelty_entropy", 0.85)
+                res = sys_imp.connectome.spawn_cortical_macrocolumn(ent)
+            elif action == "emoji_encode":
+                mode = payload.get("codec_mode", "variation_selector")
+                p_bytes = payload.get("text_payload", "Sovereign").encode("utf-8")
+                if mode == "variation_selector":
+                    glyph = payload.get("glyph", "🧩")
+                    enc = sys_imp.emoji_codec.encode_glyph(glyph, p_bytes)
+                    res = {"mode": mode, "glyph": glyph, "encoded_string": enc, "bytes_len": len(p_bytes)}
+                elif mode == "dna_quad":
+                    dna = sys_imp.emoji_codec.bytes_to_dna(p_bytes)
+                    res = {"mode": mode, "dna_quad": dna, "bases_count": len(dna)}
+                elif mode == "zero_width":
+                    cover = payload.get("cover_sentence", "The quick brown fox jumps.")
+                    zw = sys_imp.emoji_codec.encode_zero_width(cover, p_bytes)
+                    res = {"mode": mode, "steganographic_sentence": zw}
+                else:
+                    sb = sys_imp.emoji_codec.scramble_faceblock(p_bytes)
+                    res = {"mode": mode, "scrambled_bytes": list(sb)}
+            elif action == "emoji_decode":
+                mode = payload.get("codec_mode", "variation_selector")
+                enc_data = payload.get("encoded_data", "")
+                if mode == "variation_selector":
+                    dec = sys_imp.emoji_codec.decode_glyph(enc_data)
+                    res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                elif mode == "dna_quad":
+                    dec = sys_imp.emoji_codec.dna_to_bytes(enc_data)
+                    res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                elif mode == "zero_width":
+                    dec = sys_imp.emoji_codec.decode_zero_width(enc_data)
+                    res = {"mode": mode, "decoded_text": dec.decode("utf-8", errors="replace"), "raw_bytes": list(dec)}
+                else:
+                    res = {"mode": mode, "error": "FaceBlock requires symmetric byte stream"}
+            elif action == "entanglement_step":
+                steps = payload.get("entanglement_steps", 1)
+                res = sys_imp.entanglement_bus.advance_clocks(steps)
+            elif action == "rainbow_chord":
+                res = {"rainbow_beat_chord_hz": sys_imp.entanglement_bus.generate_rainbow_beat_chord()}
+            elif action == "booby_trap_probe":
+                probe_f = payload.get("probe_freq", 440.0)
+                res = sys_imp.entanglement_bus.trigger_booby_trap_instruction(probe_f)
+            elif action == "gan_evaluate":
+                code_c = payload.get("candidate_code", "def multiply(a, b): return a * b")
+                task_c = payload.get("candidate_task", "multiplication")
+                res = sys_imp.gan_engine.evaluate_solver_candidate(task_c, code_c)
+            else:  # active_inference_step
+                obs = payload.get("observed_state", 0.95)
+                act = payload.get("action_taken", 1)
+                res = sys_imp.active_inference.step_active_inference(obs, act)
+            return {"success": True, "fraymus_improvements": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
