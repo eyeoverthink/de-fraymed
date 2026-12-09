@@ -421,6 +421,14 @@ class LocalMcpServer:
                     },
                 },
             },
+            {
+                "name": "defraymed_persona_remeasure_cohort",
+                "description": "Remeasure all 10 demographic personas (ages 17-47) after full incorporation of all suggestions and friction resolutions.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -666,6 +674,10 @@ class LocalMcpServer:
                     css = export_theme_css(theme_id)
                     return {"success": True, "theme_id": theme_id, "theme_name": theme_spec["name"], "css": css}
                 return {"success": True, "theme_id": theme_id, "theme": theme_spec}
+
+            elif name == "defraymed_persona_remeasure_cohort":
+                res = self.persona_sim_system.simulate_remeasurement()
+                return {"success": True, "result": res}
 
             else:
                 return {"error": f"Unknown tool: {name}"}

@@ -449,6 +449,10 @@ class UserPersonaComponent(Component):
     satisfaction_score: float = 0.0  # 0.0 to 10.0
     created_artifacts: List[Dict[str, Any]] = field(default_factory=list)
     feedback_notes: List[str] = field(default_factory=list)
+    incorporated_suggestions: List[str] = field(default_factory=list)
+    resolved_frictions: List[str] = field(default_factory=list)
+    remeasurement_score: float = 0.0  # 0.0 to 10.0
+    remeasurement_notes: List[str] = field(default_factory=list)
 
 
 @dataclass

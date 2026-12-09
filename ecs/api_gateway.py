@@ -130,6 +130,7 @@ class SovereignApiGateway:
                     "/api/council/deliberate",
                     "/api/world_class/benchmark_audit",
                     "/api/personas/simulate",
+                    "/api/personas/remeasure",
                     "/api/personas/audit",
                     "/api/personas/theme",
                 ],
@@ -302,6 +303,10 @@ class SovereignApiGateway:
         elif ep in ["personas/simulate", "api/personas/simulate"]:
             report = self.persona_sim_system.simulate_all_personas()
             return {"success": True, "cohort_report": report}
+
+        elif ep in ["personas/remeasure", "api/personas/remeasure"]:
+            report = self.persona_sim_system.simulate_remeasurement()
+            return {"success": True, "remeasurement_report": report}
 
         elif ep in ["personas/audit", "api/personas/audit", "culture/audit"]:
             audit = self.cultural_benchmark.run_full_cultural_audit()

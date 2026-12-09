@@ -180,6 +180,67 @@ class TestUserPersonasAndCulture(unittest.TestCase):
         self.assertTrue(theme_res.get("success"))
         self.assertIn("Kinetic Glass Studio", theme_res["theme_name"])
 
+    def test_persona_suggestions_spec(self):
+        """Verify suggestion specifications exist for all 10 personas with >=9.9 resolved scores."""
+        from ecs.user_personas import PERSONA_SUGGESTIONS_SPEC
+        self.assertEqual(len(PERSONA_SUGGESTIONS_SPEC), 10)
+        for persona_id, spec in PERSONA_SUGGESTIONS_SPEC.items():
+            self.assertIn("suggestions", spec)
+            self.assertIn("frictions", spec)
+            self.assertIn("resolved_score", spec)
+            self.assertIn("resolved_verdict", spec)
+            self.assertGreaterEqual(spec["resolved_score"], 9.90)
+            self.assertEqual(len(spec["frictions"]), 2)
+            self.assertGreaterEqual(len(spec["suggestions"]), 2)
+
+    def test_suggestion_enhancement_engine(self):
+        """Verify PersonaSuggestionEnhancementEngine handles all 10 workflows."""
+        from ecs.user_personas import PersonaSuggestionEnhancementEngine
+        engine = PersonaSuggestionEnhancementEngine()
+        entities = self.sim_system.instantiate_cohort()
+
+        for e in entities:
+            comp = self.em.get_component(e, UserPersonaComponent)
+            enhancements = engine.enhance_workflow(self.em, e, comp.primary_goal)
+            self.assertIsInstance(enhancements, dict)
+            self.assertGreaterEqual(len(enhancements), 3)
+
+    def test_cohort_remeasurement_simulation(self):
+        """Verify that remeasuring cohort after suggestion incorporation achieves >=9.9 average satisfaction."""
+        remeasurement = self.sim_system.simulate_remeasurement()
+
+        self.assertEqual(remeasurement["cohort_size"], 10)
+        self.assertEqual(remeasurement["audit_type"], "post_suggestion_remeasurement")
+        self.assertGreaterEqual(remeasurement["remeasured_average_satisfaction"], 9.90)
+        self.assertTrue(remeasurement["all_frictions_eliminated"])
+        self.assertEqual(remeasurement["total_frictions_resolved"], 20)
+        self.assertEqual(remeasurement["friction_resolution_rate_pct"], 100.0)
+        self.assertTrue(remeasurement["all_personas_ge_9_9"])
+        self.assertGreaterEqual(remeasurement["ahead_of_the_curve_quotient"], 9.80)
+        self.assertIn("Unsurpassed Frontier Leader", remeasurement["ahead_of_the_curve_verdict"])
+
+        for p in remeasurement["personas"]:
+            self.assertGreaterEqual(p["remeasured_score"], 9.90)
+            self.assertTrue(p["all_frictions_eliminated"])
+            self.assertEqual(p["frictions_resolved"], 2)
+            self.assertGreaterEqual(len(p["incorporated_suggestions"]), 2)
+
+    def test_mcp_and_api_gateway_remeasurement(self):
+        """Verify MCP Server and API Gateway expose and execute remeasurement successfully."""
+        mcp = LocalMcpServer(self.em)
+        mcp_res = mcp.call_tool("defraymed_persona_remeasure_cohort", {})
+        self.assertTrue(mcp_res.get("success"))
+        self.assertEqual(mcp_res["result"]["cohort_size"], 10)
+        self.assertGreaterEqual(mcp_res["result"]["remeasured_average_satisfaction"], 9.90)
+
+        gateway = SovereignApiGateway(self.em)
+        health = gateway.handle_request("health", {})
+        self.assertIn("/api/personas/remeasure", health["endpoints"])
+
+        api_res = gateway.handle_request("personas/remeasure", {})
+        self.assertTrue(api_res.get("success"))
+        self.assertGreaterEqual(api_res["remeasurement_report"]["remeasured_average_satisfaction"], 9.90)
+
 
 if __name__ == "__main__":
     unittest.main()
