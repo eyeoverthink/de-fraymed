@@ -1,0 +1,532 @@
+# DE-FRAYMED: Reverse Engineering, Interworking Systems & Sovereign ECS Architecture
+
+> **Document Type:** Master Reverse-Engineering Analysis, Interworking Specification, Technical Glossary, and ECS Blueprint  
+> **Repository:** `eyeoverthink/de-fraymed`  
+> **Author & Architect:** Vaughn D. Scott / EYEOVERTHINK® (US Reg #6098807)  
+> **Integration Target:** Project Nomad Open-Source Platform  
+> **Operational Mandate:** 100% Offline, Zero-Stub, Sovereign Agentic Ecosystem ($0.00 Cloud Compute Cost) powered by local models (Ollama / Hermes 3 / TinyLlama / Gemma / DeepSeek)  
+> **Timestamp:** December 2026
+
+---
+
+## Table of Contents
+1. [Executive Summary & Project Nomad Integration](#1-executive-summary--project-nomad-integration)
+2. [Reverse-Engineering Analysis of Attached Systems](#2-reverse-engineering-analysis-of-attached-systems)
+   - [2.1 S:\ultimate_agent\ULTIMATE_AGENT_ARCHITECTURE.md](#21-sultimate_agentultimate_agent_architecturemd)
+   - [2.2 Learning Agent Dynamic Not (Learning+Agent+Dynamic+Not.tar.gz)](#22-learning-agent-dynamic-not)
+   - [2.3 Verbal Kit Hermes Modelfile (Verbal+Kit+Hermes+Modelfile.tar.gz)](#23-verbal-kit-hermes-modelfile)
+   - [2.4 Fraymus Persona Forge (Fraymus+Persona+Forge.tar.gz)](#24-fraymus-persona-forge)
+   - [2.5 Reverse Engineer Anything (rea-main.zip)](#25-reverse-engineer-anything-rea)
+3. [The Five Pillars of DE-FRAYMED for Project Nomad](#3-the-five-pillars-of-de-fraymed-for-project-nomad)
+   - [Pillar I: Agency](#pillar-i-agency)
+   - [Pillar II: Training & Continual Adaptation](#pillar-ii-training--continual-adaptation)
+   - [Pillar III: Continuity & Provenance](#pillar-iii-continuity--provenance)
+   - [Pillar IV: Tools & Security Boundaries](#pillar-iv-tools--security-boundaries)
+   - [Pillar V: Media Creation & World Synthesis](#pillar-v-media-creation--world-synthesis)
+4. [True Entity-Component System (ECS) Architecture](#4-true-entity-component-system-ecs-architecture)
+   - [4.1 Core ECS Thesis](#41-core-ecs-thesis)
+   - [4.2 Entity Registry & Bitmask Architecture](#42-entity-registry--bitmask-architecture)
+   - [4.3 Component Definitions](#43-component-definitions)
+   - [4.4 System Processors](#44-system-processors)
+   - [4.5 Interworking State Lattice & Synapse Bus](#45-interworking-state-lattice--synapse-bus)
+5. [Exhaustive Technical Glossary](#5-exhaustive-technical-glossary)
+   - [5.1 Functions and Methods](#51-functions-and-methods)
+   - [5.2 Modules, Types, and Interfaces](#52-modules-types-and-interfaces)
+   - [5.3 Libraries and External Protocols](#53-libraries-and-external-protocols)
+   - [5.4 Algorithms and Mathematical Formulations](#54-algorithms-and-mathematical-formulations)
+6. [Ollama Modelfiles & Free Local Runbook](#6-ollama-modelfiles--free-local-runbook)
+7. [Verification, Invariants & Next Steps](#7-verification-invariants--next-steps)
+
+---
+
+## 1. Executive Summary & Project Nomad Integration
+
+**DE-FRAYMED** is the sovereign architectural blueprint and Entity-Component System (ECS) engineered by EYEOVERTHINK® to provide **Project Nomad** with offline, self-contained, and zero-cloud-spend expansions. Project Nomad's mission demands autonomous resilience in remote, disconnected, or bandwidth-constrained environments. 
+
+Rather than relying on closed cloud APIs (OpenAI, Anthropic, Google) with unpredictable token billing, rate limits, and external privacy leakage, DE-FRAYMED synthesizes five core proprietary FRAYMUS/FRAYNIX assets into a unified, modular, open-source platform operating strictly through **Ollama** and local offline models:
+
+```mermaid
+graph TD
+    subgraph "DE-FRAYMED Sovereign ECS Spine"
+        ECS[Unified Entity Component System]
+        Synapse[Unified Synapse Bus: Data / Control / Event / Query]
+        Lattice[Unified State Lattice: Phi-Resonant Memory]
+        Ledger[Provenance Ledger: Ed25519 & SHA-256 Receipts]
+    end
+
+    subgraph "Five Operational Pillars"
+        P1[1. Agency: Intent Routing, Councils & DIDs]
+        P2[2. Training: Hebbian Plasticity & FlyGNN Connectome]
+        P3[3. Continuity: File-First Memory & Lived Diaries]
+        P4[4. Tools: AST Sandboxing & REA Binary Engine]
+        P5[5. Media: Studio Worlds, Visemes & Faceless Cinema]
+    end
+
+    subgraph "Local Offline Compute"
+        Ollama[Ollama Local Runtime: Hermes 3 / TinyLlama / DeepSeek / Gemma]
+        Ternary[Ternary Needle-3 Engine: Sparse -1, 0, +1]
+        CPU[UltimateCPU: Hardware-Aware Resource Scheduling]
+    end
+
+    ECS --> P1
+    ECS --> P2
+    ECS --> P3
+    ECS --> P4
+    ECS --> P5
+    ECS --> Synapse
+    Synapse --> Lattice
+    Lattice --> Ledger
+    P1 --> Ollama
+    P2 --> Ternary
+    P4 --> CPU
+```
+
+---
+
+## 2. Reverse-Engineering Analysis of Attached Systems
+
+### 2.1 S:\ultimate_agent\ULTIMATE_AGENT_ARCHITECTURE.md
+
+#### Artifact Overview
+A 620-line structural specification dated May 5, 2026, defining a **7-Layer Unified Stack** and a **5-Agency System** organized around the **3-Letter Agency Pattern**, interconnected by a **Unified Synapse** and **Corpus Callosum 2.0**.
+
+#### Core Architectural Mechanics
+1. **The 7-Layer Unified Stack:**
+   - **Layer 1: God Chip (`UltimateCPU.java`)** — Hardware abstraction layer managing physical compute allocation (GPU VRAM offloading for vision models, CPU core affinity for parallel inference, memory compaction for LLMs, and network traffic throttling).
+   - **Layer 2: Atomic Lattice (`UnifiedStateLattice.java`)** — Authoritative single source of truth across all agent subsystems. Features phi-harmonic state transitions ($\phi = 1.6180339887...$) and quantum-inspired state superposition for exploring non-deterministic branch trajectories.
+   - **Layer 3: Quantum Core (`QuantumCore.java`)** — Mathematical and cryptographic foundation providing phi-attention tensor operations, AES-256-GCM symmetric encryption, Merkle-tree state verification, and quantum state fingerprinting.
+   - **Layer 4: HDC Brain (`HyperFormer.java`)** — 10,000-dimensional Hyperdimensional Computing (HDC) and Vector Symbolic Architecture (VSA / MAP-VSA) utilizing holographic representations for $O(N)$ concept lookup, cross-modal embedding alignment, and an algebraic calculus of thought.
+   - **Layer 5: LLM Spine (`BicameralPrism.java`)** — Multi-model bicameral synthesis. Integrates local offline weights (Hermes 3, Gemma, LLaMA, DeepSeek-R1, TinyLlama) into a structured Draft $\to$ Critique $\to$ Refinement pipeline with dynamic temperature modulation.
+   - **Layer 6: Meta Layer (`UltimateEvolver.java`)** — Autonomous self-evolution engine tracking agency performance metrics, running automatic parameter tuning, and mutating bottleneck algorithms.
+   - **Layer 7: Neuro-Quantum (`NeuroQuant.java`)** — Higher-order emergent consciousness monitoring, tracking 10,000D cellular automata representations and computing self-awareness resonance indices.
+
+2. **The 5-Agency System (3-Letter Pattern):**
+   - **KAI (Knowledge, Awareness, Intelligence):** Central reasoning, metacognition, and self-reflection. Built on a bicameral split: Left Hemisphere (logic, retention, safety) and Right Hemisphere (creativity, divergence, exploration).
+   - **VEX (Vision, Execution, X-Synthesis):** Visual processing and physical action execution. Integrates Dreamscape Visualizer, VideoCortex, and local CommandTerminal for cross-modal generation (text-to-image, image-to-text, LTX-Video).
+   - **AUM (Audio, Understanding, Metabolism):** Auditory perception and continuous knowledge metabolism. Integrates Fish Audio S2 for speech recognition, semantic audio analysis, and realtime speech synthesis.
+   - **NEX (Neural, Executive, Xenogamy):** Neural routing and cross-system task hybridization. Dynamically dispatches heterogeneous sub-problems to optimal solvers and orchestrates parallel worker pools.
+   - **COR (Coordination, Optimization, Resonance):** Meta-coordinator evaluating system-wide throughput, managing resource allocation, and synchronizing agencies via phi-harmonic resonance.
+
+3. **Unified Synapse Protocol:**
+   Communication occurs via strongly typed `SYNAPSE_PACKET` records containing:
+   $$\text{Packet} = \langle \text{source}, \text{destination}, \text{type} \in \{\text{DATA}, \text{CONTROL}, \text{EVENT}, \text{QUERY}\}, \text{payload}, \text{priority}, \text{timestamp}, \text{correlation\_id}, \phi_{\text{resonance}} \rangle$$
+
+4. **Corpus Callosum 2.0:**
+   High-speed inter-agency bridge utilizing **Hebbian Learning 2.0** where connection weights between agency pairs adapt dynamically based on task outcomes:
+   $$\Delta w_{ij} = \eta \cdot (\text{Performance}_{j} \cdot \text{Activation}_{i}) - \gamma \cdot w_{ij}$$
+
+---
+
+### 2.2 Learning Agent Dynamic Not (`Learning+Agent+Dynamic+Not.tar.gz`)
+
+#### Artifact Overview
+An interactive cognitive agent laboratory (`App.tsx`, 44.8 KB) implementing online symbolic and neuromorphic learning, Babel symbolic translation, a 10-neuropil Drosophila connectome (FlyGNN), quantum superposition collapse, and AST-sandboxed secure tool execution.
+
+#### Mathematical & Algorithmic Foundations
+1. **Deterministic 64-Hex Cryptographic Digest (`hashHex`):**
+   A dual-accumulator 32-bit hash function combining FNV-1a priming with Murmur3 integer mixing and golden-ratio multiplication:
+   ```typescript
+   // h1 initialized to FNV offset basis 0x811c9dc5, h2 to 0x01000193
+   // Characters processed with Prime 0x01000193 and Murmur mixer constants
+   // Output generated across 8 rounds mixed with Golden Ratio 0x9e3779b9
+   ```
+2. **Mulberry32 PRNG:**
+   Bit-exact, seed-reproducible pseudo-random number generator ensuring deterministic cognitive simulation across runs.
+3. **Grapheme Jaccard Emoji Overlap Metric (`emojiOverlap`):**
+   Computes symbolic semantic distance between concepts without requiring dense embedding vectors:
+   $$J(A, B) = \frac{|S_A \cap S_B|}{|S_A \cup S_B|}$$
+   Used to discover conceptual borrowing paths (e.g., borrowing "wet" for "storm" through "rain" based on shared glyphs).
+4. **Hebbian Associative Plasticity:**
+   - Increments associative weights between input tokens and output predictions:
+     $$w_{\text{new}} = \min(1.60, w_{\text{current}} + 0.025)$$
+   - Generates second-order "borrowing edges" where unknown tokens inherit association weights discounted by $0.90$ from overlapping semantic neighbors.
+5. **FlyGNN Drosophila Connectome (1,000 Neurons across 10 Neuropils):**
+   Simulates 10 biological brain structures of *Drosophila melanogaster*:
+   - `AL` (Antennal Lobe — Olfactory sensory input)
+   - `MB` (Mushroom Body — Associative learning and memory)
+   - `CX` (Central Complex — Navigation, steering, and spatial orientation)
+   - `VNC` (Ventral Nerve Cord — Motor pattern generation)
+   - `SEZ` (Subesophageal Zone — Gustatory and feeding coordination)
+   - `OL` (Optic Lobe — Visual motion and feature detection)
+   - `PB` (Protocerebral Bridge — Ring attractor azimuth compass)
+   - `FB` (Fan-shaped Body — Contextual elevation and obstacle integration)
+   - `EB` (Ellipsoid Body — Heading angle representation)
+   - `NO` (Noduli — Asymmetric velocity integration)
+6. **Quantum Mind & Phase Transmuter:**
+   Maintains entangled concept pairs and simulates state vector collapse into deterministic actions based on contextual pressure.
+7. **Secure Skills AST Guard:**
+   Static analysis scanner parsing incoming Python/JS code and enforcing a zero-trust ban on dangerous reflection or OS commands:
+   $$\text{Banned} = \{\texttt{os.system}, \texttt{subprocess.Popen}, \texttt{pickle.loads}, \texttt{eval}, \texttt{exec}, \texttt{\_\_import\_\_}, \texttt{open}\}$$
+
+---
+
+### 2.3 Verbal Kit Hermes Modelfile (`Verbal+Kit+Hermes+Modelfile.tar.gz`)
+
+#### Artifact Overview
+An enterprise-grade operational architecture (`App.tsx`, 42.0 KB) codifying a strict separation between creative media generation and autonomous agent orchestration, governed by a **Hermes 3** Modelfile and verbal command scripts.
+
+#### Core Architectural Mechanics
+1. **The Strict Two-App Separation Invariant:**
+   - **App 1: Studio (100% Media, Worlds, Games, Content Creation)**  
+     Never governs agents, never routes intents, never runs RSI cycles.
+   - **App 2: Agency (100% Orchestration, Routing, Research, Provenance)**  
+     Never renders video, never edits 3D meshes directly, never synthesizes audio tracks.
+   - **The Shared Spine:**  
+     Both apps communicate strictly through signed handoffs, hash-chained receipts, and an immutable data spine.
+2. **Hermes 3 Modelfile Configuration:**
+   ```dockerfile
+   FROM hermes3
+   PARAMETER temperature 0.7
+   PARAMETER top_p 0.9
+   PARAMETER num_ctx 8192
+   SYSTEM """You are a build-team agent for Studio + Agency. You build only free, local-first, no-stub features. You follow verbal instructions in WHAT/WHO/OUTPUT/DONE/CONSTRAINT format. Studio = creation only. Agency = orchestration only. Never mix them. Every asset gets an Ed25519 receipt + status SHIP/UNMUXED_FALLBACK/DEGRADED_OFFLINE. RSI never edits its own rules, tests, auth, or billing. Nothing promotes without human Promote click + green tests. You speak in teams, you deliver files, you prove with tests."""
+   TEMPLATE """{{ .System }} User: {{ .Prompt }} Assistant:"""
+   ```
+3. **Asset Receipt Lifecycle:**
+   Every generated deliverable is accompanied by a cryptographic receipt specifying one of three verified status codes:
+   - `SHIP` — Fully generated, multiplexed, and verified against tests with an Ed25519 signature.
+   - `UNMUXED_FALLBACK` — Primary stream unavailable; fallback asset produced without loss of continuity.
+   - `DEGRADED_OFFLINE` — Operating under zero-network constraints; rendered with localized quantized models.
+4. **Studio Functional Groups:**
+   - *Group A (Worlds & 3D):* Open-World Map Studio (GeoJSON/CSV heightmaps), 2D Level Builder (chroma keying, Z-layering), 3D Scene Studio (Three.js PBR, spline keyframes, GLB handoff), Arcade Hub.
+   - *Group B (Cinema & Faceless):* Director (1K-4K keyframes, camera rigs, stock filters), 2-Host Podcast (3-zone studio, active-speaker auto-cam, -18dB audio ducking), Cartoon Explainer (<1.5s hook scoring, safe-zone overlays), Live-Stream Overlay (mic-reactive avatar), Rig Builder (163 bones, 14 speech shapes).
+   - *Group C (Audio & Voice):* Music & SFX (44.1 kHz PCM WAV at -14 LUFS, deterministic cues), Live Voice & Translation, Viseme & Caption Engine (RMS audio envelope mapped to 14 speech shapes).
+   - *Group D (Exporter & Vault):* Video (MP4, WebM, HTML Movie Window), 3D (GLB glTF 2.0, Godot 4 .tscn, HTML5 Game Zip), Audio (WAV, SRT, FCPXML 1.10).
+5. **Agency Functional Groups:**
+   - *Group A (Command & Router):* Free-First | Balanced | Pro Max routing modes; zero-cost local failover.
+   - *Group B (Agent Mesh):* Creator Squad (Scout $\to$ Scraper $\to$ PersonaSmith $\to$ Showrunner $\to$ Kino/Prism/Reel), World DID Agents (Courier, Planner, Sentinel, Citizen).
+   - *Group C (RSI Console):* Bounded self-improvement loop capped at **1 cycle/day**; strictly blocked at server layer from modifying its own rules, test suites, authentication, or billing.
+   - *Group D (Intelligence):* Document Analyzer with strict MIME allowlists, Offline RAG, Calibrated Decision batches ($\le 20$ items).
+   - *Group E (Systems & Ledger):* Provenance Ledger with Ed25519 hash-chaining; Master Index tracking work-in-flight.
+
+---
+
+### 2.4 Fraymus Persona Forge (`Fraymus+Persona+Forge.tar.gz`)
+
+#### Artifact Overview
+A persona generation and agentic simulation engine (`App.tsx`, 84.8 KB) implementing 9 Canon Personas, a 6-axis psychological trait radar, local MCP tool serving (`fraymus-mcp`), 3D rigid-body avatar simulation with autonomous agentic goal-seeking, and multi-format model export.
+
+#### Core Architectural Mechanics
+1. **The 9 Canon Personas & Psychological Anchors:**
+   Each persona is defined by rigorous behavioral invariants: `genius`, `voice`, `hook`, `secret`, `leak`, `contradiction`, and council role:
+   - **Ezra Morales-Kwan** (Chief Architect) — Silicon-to-pixel / temporal data structures. KillSwitch: *"Would this still work if we deleted 80% of it?"*
+   - **Maren Lindholm** (Taste-Maker) — Typography, urushi lacquer, proportion. KillSwitch: *"Does it earn its proportion?"*
+   - **Devin 'Dev' Brooks** (Friction-Hunter) — Mass-market clarity. KillSwitch: *"Can a stranger do it in 3 seconds on a cracked Android at 6% on a moving bus?"*
+   - **Nyxia 'Nyx' Sato** (Forecaster) — Interaction choreography, category forecasting. KillSwitch: *"Is this a new category or a prettier copy?"*
+   - **June Mott** (Red-Teamer) — Adversarial AI red-teaming, game theory, probability.
+   - **Tamsin Wrey** (Listener) — Fluid dynamics, wave mechanics, oceanic telemetry.
+   - **Ikenna Nwachukwu** (Orator) — Chemistry, tonal linguistics, public rhetoric.
+   - **Kaveri Raghunathan** (Listener) — Post-quantum cryptography, Carnatic rhythm.
+   - **Mateo Quispe Mamani** (Builder) — Radio astronomy, TV-dish hydrogen-line telescopes.
+2. **6-Axis Trait Vector Radar:**
+   $$\mathbf{T} = \langle \text{Rigor}, \text{Empathy}, \text{Chaos}, \text{Taste}, \text{Speed}, \text{Skepticism} \rangle \in [0, 100]^6$$
+   Calculates team synergy and friction matrices (e.g., $\text{Rigor} > 75 \land \text{Chaos} > 55 \implies$ High Tension Red-Team).
+3. **Local MCP Tool Serving (`fraymus-mcp`):**
+   Exposes 8 standardized MCP tools for client environments (Claude Desktop, Cursor, VS Code):
+   - `fraymus_list_personas`: Enumerate registered library entities.
+   - `fraymus_get_persona`: Retrieve full persona psychological profile by slug.
+   - `fraymus_compose_prompt`: Synthesize zero-shot or multi-turn system prompts.
+   - `fraymus_chat`: Local offline character inference without remote APIs.
+   - `fraymus_generate_avatar`: Generate cinematic portrait prompt and palette.
+   - `fraymus_export_mender`: Generate Mender cast-profile sidecars.
+   - `fraymus_spawn_team`: Orchestrate multi-agent council deliberation prompts.
+   - `fraymus_self_model`: Extract realtime physics and cognitive state from the 3D world.
+4. **Mender Cast Profile Standard (`mender-cast-profile-ref/1`):**
+   Standardized asset sidecar including:
+   - 22-bone humanoid rigid-body rig with 12 speech shapes and blink controllers.
+   - Multi-angle $1024 \times 1024$ photoreal portrait specifications.
+   - Audio WAV and PCM SHA-256 integrity verification.
+   - BVH skeletal motion tracks (idle, walk).
+5. **Multi-Format Export Pipeline:**
+   Exports personas to 10 distinct industry formats: `.txt`, `.json`, `.yaml`, `.md`, `.memory.json`, Ollama `Modelfile`, automation `Makefile`, GGUF manifest, LoRA `.yaml` configuration, and Ternary weights (`.ternary-weights.json` mapping traits to $\{-1, 0, +1\}$).
+
+---
+
+### 2.5 Reverse Engineer Anything (`rea-main.zip`)
+
+#### Artifact Overview
+An industrial reverse-engineering framework (11,065 files, 43.1 MB) providing over 60 specialized domain analysis engines, static/dynamic instrumentation tools, and a hash-linked Evidence Ledger.
+
+#### Core Architectural Subsystems
+- **Native Decompilation & Binary Analysis:** Deep integration with Ghidra, IDA Pro (headless/attached), Kuna (whole-program C exports), Cutter, Rizin, Hopper, and GDB.
+- **Dynamic Instrumentation:** Live runtime tracing via Frida, ADB bridge control, and process memory inspection.
+- **Managed & Bytecode Runtimes:** .NET PE/CLI (NativeAOT), WebAssembly (WASM/WABT), CPython `.pyc`, Erlang BEAM, EVM bytecode, and Unity IL2CPP (`global-metadata.dat`).
+- **Archive & Container Parsing:** Android APK/AAB, Debian `.deb`, NuGet `.nupkg`, VS Code `.vsix`, OCI image layouts, and Apple `.ips` crash logs.
+- **Hardware, Firmware & Signals:** UEFI firmware volumes, ESP32 image formats, Sigrok logic analyzer recordings, and Wireshark/TShark PCAP packet decoders.
+- **The Evidence Ledger Invariant:** Strict operational separation between:
+  1. *Observation* (Measurable empirical facts with SHA-256 hashes)
+  2. *Inference* (Derived deductions grounded in specific observations)
+  3. *Unknown* (Explicitly recorded epistemic boundaries and unverified assumptions)
+
+---
+
+## 3. The Five Pillars of DE-FRAYMED for Project Nomad
+
+Project Nomad requires resilient, local-first computing capabilities for autonomous agents operating in field conditions. DE-FRAYMED organizes all reverse-engineered capabilities into five distinct operational pillars:
+
+```mermaid
+graph LR
+    subgraph "Pillar I: Agency"
+        Router[Intent Router] --> Councils[Persona Councils]
+        Councils --> DID[World DID Agents]
+    end
+
+    subgraph "Pillar II: Training"
+        Hebbian[Hebbian Associative Memory] --> Connectome[FlyGNN 10-Neuropil Brain]
+        Connectome --> TernaryW[Needle-3 Ternary Weights]
+    end
+
+    subgraph "Pillar III: Continuity"
+        LedgerE[Cognitive Event Ledger] --> Receipts[Ed25519 Signed Receipts]
+        Receipts --> Diaries[Lived Diary Logs]
+    end
+
+    subgraph "Pillar IV: Tools"
+        ASTG[AST Security Guard] --> MCP[Local Offline MCP Hub]
+        MCP --> REAEng[REA Binary Decompiler]
+    end
+
+    subgraph "Pillar V: Media"
+        PBR[Three.js 3D Worlds] --> Rigs[163-Bone / 14-Viseme Rigs]
+        Rigs --> Cinema[Faceless Cinema Director]
+    end
+```
+
+### Pillar I: Agency
+- **Local Intent Routing:** Natural-language intent classification routing tasks to local Ollama models or $0.00/sec deterministic state machines.
+- **Multi-Persona Councils:** Deliberative teams (e.g., First Council: Lead, Critic, Scout) collaborating under strict disagreement protocols where consensus must be earned.
+- **Persistent World DIDs:** Decentralized Identifier agents (Courier, Sentinel, Planner, Citizen) maintaining long-term state across network partitions.
+
+### Pillar II: Training & Continual Adaptation
+- **Online Hebbian Weight Updates:** Realtime conceptual association learning without costly backpropagation passes ($w \leftarrow \min(1.6, w + 0.025)$).
+- **FlyGNN Neuromorphic Stepping:** 1,000-neuron connectome simulation integrating sensory, associative, and motor neuropils.
+- **Sparse Ternary Weight Quantization:** Needle-3 base-3 weights $\{-1, 0, +1\}$ where zeros represent deliberate cognitive silence.
+
+### Pillar III: Continuity & Provenance
+- **File-First Memory Architecture:** Every thought, dream, and council decision is committed to disk as a numbered Markdown file and signed with Ed25519.
+- **Hash-Chained State Ledger:** Append-only JSONL ledger (`CognitiveEventLedger.jsonl`) verifying chronological integrity.
+- **Receipt Verification Chain:** Assets tagged with `SHIP`, `UNMUXED_FALLBACK`, or `DEGRADED_OFFLINE` with SHA-256 receipts.
+
+### Pillar IV: Tools & Security Boundaries
+- **AST-Enforced Skill Sandboxing:** Strict pre-execution AST parsing preventing access to unauthorized OS or network primitives.
+- **Local MCP Server Hub:** Zero-cloud Model Context Protocol endpoints providing tool access to local Ollama agents.
+- **Integrated Binary Reverse Engineering:** Standalone REA modules enabling offline decompilation, packet analysis, and firmware extraction.
+
+### Pillar V: Media Creation & World Synthesis
+- **Strict Studio vs Agency Boundary:** Absolute decoupling of creative generation from agent governance.
+- **3D World & Level Generation:** Browser-native Three.js PBR rendering, GeoJSON heightmap ingestion, and GLB export.
+- **Audio-Visual Lip Synchronization:** 16-bit PCM RMS envelope extraction mapped deterministically to 14 speech visemes.
+- **Faceless Cinema Pipelines:** Automated multi-shot camera directing, dynamic relighting, and -18dB audio ducking for automated video production.
+
+---
+
+## 4. True Entity-Component System (ECS) Architecture
+
+### 4.1 Core ECS Thesis
+Traditional object-oriented agent frameworks suffer from deep inheritance hierarchies, tight coupling, and mutable state bugs. DE-FRAYMED implements a **pure Entity-Component System (ECS)**:
+- **Entities:** Pure numeric identifiers (64-bit integers or UUIDs) with no inherent state or logic.
+- **Components:** Pure data structs (Plain Old Data) attached to entities.
+- **Systems:** Pure stateless functions executing logic across entities matching specific component bitmasks.
+
+### 4.2 Entity Registry & Bitmask Architecture
+
+Each component type is assigned an immutable power-of-two bitmask:
+
+```python
+# Component Type Bitmasks
+COMPONENT_IDENTITY       = 1 << 0  # 0x0001
+COMPONENT_PSYCHOLOGY     = 1 << 1  # 0x0002
+COMPONENT_TRAITS         = 1 << 2  # 0x0004
+COMPONENT_HEBBIAN_MEMORY = 1 << 3  # 0x0008
+COMPONENT_FLYGNN_BRAIN   = 1 << 4  # 0x0010
+COMPONENT_MODEL_BINDING  = 1 << 5  # 0x0020
+COMPONENT_TOOL_GRANT     = 1 << 6  # 0x0040
+COMPONENT_RECEIPT_LEDGER = 1 << 7  # 0x0080
+COMPONENT_STUDIO_MEDIA   = 1 << 8  # 0x0100
+COMPONENT_PHYSICS_BODY   = 1 << 9  # 0x0200
+```
+
+### 4.3 Component Definitions
+
+```
++-----------------------------------------------------------------------------------------------+
+| COMPONENT SCHEMAS (DATA ONLY)                                                                |
++--------------------------+--------------------------------------------------------------------+
+| IdentityComponent        | entity_id, name, slug, archetype, did, created_at                  |
+| PsychologicalComponent   | genius, voice, hook, secret, leak, contradiction, kill_switch      |
+| TraitVectorComponent     | rigor, empathy, chaos, taste, speed, skepticism (each 0-100)       |
+| HebbianMemoryComponent   | associative_weights: Dict[(word, context), Dict[output, float]],   |
+|                          | emoji_table: Dict[word, glyph], borrowing_edges: List[Edge]        |
+| FlyGNNBrainComponent     | activations: List[float] (1000), neuropil_offsets: Dict[str, int], |
+|                          | firing_threshold: float, step_count: int, coherence: float        |
+| ModelBindingComponent    | model_id: str ("hermes3"), temperature, top_p, num_ctx, template   |
+| ToolGrantComponent       | allowed_mcp_tools: Set[str], banned_ast_tokens: Set[str]          |
+| ReceiptLedgerComponent   | receipts: List[Receipt], latest_sha256: str, ed25519_sig: str      |
+| StudioMediaComponent     | cast_profile_id, bone_count, speech_shapes, visemes, audio_lufs   |
+| PhysicsBodyComponent     | x, y, z, vx, vy, vz, colliders: List[AABB], grounded, ragdoll     |
++--------------------------+--------------------------------------------------------------------+
+```
+
+### 4.4 System Processors
+
+```
++-----------------------------------------------------------------------------------------------+
+| SYSTEM LOGIC PROCESSORS (STATELESS LOGIC ONLY)                                                |
++-----------------------------+------------------------------------+----------------------------+
+| System Name                 | Required Component Bitmask         | Primary Operational Loop   |
++-----------------------------+------------------------------------+----------------------------+
+| IntentRouterSystem          | IDENTITY | MODEL_BINDING           | Classify intent; route     |
+| HebbianLearningSystem       | HEBBIAN_MEMORY                     | Update associative weights |
+| FlyGNNNeuromorphicSystem    | FLYGNN_BRAIN                       | Step connectome neuropils  |
+| BabelTranslationSystem      | HEBBIAN_MEMORY                     | Jaccard overlap prediction |
+| CouncilDeliberationSystem   | IDENTITY | PSYCHOLOGY | TRAITS     | Multi-persona debate loop  |
+| RSIBoundedCycleSystem       | IDENTITY | TOOL_GRANT              | 1/day skill draft & verify |
+| ProvenanceReceiptSystem     | RECEIPT_LEDGER                     | Ed25519 hash-chain signing |
+| StudioGenerationSystem      | STUDIO_MEDIA                       | 3D meshes, visemes, audio  |
+| McpToolBrokerSystem         | TOOL_GRANT                         | AST-sandboxed tool dispatch|
+| AvatarPhysicsSystem         | PHYSICS_BODY                       | 60Hz AABB & velocity step  |
++-----------------------------+------------------------------------+----------------------------+
+```
+
+### 4.5 Interworking State Lattice & Synapse Bus
+
+```
++-------------+      Synapse Packet       +------------------------+      Component Query      +--------------------+
+|   Entity    | ------------------------> | Unified Synapse Router | ------------------------> | Target ECS System  |
+| (e.g. Ezra) | <------------------------ | (Data/Control/Event/Q) | <------------------------ | (e.g. Hebbian/GNN) |
++-------------+       Return Result       +------------------------+      Mutation Result      +--------------------+
+       |                                                                                                 |
+       | Record Action State                                                                             | Commit Transition
+       v                                                                                                 v
++-----------------------------+                                                                +--------------------+
+| Unified State Lattice (Phi) | =============================================================> | Provenance Ledger  |
+|   (Superposition Storage)   |                   Cryptographic Verification                   | (Ed25519 Signed)   |
++-----------------------------+                                                                +--------------------+
+```
+
+---
+
+## 5. Exhaustive Technical Glossary
+
+### 5.1 Functions and Methods
+
+| Function / Method | Defined In / Source | Input Signature | Output Type | Algorithmic Purpose & Complexity |
+|---|---|---|---|---|
+| `hashHex(input)` | `learning_agent/App.tsx:4` | `(input: string)` | `string` (64 hex chars) | Dual FNV-1a accumulator mixed with Murmur constants and golden ratio offset. $O(N)$ time, $O(1)$ space. |
+| `mulberry(seed)` | `learning_agent/App.tsx:18` | `(seed: number)` | `() => number` | Deterministic 32-bit PRNG returning float in $[0, 1)$. $O(1)$ execution. |
+| `emojiOverlap(a, b)` | `learning_agent/App.tsx:22` | `(a: string, b: string)` | `number` (0.0 to 1.0) | Jaccard set similarity over unicode graphemes: $\|S_a \cap S_b\| / \|S_a \cup S_b\|$. $O(\|a\| + \|b\|)$. |
+| `applyTeachWord(...)` | `learning_agent/App.tsx:142` | `(word, emoji, meaning, persist?)` | `void` | Updates associative Hebbian weights and emoji lookup dictionary. |
+| `applyTeachRule(...)` | `learning_agent/App.tsx:155` | `(premise, premonition, conf, persist?)`| `void` | Registers logical context-window transformation rules with confidence scores. |
+| `applyCorrection(...)` | `learning_agent/App.tsx:161` | `(sentence, expected, persist?)` | `void` | Strengthens direct weights ($+0.025$) and creates discounted borrowing edges ($0.90 \times w$). |
+| `predict(sentence)` | `learning_agent/App.tsx:188` | `(sentence: string)` | `{tokens, scores, best, conf}` | Babel prediction scoring candidate outputs using direct weights and emoji-overlap borrowing. |
+| `personaPrompt(p)` | `persona_forge/App.tsx:64` | `(p: Persona)` | `string` | Compiles psychological invariants (genius, voice, hook, secret, leak) into a system prompt. |
+| `pseudoSha(input)` | `persona_forge/App.tsx:61` | `(input: string)` | `string` (64 hex chars) | Deterministic 32-bit dual-prime polynomial hashing for offline asset integrity receipts. |
+| `castProfile(p)` | `persona_forge/App.tsx:164`| `(p: Persona)` | `MenderCastProfileRef` | Constructs standardized Mender cast-profile sidecar (22 bones, 12 speech shapes, audio sha256). |
+| `replyFor(p, q)` | `persona_forge/App.tsx:148`| `(p: Persona, q: string)` | `string` | Local deterministic dialogue generation applying persona leak and contradiction under pressure. |
+| `mcpConfig(host)` | `persona_forge/App.tsx:162`| `(host: string)` | `string` (JSON) | Generates platform-specific MCP server configuration blocks (Claude, Cursor, VS Code). |
+| `exportPersona(...)` | `persona_forge/App.tsx:132`| `(p: Persona, kind: string)` | `void` (Browser download) | Generates and downloads persona across 10 formats (txt, json, yaml, md, GGUF, LoRA, etc.). |
+| `drawPortrait(...)` | `persona_forge/App.tsx:75` | `(canvas, persona, pose)` | `void` | Procedural $1024 \times 1024$ canvas portrait renderer with film grain and color palette mapping. |
+
+### 5.2 Modules, Types, and Interfaces
+
+| Module / Interface | Source Location | Fields / Structure | Role in System Architecture |
+|---|---|---|---|
+| `Hebb` | `learning_agent/App.tsx:32` | `{word, context, output, weight}` | Associative weight record connecting token and context to symbolic prediction. |
+| `Rule` | `learning_agent/App.tsx:39` | `{premise, premonition, confidence}` | Grammar rule for context-window binding operators ($+, *, \text{\textasciicircum}$). |
+| `Borrow` | `learning_agent/App.tsx:57` | `{from, via, output, weight}` | Second-order conceptual inference edge derived through semantic emoji similarity. |
+| `Skill` | `learning_agent/App.tsx:59` | `{name, code, hash, sig?}` | Cryptographically signed, AST-validated executable capability. |
+| `Persona` | `persona_forge/App.tsx:4` | `{name, slug, born, from, genius, hook, voice, secret, leak, contradiction, traits, archetype}` | Complete psychological and behavioral definition of an agent entity. |
+| `Team` | `persona_forge/App.tsx:5` | `{name, type, members: [{slug, role}]}` | Multi-agent council specification for collaborative deliberation. |
+| `Feature` | `verbal_kit/App.tsx:21` | `{title, does, verbal, output, done, tag?}` | Standardized unit of work following WHAT/WHO/OUTPUT/DONE/CONSTRAINT. |
+| `Group` | `verbal_kit/App.tsx:22` | `{name, note, color, features: Feature[]}` | Cohesive functional domain grouping within Studio or Agency applications. |
+| `SYNAPSE_PACKET` | `ULTIMATE_AGENT_ARCHITECTURE.md:214`| `{source, destination, type, payload, priority, timestamp, correlation_id, phi_resonance}` | Universal message packet format for inter-agency communication bus. |
+
+### 5.3 Libraries and External Protocols
+
+| Library / Protocol | Ecosystem Context | Integration Mode | Functional Capability |
+|---|---|---|---|
+| `hermes3` | Ollama / Nous Research | Local LLM inference | 8192-context reasoning backbone for Agency orchestration and RSI. |
+| `tinyllama` / `needle-3` | Local quantized weights | Edge / low-RAM inference | Fast deterministic dialogue generation and ternary quantization evaluation. |
+| `Three.js` | WebGL / WebGPU | Studio 3D Canvas | PBR world rendering, spline camera interpolation, and GLB mesh export. |
+| `Ed25519` | RFC 8032 Cryptography | Local signing runtime | Tamper-proof provenance signing of all code, plans, and generated assets. |
+| `glTF 2.0 / GLB` | Khronos Group Standard | Studio Exporter | Binary transmission of 3D scenes, humanoid rigs, and animations. |
+| `FCPXML 1.10` | Final Cut Pro / NLE | Studio Exporter | Non-linear video editorial timeline interchange format. |
+| `Model Context Protocol (MCP)` | Anthropic Standard | Local Stdio / HTTP JSON-RPC | Local offline tool discovery and invocation without external cloud servers. |
+| `Reverse Engineer Anything (REA)`| `rea-agents` v7.0.0 | Offline CLI & Library | Decompilation, binary analysis, packet capture decoding, and firmware inspection. |
+
+### 5.4 Algorithms and Mathematical Formulations
+
+| Algorithm Name | Formulation / Equation | Operational Invariant | System Context |
+|---|---|---|---|
+| **Phi-Harmonic Scaling** | $\phi = \frac{1 + \sqrt{5}}{2} \approx 1.6180339887$ | All temperature modulations, resonance schedules, and state lattices scale by $\phi$ powers. | Quantum Core, Atomic Lattice |
+| **Hebbian Plasticity Update** | $\Delta w = \begin{cases} +0.025 & \text{if co-activated} \\ 0 & \text{otherwise} \end{cases}, \quad w \le 1.60$ | Bounded weight accumulation preventing runaway saturation. | Learning Agent, Corpus Callosum |
+| **Jaccard Symbolic Similarity** | $J(A, B) = \frac{\|A \cap B\|}{\|A \cup B\|}$ | Used for semantic concept borrowing when dense embeddings are unavailable. | Babel Lab Translation |
+| **Ternary Quantization** | $q(w) = \begin{cases} +1 & w > 66 \\ -1 & w < 34 \\ 0 & \text{otherwise} \end{cases}$ | Base-3 representation where $0$ represents deliberate silence rather than missing data. | Needle-3 Persona Weights |
+| **Connectome Ring Attractor** | $\theta_{t+1} = \theta_t + \mathbf{W}_{\text{PB}} \cdot \mathbf{A}_{\text{EB}} - \mathbf{I}_{\text{NO}}$ | Directional azimuth heading maintained across Protocerebral Bridge / Ellipsoid Body. | FlyGNN Brain Neuropil |
+| **Audio Loudness Normalization**| $-14 \text{ LUFS} \pm 0.5 \text{ LUFS}$ | Standardized loudness target for all exported PCM WAV scores and dialogues. | Studio Audio Pipeline |
+
+---
+
+## 6. Ollama Modelfiles & Free Local Runbook
+
+### 6.1 Studio/Agency Orchestrator (`modelfiles/Modelfile.hermes3`)
+```dockerfile
+FROM hermes3:latest
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+PARAMETER num_ctx 8192
+SYSTEM """You are the DE-FRAYMED Build & Orchestration Engine for Project Nomad.
+You operate strictly with local-first, zero-stub capabilities.
+You enforce the strict separation: Studio makes media; Agency manages orchestration.
+Every deliverable is a real file with an Ed25519 signature and SHA-256 receipt.
+Status is always one of: SHIP, UNMUXED_FALLBACK, or DEGRADED_OFFLINE.
+Follow the verbal format: WHAT / WHO / OUTPUT / DONE / CONSTRAINT."""
+TEMPLATE """{{ .System }}
+User: {{ .Prompt }}
+Assistant:"""
+```
+
+### 6.2 Persona Agent Runner (`modelfiles/Modelfile.tinyllama`)
+```dockerfile
+FROM tinyllama:latest
+PARAMETER temperature 0.65
+PARAMETER top_p 0.85
+PARAMETER num_ctx 4096
+SYSTEM """You are a sovereign DE-FRAYMED Persona entity.
+You speak only in your defined voice, honoring your lived history, hook, and genius.
+Under pressure, your leak surfaces naturally without being labeled.
+You protect your secret unless your explicit trigger condition is met."""
+TEMPLATE """{{ .System }}
+User: {{ .Prompt }}
+Assistant:"""
+```
+
+### 6.3 Local Execution Commands
+```bash
+# 1. Pull free models into local Ollama
+ollama pull hermes3:latest
+ollama pull tinyllama:latest
+
+# 2. Build DE-FRAYMED model personas
+ollama create defraymed-orchestrator -f modelfiles/Modelfile.hermes3
+ollama create defraymed-persona -f modelfiles/Modelfile.tinyllama
+
+# 3. Verify ECS and run tests
+python -m unittest ecs.test_ecs
+```
+
+---
+
+## 7. Verification, Invariants & Next Steps
+
+### Non-Negotiable Invariants
+1. **Sign-Before-Trust:** No asset or code modification promotes without passing tests and receiving an Ed25519/SHA-256 cryptographic receipt.
+2. **File-First Memory:** Agents store operational memory directly in version-controlled disk files, never in volatile uncommitted state.
+3. **Zero External Billing:** All runtime operations must successfully execute on local hardware ($0.00 cloud API costs).
+4. **App Boundary Enforcement:** Studio tools never orchestrate agents; Agency orchestrators never render media assets directly.
+
+### Roadmap for Project Nomad Integration
+- **Step 1:** Ingest `de-fraymed` as an offline submodule into Project Nomad's open-source repository.
+- **Step 2:** Expose `fraymus-mcp` tools over local stdio transport to Nomad agents.
+- **Step 3:** Deploy the 10-neuropil FlyGNN brain and Hebbian memory system for online agent training in disconnected field deployments.
+- **Step 4:** Integrate Studio media pipelines for automated field reports, faceless video logs, and spatial 3D maps.

@@ -1,0 +1,154 @@
+"""
+DE-FRAYMED ECS Component Schemas
+Pure data structures representing agent identity, memory, connectome, receipts, and media.
+"""
+
+from dataclasses import dataclass, field
+import time
+from typing import Dict, List, Set, Optional, Tuple, Any
+from .core import Component
+
+# Power-of-two bitmasks
+MASK_IDENTITY       = 1 << 0  # 0x0001
+MASK_PSYCHOLOGY     = 1 << 1  # 0x0002
+MASK_TRAITS         = 1 << 2  # 0x0004
+MASK_HEBBIAN_MEMORY = 1 << 3  # 0x0008
+MASK_FLYGNN_BRAIN   = 1 << 4  # 0x0010
+MASK_MODEL_BINDING  = 1 << 5  # 0x0020
+MASK_TOOL_GRANT     = 1 << 6  # 0x0040
+MASK_RECEIPT_LEDGER = 1 << 7  # 0x0080
+MASK_STUDIO_MEDIA   = 1 << 8  # 0x0100
+MASK_PHYSICS_BODY   = 1 << 9  # 0x0200
+
+
+@dataclass
+class IdentityComponent(Component):
+    BITMASK = MASK_IDENTITY
+    name: str
+    slug: str
+    archetype: str
+    did: str = ""
+    created_at: float = field(default_factory=time.time)
+
+
+@dataclass
+class PsychologicalComponent(Component):
+    BITMASK = MASK_PSYCHOLOGY
+    genius: str
+    voice: str
+    hook: str
+    secret: str
+    leak: str
+    contradiction: str
+    kill_switch: str = ""
+    council_role: Optional[str] = None
+
+
+@dataclass
+class TraitVectorComponent(Component):
+    BITMASK = MASK_TRAITS
+    rigor: int = 70
+    empathy: int = 60
+    chaos: int = 40
+    taste: int = 70
+    speed: int = 60
+    skepticism: int = 70
+
+
+@dataclass
+class BorrowEdge:
+    from_token: str
+    via_token: str
+    output: str
+    weight: float
+
+
+@dataclass
+class HebbianMemoryComponent(Component):
+    BITMASK = MASK_HEBBIAN_MEMORY
+    # (word, context) -> { output: weight }
+    weights: Dict[Tuple[str, str], Dict[str, float]] = field(default_factory=dict)
+    emoji_table: Dict[str, str] = field(default_factory=dict)
+    borrow_edges: List[BorrowEdge] = field(default_factory=list)
+    rules: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class FlyGNNBrainComponent(Component):
+    BITMASK = MASK_FLYGNN_BRAIN
+    # 1,000 neurons partitioned into 10 neuropils of 100 neurons each
+    activations: List[float] = field(default_factory=lambda: [0.0] * 1000)
+    neuropil_offsets: Dict[str, int] = field(default_factory=lambda: {
+        "AL": 0, "MB": 100, "CX": 200, "VNC": 300, "SEZ": 400,
+        "OL": 500, "PB": 600, "FB": 700, "EB": 800, "NO": 900
+    })
+    step_count: int = 0
+    coherence: float = 0.71
+
+
+@dataclass
+class ModelBindingComponent(Component):
+    BITMASK = MASK_MODEL_BINDING
+    model_id: str = "hermes3:latest"
+    temperature: float = 0.7
+    top_p: float = 0.9
+    num_ctx: int = 8192
+    system_prompt: str = ""
+
+
+@dataclass
+class ToolGrantComponent(Component):
+    BITMASK = MASK_TOOL_GRANT
+    allowed_tools: Set[str] = field(default_factory=lambda: {
+        "fraymus_list_personas",
+        "fraymus_get_persona",
+        "fraymus_compose_prompt",
+        "fraymus_chat",
+        "fraymus_generate_avatar",
+        "fraymus_export_mender",
+        "fraymus_spawn_team",
+        "fraymus_self_model",
+    })
+    banned_ast_tokens: Set[str] = field(default_factory=lambda: {
+        "os.system", "subprocess.Popen", "pickle.loads", "eval", "exec", "__import__", "open"
+    })
+
+
+@dataclass
+class ReceiptRecord:
+    asset_name: str
+    sha256: str
+    status: str  # SHIP, UNMUXED_FALLBACK, DEGRADED_OFFLINE
+    signature: str
+    timestamp: float = field(default_factory=time.time)
+
+
+@dataclass
+class ReceiptLedgerComponent(Component):
+    BITMASK = MASK_RECEIPT_LEDGER
+    receipts: List[ReceiptRecord] = field(default_factory=list)
+    latest_hash: str = ""
+
+
+@dataclass
+class StudioMediaComponent(Component):
+    BITMASK = MASK_STUDIO_MEDIA
+    cast_profile_id: str = ""
+    bone_count: int = 163
+    speech_shapes: int = 14
+    target_lufs: float = -14.0
+    viseme_track: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class PhysicsBodyComponent(Component):
+    BITMASK = MASK_PHYSICS_BODY
+    x: float = 0.0
+    y: float = 0.0
+    z: float = 0.0
+    vx: float = 0.0
+    vy: float = 0.0
+    vz: float = 0.0
+    grounded: bool = True
+    ragdoll: bool = False
+    energy: float = 80.0
