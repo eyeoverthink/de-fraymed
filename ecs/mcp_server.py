@@ -11,6 +11,7 @@ Implements an offline-first JSON-RPC / Stdio MCP tool server for local agent cli
 import json
 import sys
 import time
+import hashlib
 from typing import Dict, List, Any, Optional
 from .core import EntityManager, Entity
 from .components import (
@@ -38,6 +39,10 @@ from .components import (
     LongevityPersonaComponent,
     SingleFileGptBridgeComponent,
     MegaChain40AgentComponent,
+    FraymusOsDesktopComponent,
+    FrayVmThinkLoopComponent,
+    PixelAvatarMouthComponent,
+    OpegPuiseuxReceiptComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -67,6 +72,20 @@ from .longevity_engine import (
     LongevityPersonaEngine,
     SingleFileGptBridge,
     MegaChain40AgentOrchestrator,
+)
+from .fraymus_os_engine import (
+    FrayVM,
+    think_step,
+    create_mind,
+    measure_pixel_face_and_mouth,
+    generate_speech_viseme_cells,
+    synthesize_formant_wav,
+    package_living_seal,
+    simulate_babel_jsx_transpile,
+    VirtualDomStage,
+    compile_mern_crud,
+    compute_opeg_receipt,
+    generate_fraymus_os_portal_html,
 )
 from .world_class_council import WorldClassCouncilSystem
 from .user_personas import (
@@ -103,6 +122,10 @@ class LocalMcpServer:
         self.em.add_component(self.root_entity, CinemaStudioDirectorComponent())
         self.em.add_component(self.root_entity, MultiReferenceLockerComponent())
         self.em.add_component(self.root_entity, Spatial3DPrintComponent())
+        self.em.add_component(self.root_entity, FraymusOsDesktopComponent())
+        self.em.add_component(self.root_entity, FrayVmThinkLoopComponent())
+        self.em.add_component(self.root_entity, PixelAvatarMouthComponent())
+        self.em.add_component(self.root_entity, OpegPuiseuxReceiptComponent())
 
         # Instantiate systems
         self.shared_mem_system = SharedMemorySystem()
@@ -130,6 +153,8 @@ class LocalMcpServer:
         self.benchmark_council = WorldClassCouncilSystem(self.em)
         self.persona_sim_system = UserPersonaSimulationSystem(self.em)
         self.cultural_benchmark = CulturalAestheticBenchmark()
+        self.virtual_stage = VirtualDomStage()
+        self.brain_mind = create_mind()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -546,6 +571,51 @@ class LocalMcpServer:
                         "transcript": {"type": "string", "default": "Voice dump on million dollar house manager idea"},
                         "niche": {"type": "string", "default": "longevity engineering & autonomous agents"},
                         "schedule": {"type": "object"},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_fraymus_os_desktop",
+                "description": "Fraymus OS One In-Browser Desktop & Web Studio: 16 workspaces, pair editor, Babel JSX transpile, 22-verb REPL DOM console, MERN CRUD compiler, OPEG PT-symmetric Hamiltonian calculator, or standalone HTML5 desktop portal export.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["status", "transpile_jsx", "repl_exec", "compile_crud", "opeg_receipt", "export_portal"], "default": "status"},
+                        "jsx_source": {"type": "string", "default": "<div className=\"card\">◈ Fraymus Component</div>"},
+                        "command": {"type": "string", "default": "help"},
+                        "collection": {"type": "string", "default": "Products"},
+                        "fields": {"type": "object"},
+                        "coupling_g": {"type": "number", "default": 0.7071},
+                        "gamma": {"type": "number", "default": 1.0},
+                        "output_path": {"type": "string"},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_frayvm_think_loop",
+                "description": "FrayVM 53-Opcode Virtual Machine & The Think Loop: Tier-0 stack/register ISA bytecode execution, goal compilation, miss detection, operator table rewrites (+ - * / -> ADD SUB MUL DIV), numeric probe verification, and fossil commits.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["run_vm", "think_step", "reset_mind"], "default": "think_step"},
+                        "code": {"type": "string", "default": "PUSH_IMM 10\nPUSH_IMM 32\nADD\nPOP_PRINT\nHALT"},
+                        "goal": {"type": "string", "default": "(4 + 6) * 3"},
+                        "expected": {"type": "integer"},
+                        "max_steps": {"type": "integer", "default": 20000},
+                    },
+                },
+            },
+            {
+                "name": "defraymed_pixel_avatar_mouth",
+                "description": "8-Bit Pixel Character & Anatomical Talking Mouth Studio: discriminative classifier for warm-white teeth and centered lip slit, 4 speech viseme cells (idle, talk_a, talk_b, talk_c), 432Hz formant speech WAV synthesis, and FSEL Living Seal packaging.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["detect_mouth", "generate_visemes", "synth_voice_wav", "package_living_seal"], "default": "detect_mouth"},
+                        "text": {"type": "string", "default": "Hello from Fraymus Sovereign ECS"},
+                        "sample_rate": {"type": "integer", "default": 8000},
+                        "base_freq": {"type": "number", "default": 432.0},
+                        "mouth_rect": {"type": "object"},
                     },
                 },
             },
@@ -990,6 +1060,99 @@ class LocalMcpServer:
                         self.em,
                         ent,
                         arguments.get("niche", "Chiefs of Staff and Solopreneurs")
+                    )
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_fraymus_os_desktop":
+                action = arguments.get("action", "status")
+                if action == "transpile_jsx":
+                    res = simulate_babel_jsx_transpile(arguments.get("jsx_source", "<div className=\"card\">◈ Fraymus Component</div>"))
+                elif action == "repl_exec":
+                    res = self.virtual_stage.execute_command(arguments.get("command", "help"))
+                elif action == "compile_crud":
+                    res = compile_mern_crud(arguments.get("collection", "Products"), arguments.get("fields", {"title": "string", "price": "number"}))
+                elif action == "opeg_receipt":
+                    res = compute_opeg_receipt(arguments.get("coupling_g", 0.7071), arguments.get("gamma", 1.0))
+                elif action == "export_portal":
+                    out_path = arguments.get("output_path")
+                    html = generate_fraymus_os_portal_html(out_path)
+                    res = {"portal_bytes": len(html), "output_path": out_path, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+                else:  # status
+                    res = {
+                        "os": "Fraymus OS One",
+                        "architecture": "Sovereign In-Browser Web Studio",
+                        "workspaces_count": 16,
+                        "workspaces": ["code", "crud", "repl", "canvas", "pixel", "avatar", "seal", "brain", "opeg", "webjs", "emoji", "emoji_coder", "dispatch", "wasm", "telecom", "screw"],
+                        "tokens": {"bg": "#070807", "acc": "#3dff9a", "panel": "#101210", "pink": "#ff4d8d", "blue": "#7ec8ff"},
+                        "constant_phi75": 4721424167835376.0,
+                        "opcodes_count": 53
+                    }
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_frayvm_think_loop":
+                action = arguments.get("action", "think_step")
+                if action == "run_vm":
+                    code_src = arguments.get("code", "PUSH_IMM 10\nPUSH_IMM 32\nADD\nPOP_PRINT\nHALT")
+                    vm = FrayVM(arguments.get("max_steps", 20000)).load(code_src)
+                    res = vm.run()
+                elif action == "reset_mind":
+                    self.brain_mind = create_mind()
+                    res = {"mind_reset": True, "mind": self.brain_mind}
+                else:  # think_step
+                    goal = arguments.get("goal", "(4 + 6) * 3")
+                    expected = arguments.get("expected")
+                    res = think_step(self.brain_mind, goal, expected)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_pixel_avatar_mouth":
+                action = arguments.get("action", "detect_mouth")
+                if action == "detect_mouth":
+                    # Generate demo sprite buffer
+                    raw = bytearray(128 * 128 * 4)
+                    # Simple synthetic face
+                    for y in range(28, 82):
+                        for x in range(38, 90):
+                            idx = (y * 128 + x) * 4
+                            raw[idx] = 198    # r
+                            raw[idx+1] = 139  # g
+                            raw[idx+2] = 106  # b
+                            raw[idx+3] = 255  # a
+                    # Teeth and lip slit
+                    for x in range(54, 74):
+                        # Lip
+                        idx = (70 * 128 + x) * 4
+                        raw[idx], raw[idx+1], raw[idx+2] = 184, 92, 72
+                        # Slit
+                        idx = (74 * 128 + x) * 4
+                        raw[idx], raw[idx+1], raw[idx+2] = 22, 12, 12
+                        # Teeth
+                        idx = (73 * 128 + x) * 4
+                        raw[idx], raw[idx+1], raw[idx+2] = 210, 200, 185
+                    res = measure_pixel_face_and_mouth(bytes(raw), 128, 128)
+                elif action == "generate_visemes":
+                    m_rect = arguments.get("mouth_rect", {"x": 52, "y": 70, "w": 24, "h": 11, "lip_y": 74})
+                    res = generate_speech_viseme_cells(m_rect)
+                elif action == "synth_voice_wav":
+                    txt = arguments.get("text", "Hello from Fraymus Sovereign ECS")
+                    sr = arguments.get("sample_rate", 8000)
+                    bf = arguments.get("base_freq", 432.0)
+                    wav_bytes, dur = synthesize_formant_wav(txt, sr, bf)
+                    res = {
+                        "text": txt,
+                        "duration_sec": dur,
+                        "sample_rate": sr,
+                        "base_freq_hz": bf,
+                        "wav_size_bytes": len(wav_bytes),
+                        "sha256": hashlib.sha256(wav_bytes).hexdigest()
+                    }
+                else:  # package_living_seal
+                    wav_bytes, _ = synthesize_formant_wav("Sovereign Living Seal", 8000, 432.0)
+                    visemes = generate_speech_viseme_cells({"x": 52, "y": 70, "w": 24, "h": 11, "lip_y": 74})
+                    res = package_living_seal(
+                        sprite_data_uri="data:image/png;base64,iVBORw0KGgoAAA...",
+                        visemes=visemes,
+                        wav_bytes=wav_bytes,
+                        program_leaves={"css": "body{color:#3dff9a;}", "js": "console.log('FSEL');", "html": "<h1>FSEL</h1>", "wasm": "0x0061736d"}
                     )
                 return {"success": True, "result": res}
 

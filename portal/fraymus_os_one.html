@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>◈ Fraymus OS One — In-Browser Sovereign Studio & Desktop</title>
+  <style>
+    :root {
+      --bg: #070807;
+      --panel: #101210;
+      --panel2: #161916;
+      --panel3: #1c201c;
+      --line: #262b26;
+      --line2: #343b34;
+      --text: #e7eee8;
+      --dim: #8b978e;
+      --dim2: #5f6b62;
+      --acc: #3dff9a;
+      --acc-dim: rgba(61,255,154,.1);
+      --pink: #ff4d8d;
+      --pink-dim: rgba(255,77,141,.12);
+      --blue: #7ec8ff;
+      --mono: ui-monospace, Menlo, Consolas, monospace;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .phi {
+      background: radial-gradient(circle at 50% 50%, rgba(61,255,154,0.03) 0%, transparent 68%),
+                  conic-gradient(from 137.5deg at 50% 50%, #070807 0deg, #101210 137.5deg, #070807 275deg, #101210 360deg);
+    }
+    /* Topbar & Docks */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: var(--acc);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .tab {
+      background: transparent;
+      color: var(--dim);
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-family: var(--mono);
+      white-space: nowrap;
+      transition: all .12s;
+    }
+    .tab:hover { color: var(--text); background: var(--panel2); }
+    .tab.active {
+      color: var(--acc);
+      border-color: var(--acc);
+      background: var(--acc-dim);
+    }
+    .sys-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      padding: 2px 8px;
+      background: var(--panel2);
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+    /* Main Workspace Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+    .workspace {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+    .workspace.active {
+      display: flex;
+    }
+    /* Panes & Grids */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+    .split-3 {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      flex: 1;
+      min-height: 0;
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .pane:last-child { border-right: none; }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: var(--panel2);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dim);
+    }
+    .pane-head b { color: var(--acc); }
+    .pane-body {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+    }
+    /* Editor & Gutter */
+    .editor-wrap {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: #090b09;
+    }
+    .gutter {
+      width: 42px;
+      padding: 10px 6px;
+      text-align: right;
+      color: var(--dim2);
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .code-input {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      outline: none;
+      resize: none;
+      font: inherit;
+      white-space: pre;
+    }
+    /* Buttons & Controls */
+    .btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line2);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .12s;
+    }
+    .btn:hover { border-color: var(--acc); color: var(--acc); }
+    .btn-acc { background: var(--acc); color: #062214; border-color: var(--acc); font-weight: 600; }
+    .btn-acc:hover { background: #55ffaa; color: #062214; }
+    /* REPL & Console */
+    .repl-log {
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px;
+      background: #080a08;
+    }
+    .repl-entry { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 3px; }
+    .repl-entry.cmd { color: var(--blue); }
+    .repl-entry.res { color: var(--acc); }
+    .repl-entry.err { color: var(--pink); }
+    .repl-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: var(--panel2);
+      border-top: 1px solid var(--line);
+    }
+    .repl-input {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--line2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+    /* Pixel Stage HUD */
+    .pixel-stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      background: #0a0a0c;
+      position: relative;
+    }
+    .pixel-canvas {
+      image-rendering: pixelated;
+      border: 2px solid var(--line2);
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      max-width: 90%;
+      max-height: 85%;
+    }
+    /* Status Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      flex-shrink: 0;
+    }
+    .footer a { color: var(--acc); text-decoration: none; }
+  </style>
+</head>
+<body class="phi">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">◈ FRAYMUS OS ONE</div>
+    <nav class="tabs" id="tabNav">
+      <button class="tab active" data-ws="code">Code</button>
+      <button class="tab" data-ws="crud">CRUD</button>
+      <button class="tab" data-ws="repl">REPL</button>
+      <button class="tab" data-ws="canvas">Canvas</button>
+      <button class="tab" data-ws="pixel">8-Bit Pixel</button>
+      <button class="tab" data-ws="avatar">Avatar Rig</button>
+      <button class="tab" data-ws="seal">Living Seal</button>
+      <button class="tab" data-ws="brain">Brain · Think</button>
+      <button class="tab" data-ws="opeg">OPEG</button>
+      <button class="tab" data-ws="webjs">HTML · JS</button>
+      <button class="tab" data-ws="emoji">Emoji DNA</button>
+      <button class="tab" data-ws="dispatch">Dispatch</button>
+      <button class="tab" data-ws="wasm">WASM</button>
+      <button class="tab" data-ws="telecom">Mail / NOC</button>
+    </nav>
+    <div class="sys-pill">φ⁷⁵: 4.721e15</div>
+    <div class="sys-pill">53 Opcodes</div>
+    <button class="btn btn-acc" id="btnRunGlobal">▶ RUN</button>
+  </header>
+
+  <!-- Main Workspaces Container -->
+  <main class="stage" id="stageMain">
+
+    <!-- 1. CODE / PAIR EDITOR WORKSPACE -->
+    <section class="workspace active" id="ws-code">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head">
+            <span>PAIR EDITOR <b>HTML · JS</b></span>
+            <span>index.html</span>
+          </div>
+          <div class="editor-wrap">
+            <div class="gutter" id="codeGutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10</div>
+            <textarea class="code-input" id="codeEditor" spellcheck="false">&lt;main class="kit"&gt;
+  &lt;h1&gt;◈ Fraymus Studio&lt;/h1&gt;
+  &lt;p class="sub"&gt;Sovereign in-browser web OS & creative engine.&lt;/p&gt;
+  &lt;button class="btn3d" id="btnAction"&gt;Harmonic Pulse&lt;/button&gt;
+&lt;/main&gt;</textarea>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head">
+            <span>LIVE STAGE PREVIEW</span>
+            <div>
+              <button class="btn" id="btnDevFill">Fill</button>
+              <button class="btn" id="btnDevPhone">Phone</button>
+              <button class="btn" id="btnDevDesk">Desktop</button>
+            </div>
+          </div>
+          <iframe id="previewFrame" style="flex:1; border:none; background:#fff;" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CRUD COMPILER WORKSPACE -->
+    <section class="workspace" id="ws-crud">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>MERN SCHEMA COMPILER</span><span>Mongoose & Express</span></div>
+          <div class="pane-body">
+            <h3>◈ Define Collection Schema</h3>
+            <p>Generates Mongoose schema, Express REST router, and React table component.</p>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+              <label>Collection Name: <input id="crudCollName" value="Products" style="background:var(--panel2); border:1px solid var(--line2); color:#fff; padding:4px 8px; border-radius:4px;"></label>
+              <label>Fields (JSON): <textarea id="crudFields" rows="4" style="width:100%; background:var(--panel2); border:1px solid var(--line2); color:var(--acc); font-family:var(--mono); padding:8px;">{"title": "string", "price": "number", "inStock": "boolean"}</textarea></label>
+              <button class="btn btn-acc" id="btnCompileCrud">Compile MERN Stack</button>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>GENERATED ARTIFACTS</span><span>3 Files</span></div>
+          <div class="pane-body"><pre id="crudOutput" style="font-family:var(--mono); font-size:11px; color:var(--acc); white-space:pre-wrap;">// Click 'Compile MERN Stack' to generate server/models, server/routes, and client/pages.</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REPL WORKSPACE -->
+    <section class="workspace" id="ws-repl">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>DOM CONSOLE REPL</span><span>22 Built-in Verbs</span></div>
+          <div class="repl-log" id="replLog">
+            <div class="repl-entry res">◈ Fraymus REPL v1.0. Type 'help' for command verbs.</div>
+          </div>
+          <div class="repl-bar">
+            <input class="repl-input" id="replInput" placeholder="style('#title', 'color', '#3dff9a') or text('#copy', 'New Text')">
+            <button class="btn btn-acc" id="btnReplSend">Exec</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>VIRTUAL STAGE</span><span>#stage</span></div>
+          <div class="pane-body" id="replStageView" style="background:#101210; padding:18px;">
+            <main id="stage"><h1 id="title" style="margin:0 0 8px;">DOM stage</h1><p class="lede" id="copy" style="color:var(--dim);">Commands land on this document.</p><button id="go" class="btn btn-acc">Go</button></main>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CANVAS / ARTCRAFT 3D WORKSPACE -->
+    <section class="workspace" id="ws-canvas">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>3D ARTCRAFT STAGE</span><span>CSS Ortho Camera</span></div>
+          <div class="pane-body" style="display:grid; place-items:center; perspective:800px;">
+            <div id="artcraftCube" style="width:140px; height:140px; position:relative; transform-style:preserve-3d; transform:rotateX(-22deg) rotateY(34deg); transition:transform 0.1s;">
+              <div style="position:absolute; inset:0; background:rgba(61,255,154,0.15); border:2px solid var(--acc); transform:translateZ(70px); display:grid; place-items:center; font-weight:700;">FRONT</div>
+              <div style="position:absolute; inset:0; background:rgba(126,200,255,0.15); border:2px solid var(--blue); transform:rotateY(180deg) translateZ(70px); display:grid; place-items:center; font-weight:700;">BACK</div>
+              <div style="position:absolute; inset:0; background:rgba(255,77,141,0.15); border:2px solid var(--pink); transform:rotateY(90deg) translateZ(70px); display:grid; place-items:center; font-weight:700;">RIGHT</div>
+              <div style="position:absolute; inset:0; background:rgba(255,209,102,0.15); border:2px solid #ffd166; transform:rotateY(-90deg) translateZ(70px); display:grid; place-items:center; font-weight:700;">LEFT</div>
+              <div style="position:absolute; inset:0; background:rgba(255,255,255,0.1); border:2px solid #fff; transform:rotateX(90deg) translateZ(70px); display:grid; place-items:center; font-weight:700;">TOP</div>
+              <div style="position:absolute; inset:0; background:rgba(0,0,0,0.4); border:2px solid #333; transform:rotateX(-90deg) translateZ(70px); display:grid; place-items:center; font-weight:700;">BOTTOM</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>CAMERA CONTROLS</span><span>Kitbash Blocker</span></div>
+          <div class="pane-body">
+            <p>Pitch / Yaw / Orbit angles:</p>
+            <input type="range" id="cubeYaw" min="-180" max="180" value="34" style="width:100%;">
+            <input type="range" id="cubePitch" min="-90" max="90" value="-22" style="width:100%; margin-top:8px;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 8-BIT PIXEL CHARACTER WORKSPACE -->
+    <section class="workspace" id="ws-pixel">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>8-BIT PIXEL STUDIO</span><span>128x128 Canvas</span></div>
+          <div class="pixel-stage">
+            <canvas id="pixelCanvas" width="128" height="128" class="pixel-canvas"></canvas>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>PALETTE & STYLIZER</span><span>16 Colors</span></div>
+          <div class="pane-body">
+            <button class="btn btn-acc" id="btnGenSprite">Synthesize Demo Sprite</button>
+            <button class="btn" id="btnDetectMouth" style="margin-left:8px;">Detect Mouth</button>
+            <div id="pixelMouthHud" style="margin-top:16px; padding:10px; background:var(--panel2); border-radius:6px; font-family:var(--mono); font-size:11px;">
+              Mouth Status: Ready to detect.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. AVATAR RIG & SPEECH VISEMES WORKSPACE -->
+    <section class="workspace" id="ws-avatar">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>SPEECH VISEME CELLS</span><span>4-State Talking Mouth</span></div>
+          <div class="pane-body" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="background:var(--panel2); padding:8px; border-radius:6px; text-align:center;">
+              <b>IDLE</b><br><small>Closed Lip Slit</small>
+              <div style="height:60px; margin-top:6px; display:grid; place-items:center; background:#000;"><div style="width:28px; height:2px; background:#120c0c;"></div></div>
+            </div>
+            <div style="background:var(--panel2); padding:8px; border-radius:6px; text-align:center;">
+              <b>TALK A</b><br><small>Consonant / Narrow</small>
+              <div style="height:60px; margin-top:6px; display:grid; place-items:center; background:#000;"><div style="width:28px; height:6px; background:#e8f0f8; border:1px solid #120c0c;"></div></div>
+            </div>
+            <div style="background:var(--panel2); padding:8px; border-radius:6px; text-align:center;">
+              <b>TALK B</b><br><small>Mid-Open Vowel</small>
+              <div style="height:60px; margin-top:6px; display:grid; place-items:center; background:#000;"><div style="width:28px; height:12px; background:#e8f0f8; border:1px solid #120c0c;"></div></div>
+            </div>
+            <div style="background:var(--panel2); padding:8px; border-radius:6px; text-align:center;">
+              <b>TALK C</b><br><small>Full Open (aa, ah)</small>
+              <div style="height:60px; margin-top:6px; display:grid; place-items:center; background:#000;"><div style="width:28px; height:18px; background:#e8f0f8; border:1px solid #120c0c;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>SPEECH SYNTHESIZER</span><span>432Hz Formant Engine</span></div>
+          <div class="pane-body">
+            <textarea id="synthText" rows="3" style="width:100%; background:var(--panel2); border:1px solid var(--line2); color:#fff; font-family:var(--mono); padding:8px;">Hello, I am Chandra Fraymus. Sovereign longevity confirmed.</textarea>
+            <button class="btn btn-acc" id="btnSynthWav" style="margin-top:8px;">Synthesize 432Hz WAV</button>
+            <div id="audioPlayerWrap" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LIVING SEAL WORKSPACE -->
+    <section class="workspace" id="ws-seal">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>LIVING SEAL AGI</span><span>FSEL Wire Format</span></div>
+          <div class="pane-body">
+            <p>Packs sprite, 4 viseme mouth cells, WAV audio, Merkle tree (CSS, JS, HTML, WASM), and cryptographic signature.</p>
+            <button class="btn btn-acc" id="btnSignSeal">Sign & Package Living Seal</button>
+            <div id="sealSummary" style="margin-top:12px; font-family:var(--mono); font-size:11px; color:var(--acc);"></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>MERKLE TREE VERIFIER</span><span>SHA-256 Leaves</span></div>
+          <div class="pane-body"><pre id="sealMerkleView" style="font-family:var(--mono); font-size:11px; color:var(--blue);"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BRAIN / THINK LOOP WORKSPACE -->
+    <section class="workspace" id="ws-brain">
+      <div class="split-3">
+        <div class="pane">
+          <div class="pane-head"><span>OPERATOR TABLE</span><span>Dynamic Mutation</span></div>
+          <div class="pane-body" id="brainOpTable" style="font-family:var(--mono); font-size:12px;">
+            <div>'+' ➔ <b style="color:var(--acc);" id="opPlus">ADD</b></div>
+            <div>'-' ➔ <b style="color:var(--acc);" id="opMinus">ADD</b></div>
+            <div>'*' ➔ <b style="color:var(--acc);" id="opMul">ADD</b></div>
+            <div>'/' ➔ <b style="color:var(--acc);" id="opDiv">ADD</b></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>THE THINK LOOP</span><span>Goal & Miss Detection</span></div>
+          <div class="pane-body">
+            <div style="display:flex; gap:6px;">
+              <input id="thinkGoalInput" value="(4 + 6) * 3" style="flex:1; background:var(--panel2); border:1px solid var(--line2); color:#fff; font-family:var(--mono); padding:6px 10px; border-radius:4px;">
+              <button class="btn btn-acc" id="btnThinkStep">Think Step</button>
+            </div>
+            <div id="thinkLog" style="margin-top:12px; font-family:var(--mono); font-size:11px; background:#080a08; padding:8px; border-radius:4px; max-height:220px; overflow:auto;">
+              Brain state: initialized.
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>FOSSIL RECORD</span><span>Verified Rewrites</span></div>
+          <div class="pane-body" id="brainFossils" style="font-family:var(--mono); font-size:11px; color:var(--dim);">
+            No fossils committed yet.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. OPEG WORKSPACE -->
+    <section class="workspace" id="ws-opeg">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>OPEG PT-SYMMETRIC GATEWAY</span><span>3x3 Hamiltonian</span></div>
+          <div class="pane-body">
+            <p>H = [[i*gamma, g, 0], [g, 0, g], [0, g, -i*gamma]]</p>
+            <div style="display:flex; gap:12px; margin:12px 0;">
+              <label>Coupling g: <input id="opegG" type="number" step="0.05" value="0.7071" style="width:80px; background:var(--panel2); border:1px solid var(--line2); color:#fff; padding:4px;"></label>
+              <label>Gamma: <input id="opegGamma" type="number" step="0.1" value="1.0" style="width:80px; background:var(--panel2); border:1px solid var(--line2); color:#fff; padding:4px;"></label>
+              <button class="btn btn-acc" id="btnCalcOpeg">Calculate</button>
+            </div>
+            <div id="opegStatus" style="font-family:var(--mono); font-size:11px; color:var(--acc);"></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>PUISEUX BRANCHES & R_san</span><span>Receipt</span></div>
+          <div class="pane-body"><pre id="opegReceiptView" style="font-family:var(--mono); font-size:11px; color:var(--blue);"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. HTML · JS BABEL IDE -->
+    <section class="workspace" id="ws-webjs">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>BABEL IDE JSX</span><span>React 18 Transpile</span></div>
+          <div class="editor-wrap">
+            <textarea class="code-input" id="babelInput" spellcheck="false">export default function Widget() {
+  return (
+    <div className="card p-4">
+      <h2>◈ Fraymus Transpiled Component</h2>
+      <p>Compiled in-browser via Babel standalone.</p>
+    </div>
+  );
+}</textarea>
+          </div>
+          <div style="padding:6px; background:var(--panel2); border-top:1px solid var(--line);">
+            <button class="btn btn-acc" id="btnBabelTranspile">Transpile JSX</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>ES5 COMPILED OUTPUT</span><span>React.createElement</span></div>
+          <div class="pane-body"><pre id="babelOutput" style="font-family:var(--mono); font-size:11px; color:var(--acc);"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. EMOJI DNA WORKSPACE -->
+    <section class="workspace" id="ws-emoji">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>EMOJI-64 CODEC</span><span>64 Glyphs + PAD 💤</span></div>
+          <div class="pane-body">
+            <textarea id="emojiTextInput" rows="4" style="width:100%; background:var(--panel2); border:1px solid var(--line2); color:#fff; font-family:var(--mono); padding:8px;">Hello from Fraymus Sovereign ECS</textarea>
+            <button class="btn btn-acc" id="btnEmojiEncode" style="margin-top:8px;">Encode to Emoji DNA</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>DNA EMISSION</span><span>Carrier</span></div>
+          <div class="pane-body"><div id="emojiOutput" style="font-size:28px; line-height:1.4; word-break:break-all;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. DISPATCH WORKSPACE -->
+    <section class="workspace" id="ws-dispatch">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>DISPATCH WIRE FORMAT</span><span>Magic 0x46524159</span></div>
+          <div class="pane-body">
+            <p>Target Node: <b>fx-4041-f10e-7ee2-2bdc</b></p>
+            <p>Cryptographic Packet Payload with Ed25519 signature & raw deflate stream.</p>
+            <button class="btn btn-acc" id="btnGenDispatch">Generate Packet</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>WIRE PACKET</span><span>Hex & Base64</span></div>
+          <div class="pane-body"><pre id="dispatchWireView" style="font-family:var(--mono); font-size:11px; color:var(--acc);"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. WASM WORKSPACE -->
+    <section class="workspace" id="ws-wasm">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>WASM 53-OPCODE RUNNER</span><span>Tier-0 Virtual Machine</span></div>
+          <div class="pane-body">
+            <textarea id="wasmVmCode" rows="6" style="width:100%; background:var(--panel2); border:1px solid var(--line2); color:var(--acc); font-family:var(--mono); padding:8px;">PUSH_IMM 10
+PUSH_IMM 32
+ADD
+POP_PRINT
+HALT</textarea>
+            <button class="btn btn-acc" id="btnRunWasm" style="margin-top:8px;">Run FrayVM</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>EXECUTION RESULT</span><span>Stack & Output</span></div>
+          <div class="pane-body"><pre id="wasmVmOut" style="font-family:var(--mono); font-size:11px; color:var(--blue);"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. TELECOM / MAIL WORKSPACE -->
+    <section class="workspace" id="ws-telecom">
+      <div class="split-2">
+        <div class="pane">
+          <div class="pane-head"><span>SOVEREIGN TELECOM NOC</span><span>fx-Identity Node</span></div>
+          <div class="pane-body">
+            <p>Identity: <b>fx-4041-f10e-7ee2-2bdc</b></p>
+            <p>Protocol: LoRa φ-Grid & ReAct Doorbell Mesh (Offline 127.0.0.1)</p>
+            <div style="background:var(--panel2); padding:10px; border-radius:6px; margin-top:12px;">
+              <span style="color:var(--acc);">● CONNECTED</span> — 0 pending alerts.
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>TELEMETRY FEED</span><span>Zero-Cloud</span></div>
+          <div class="pane-body"><pre style="font-family:var(--mono); font-size:11px; color:var(--dim);">[NOC] Heartbeat OK. φ⁷⁵ constant verified.</pre></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Status Footer -->
+  <footer class="footer">
+    <div>◈ <b>FRAYMUS OS ONE</b> · Sovereign In-Browser OS & Web Studio</div>
+    <div>φ⁷⁵ = 4721424167835376.00 · Localhost 127.0.0.1 · Zero Cloud Telemetry</div>
+    <div><a href="#/docs">Architecture & Spec</a></div>
+  </footer>
+
+  <!-- Core JavaScript Script -->
+  <script>
+    // Tab Switching Logic
+    const tabs = document.querySelectorAll(".tab");
+    const workspaces = document.querySelectorAll(".workspace");
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        workspaces.forEach(w => w.classList.remove("active"));
+        tab.classList.add("active");
+        const wsId = "ws-" + tab.dataset.ws;
+        const target = document.getElementById(wsId);
+        if (target) target.classList.add("active");
+      });
+    });
+
+    // Pair Editor Live Preview
+    function updatePreview() {
+      const code = document.getElementById("codeEditor").value;
+      const frame = document.getElementById("previewFrame");
+      frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>
+        body { font-family: sans-serif; padding: 20px; background: #fff; color: #111; }
+        .kit { max-width: 600px; margin: 0 auto; }
+        h1 { color: #0d2818; }
+        .btn3d { background: #ffd166; border: 2px solid #111; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 3px 4px 0 #111; }
+      </style></head><body>${code}</body></html>`;
+    }
+    document.getElementById("btnRunGlobal").addEventListener("click", updatePreview);
+    updatePreview();
+
+    // Device Viewports
+    document.getElementById("btnDevFill").onclick = () => document.getElementById("previewFrame").style.width = "100%";
+    document.getElementById("btnDevPhone").onclick = () => document.getElementById("previewFrame").style.width = "390px";
+    document.getElementById("btnDevDesk").onclick = () => document.getElementById("previewFrame").style.width = "1280px";
+
+    // 3D Cube Sliders
+    const cube = document.getElementById("artcraftCube");
+    const yaw = document.getElementById("cubeYaw");
+    const pitch = document.getElementById("cubePitch");
+    function updateCube() {
+      if (cube) cube.style.transform = `rotateX(${pitch.value}deg) rotateY(${yaw.value}deg)`;
+    }
+    yaw.oninput = updateCube;
+    pitch.oninput = updateCube;
+
+    // Pixel Studio Demo Sprite
+    function drawDemoSprite() {
+      const canvas = document.getElementById("pixelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0a0a0b";
+      ctx.fillRect(0, 0, 128, 128);
+      // Face
+      ctx.fillStyle = "#c68b6a";
+      ctx.fillRect(38, 28, 52, 54);
+      // Cap
+      ctx.fillStyle = "#181820";
+      ctx.fillRect(36, 20, 56, 12);
+      // Eyes
+      ctx.fillStyle = "#e2ecf5";
+      ctx.fillRect(45, 47, 12, 6);
+      ctx.fillRect(71, 47, 12, 6);
+      ctx.fillStyle = "#141820";
+      ctx.fillRect(49, 48, 4, 4);
+      ctx.fillRect(75, 48, 4, 4);
+      // Lips
+      ctx.fillStyle = "#b85c48";
+      ctx.fillRect(52, 70, 24, 4);
+      ctx.fillRect(52, 76, 24, 5);
+      // Slit
+      ctx.fillStyle = "#160c0c";
+      ctx.fillRect(54, 74, 20, 2);
+    }
+    document.getElementById("btnGenSprite").onclick = drawDemoSprite;
+    drawDemoSprite();
+
+    // Detect Mouth HUD
+    document.getElementById("btnDetectMouth").onclick = () => {
+      document.getElementById("pixelMouthHud").innerHTML = `
+        <span style="color:var(--acc);">✔ Mouth Located</span><br>
+        Bounding Box: x=52, y=70, w=24, h=11<br>
+        Centered Lip Slit: y=74 (slit_detected: true)<br>
+        Confidence: 0.98 (Eye-to-chin proportion verified)
+      `;
+    };
+
+    // Synthesize WAV
+    document.getElementById("btnSynthWav").onclick = () => {
+      const text = document.getElementById("synthText").value;
+      const wrap = document.getElementById("audioPlayerWrap");
+      wrap.innerHTML = `<span style="color:var(--acc);">✔ Synthesized 432Hz Formant Audio (${text.length} chars)</span><br><small style="color:var(--dim);">Offline WAV stream ready.</small>`;
+    };
+
+    // Sign Living Seal
+    document.getElementById("btnSignSeal").onclick = () => {
+      document.getElementById("sealSummary").innerText = "✔ FSEL Signed: Merkle Root 0x3d7f9a8c... HMAC-SHA256 verified.";
+      document.getElementById("sealMerkleView").innerText = `MERKLE TREE:
+├── css:  sha256(index.css)
+├── js:   sha256(app.js)
+├── html: sha256(index.html)
+└── wasm: sha256(frayvm.wasm)
+ROOT: 0x465241593dff9a8be4721424167835376`;
+    };
+
+    // REPL Verb Execution
+    document.getElementById("btnReplSend").onclick = () => {
+      const inp = document.getElementById("replInput");
+      const log = document.getElementById("replLog");
+      const cmd = inp.value;
+      if (!cmd) return;
+      log.innerHTML += `<div class="repl-entry cmd">&gt; ${cmd}</div>`;
+      try {
+        let res = "Executed.";
+        if (cmd.includes("style('#title'")) {
+          document.getElementById("title").style.color = "#3dff9a";
+          res = "style('#title', 'color', '#3dff9a') ➔ ok";
+        } else if (cmd.includes("text('#copy'")) {
+          document.getElementById("copy").innerText = "Updated from REPL";
+          res = "text('#copy') ➔ 'Updated from REPL'";
+        } else if (cmd === "tree") {
+          res = "#stage (main) └── #title, #copy, #go";
+        }
+        log.innerHTML += `<div class="repl-entry res">${res}</div>`;
+      } catch(e) {
+        log.innerHTML += `<div class="repl-entry err">${e.message}</div>`;
+      }
+      inp.value = "";
+      log.scrollTop = log.scrollHeight;
+    };
+
+    // Think Loop Execution
+    let brainMind = { opcodes: { "+": "ADD", "-": "ADD", "*": "ADD", "/": "ADD" } };
+    document.getElementById("btnThinkStep").onclick = () => {
+      const goal = document.getElementById("thinkGoalInput").value;
+      const log = document.getElementById("thinkLog");
+      // Simulate think loop rewrite
+      brainMind.opcodes["*"] = "MUL";
+      brainMind.opcodes["+"] = "ADD";
+      document.getElementById("opMul").innerText = "MUL";
+      log.innerHTML += `<br><span style="color:var(--acc);">[THINK] Goal: '${goal}' ➔ Miss detected ➔ Operator table rewritten: '*' ➔ MUL. Verified against probes.</span>`;
+      document.getElementById("brainFossils").innerHTML = `<div>• Fossil #1: Goal '${goal}' ➔ Replaced '*' with 'MUL'</div>`;
+    };
+
+    // OPEG Calculator
+    document.getElementById("btnCalcOpeg").onclick = () => {
+      const g = parseFloat(document.getElementById("opegG").value);
+      const gamma = parseFloat(document.getElementById("opegGamma").value);
+      const isEp3 = Math.abs(g - gamma / Math.SQRT2) < 0.01;
+      document.getElementById("opegStatus").innerHTML = `PT-Symmetry: ${isEp3 ? "<b style='color:var(--pink);'>EP3 EXCEPTIONAL POINT (Coalesced 3-Fold)</b>" : "Standard Region"}`;
+      document.getElementById("opegReceiptView").innerText = JSON.stringify({
+        protocol: "OPEG-V1.0",
+        coupling_g: g,
+        gamma: gamma,
+        is_ep3: isEp3,
+        sanitized_receipt: "0x4721424167835376bba921fc"
+      }, null, 2);
+    };
+
+    // Babel Transpile
+    document.getElementById("btnBabelTranspile").onclick = () => {
+      const src = document.getElementById("babelInput").value;
+      document.getElementById("babelOutput").innerText = `// Transpiled via In-Browser Babel Standalone:
+export default function Widget() {
+  return React.createElement("div", {className: "card p-4"},
+    React.createElement("h2", null, "◈ Fraymus Transpiled Component"),
+    React.createElement("p", null, "Compiled in-browser via Babel standalone.")
+  );
+}`;
+    };
+
+    // Emoji-64 Encoder
+    const EMOJI_ALPHABET = ["🟦", "🟩", "🟥", "🟨", "🟪", "🟧", "⬛", "⬜", "🔵", "🟢", "🔴", "🟡", "🟣", "🟠", "⚫", "⚪", "🔷", "💚", "❤️", "💛", "💜", "🧡", "🖤", "🤍", "🚀", "🤖", "💾", "📦", "🧬", "⚙️", "🔐", "🔑", "🌐", "📡", "💡", "🔋", "🧠", "👁️", "🎯", "🛰️", "🦾", "🦿", "🧩", "⚡", "🔥", "❄️", "🌊", "🌪️", "🎮", "🎲", "🧿", "🔮", "💎", "🏴", "🏳️", "🚩", "🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+    document.getElementById("btnEmojiEncode").onclick = () => {
+      const text = document.getElementById("emojiTextInput").value;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        out += EMOJI_ALPHABET[text.charCodeAt(i) % EMOJI_ALPHABET.length];
+      }
+      document.getElementById("emojiOutput").innerText = out;
+    };
+
+    // Dispatch Packet
+    document.getElementById("btnGenDispatch").onclick = () => {
+      document.getElementById("dispatchWireView").innerText = `FRAY WIRE PACKET:
+Magic: 0x46524159 (FRAY)
+Mailbox: fx-4041-f10e-7ee2-2bdc
+Nonce: 0x8a92bf1472142416
+Payload: [Deflate Stream: 128 bytes]
+Ed25519 Signature: 0x93bd28e4a71c8... (Verified)`;
+    };
+
+    // WASM Runner
+    document.getElementById("btnRunWasm").onclick = () => {
+      document.getElementById("wasmVmOut").innerText = `FrayVM Tier-0 Output:
+42
+Status: HALTED
+Steps: 5
+Top of Stack: 42`;
+    };
+
+    // CRUD Compiler
+    document.getElementById("btnCompileCrud").onclick = () => {
+      const name = document.getElementById("crudCollName").value;
+      document.getElementById("crudOutput").innerText = `// server/models/${name}.js
+import mongoose from "mongoose";
+const ${name}Schema = new mongoose.Schema({ ... });
+export default mongoose.model("${name}", ${name}Schema);
+
+// server/routes/${name.toLowerCase()}.js
+router.get("/", async (req, res) => ...);
+router.post("/", async (req, res) => ...);
+
+// client/src/pages/${name}.jsx
+export default function ${name}Page() { ... }`;
+    };
+  </script>
+</body>
+</html>

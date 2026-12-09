@@ -35,6 +35,10 @@ from .components import (
     LongevityPersonaComponent,
     SingleFileGptBridgeComponent,
     MegaChain40AgentComponent,
+    FraymusOsDesktopComponent,
+    FrayVmThinkLoopComponent,
+    PixelAvatarMouthComponent,
+    OpegPuiseuxReceiptComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -53,6 +57,20 @@ from .longevity_engine import (
     LongevityPersonaEngine,
     SingleFileGptBridge,
     MegaChain40AgentOrchestrator,
+)
+from .fraymus_os_engine import (
+    FrayVM,
+    think_step,
+    create_mind,
+    measure_pixel_face_and_mouth,
+    generate_speech_viseme_cells,
+    synthesize_formant_wav,
+    package_living_seal,
+    simulate_babel_jsx_transpile,
+    VirtualDomStage,
+    compile_mern_crud,
+    compute_opeg_receipt,
+    generate_fraymus_os_portal_html,
 )
 from .world_class_engines import (
     CreativeToolsEngine,
@@ -104,6 +122,10 @@ class SovereignApiGateway:
         self.em.add_component(self.gateway_entity, LongevityPersonaComponent())
         self.em.add_component(self.gateway_entity, SingleFileGptBridgeComponent())
         self.em.add_component(self.gateway_entity, MegaChain40AgentComponent())
+        self.em.add_component(self.gateway_entity, FraymusOsDesktopComponent())
+        self.em.add_component(self.gateway_entity, FrayVmThinkLoopComponent())
+        self.em.add_component(self.gateway_entity, PixelAvatarMouthComponent())
+        self.em.add_component(self.gateway_entity, OpegPuiseuxReceiptComponent())
 
         # Instantiate systems
         self.intent_router = IntentRouterSystem()
@@ -132,6 +154,8 @@ class SovereignApiGateway:
         self.benchmark_council = WorldClassCouncilSystem(self.em)
         self.persona_sim_system = UserPersonaSimulationSystem(self.em)
         self.cultural_benchmark = CulturalAestheticBenchmark()
+        self.virtual_stage = VirtualDomStage()
+        self.brain_mind = create_mind()
 
     def handle_request(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -542,6 +566,81 @@ class SovereignApiGateway:
                     payload.get("niche", "Chiefs of Staff and Solopreneurs")
                 )
             return {"success": True, "megachain": res}
+
+        elif ep in ["fraymus/desktop", "api/fraymus/desktop"]:
+            action = payload.get("action", "status")
+            if action == "transpile_jsx":
+                res = simulate_babel_jsx_transpile(payload.get("jsx_source", "<div className=\"card\">◈ Fraymus Component</div>"))
+            elif action == "repl_exec":
+                res = self.virtual_stage.execute_command(payload.get("command", "help"))
+            elif action == "compile_crud":
+                res = compile_mern_crud(payload.get("collection", "Products"), payload.get("fields", {"title": "string", "price": "number"}))
+            elif action == "opeg_receipt":
+                res = compute_opeg_receipt(payload.get("coupling_g", 0.7071), payload.get("gamma", 1.0))
+            elif action == "export_portal":
+                out_path = payload.get("output_path")
+                html = generate_fraymus_os_portal_html(out_path)
+                res = {"portal_bytes": len(html), "output_path": out_path}
+            else:  # status
+                res = {
+                    "os": "Fraymus OS One",
+                    "workspaces": 16,
+                    "tokens": {"bg": "#070807", "acc": "#3dff9a", "panel": "#101210", "pink": "#ff4d8d", "blue": "#7ec8ff"},
+                    "constant_phi75": 4721424167835376.0,
+                    "opcodes_count": 53
+                }
+            return {"success": True, "fraymus_desktop": res}
+
+        elif ep in ["fraymus/think", "api/fraymus/think"]:
+            action = payload.get("action", "think_step")
+            if action == "run_vm":
+                code_src = payload.get("code", "PUSH_IMM 10\nPUSH_IMM 32\nADD\nPOP_PRINT\nHALT")
+                vm = FrayVM(payload.get("max_steps", 20000)).load(code_src)
+                res = vm.run()
+            elif action == "reset_mind":
+                self.brain_mind = create_mind()
+                res = {"mind_reset": True, "mind": self.brain_mind}
+            else:  # think_step
+                goal = payload.get("goal", "(4 + 6) * 3")
+                expected = payload.get("expected")
+                res = think_step(self.brain_mind, goal, expected)
+            return {"success": True, "fraymus_think": res}
+
+        elif ep in ["fraymus/pixel_avatar", "api/fraymus/pixel_avatar"]:
+            action = payload.get("action", "detect_mouth")
+            if action == "detect_mouth":
+                raw = bytearray(128 * 128 * 4)
+                for y in range(28, 82):
+                    for x in range(38, 90):
+                        idx = (y * 128 + x) * 4
+                        raw[idx], raw[idx+1], raw[idx+2], raw[idx+3] = 198, 139, 106, 255
+                for x in range(54, 74):
+                    idx = (70 * 128 + x) * 4
+                    raw[idx], raw[idx+1], raw[idx+2] = 184, 92, 72
+                    idx = (74 * 128 + x) * 4
+                    raw[idx], raw[idx+1], raw[idx+2] = 22, 12, 12
+                    idx = (73 * 128 + x) * 4
+                    raw[idx], raw[idx+1], raw[idx+2] = 210, 200, 185
+                res = measure_pixel_face_and_mouth(bytes(raw), 128, 128)
+            elif action == "generate_visemes":
+                m_rect = payload.get("mouth_rect", {"x": 52, "y": 70, "w": 24, "h": 11, "lip_y": 74})
+                res = generate_speech_viseme_cells(m_rect)
+            elif action == "synth_voice_wav":
+                txt = payload.get("text", "Hello from Fraymus Sovereign ECS")
+                sr = payload.get("sample_rate", 8000)
+                bf = payload.get("base_freq", 432.0)
+                wav_bytes, dur = synthesize_formant_wav(txt, sr, bf)
+                res = {"duration_sec": dur, "sample_rate": sr, "wav_bytes_len": len(wav_bytes)}
+            else:  # package_living_seal
+                wav_bytes, _ = synthesize_formant_wav("Sovereign Living Seal", 8000, 432.0)
+                visemes = generate_speech_viseme_cells({"x": 52, "y": 70, "w": 24, "h": 11, "lip_y": 74})
+                res = package_living_seal(
+                    sprite_data_uri="data:image/png;base64,iVBORw...",
+                    visemes=visemes,
+                    wav_bytes=wav_bytes,
+                    program_leaves={"css": "body{}", "js": "console.log();", "html": "<h1>FSEL</h1>", "wasm": "0x00"}
+                )
+            return {"success": True, "pixel_avatar": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}

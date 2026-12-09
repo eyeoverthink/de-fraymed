@@ -44,6 +44,10 @@ MASK_SPATIAL_3D_PRINT       = 1 << 31  # 0x80000000
 MASK_LONGEVITY_PERSONA      = 1 << 32  # 0x100000000
 MASK_SINGLEFILE_GPT         = 1 << 33  # 0x200000000
 MASK_MEGACHAIN_40AGENT      = 1 << 34  # 0x400000000
+MASK_FRAYMUS_OS_DESKTOP     = 1 << 35  # 0x800000000
+MASK_FRAYVM_THINK_LOOP      = 1 << 36  # 0x1000000000
+MASK_PIXEL_AVATAR_MOUTH     = 1 << 37  # 0x2000000000
+MASK_OPEG_PUISEUX_RECEIPT   = 1 << 38  # 0x4000000000
 
 
 @dataclass
@@ -644,6 +648,115 @@ class MegaChain40AgentComponent(Component):
         "active_templates_sold": 0
     })
     done_outcomes: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class FraymusOsDesktopComponent(Component):
+    """
+    Fraymus OS One In-Browser Desktop & Web Studio Component.
+    Manages 16 tabbed and floating workspaces, Pair Editor (HTML+CSS / React+JSX),
+    in-browser Babel transpile bridge, REPL DOM console, MERN CRUD compiler, and design tokens.
+    """
+    BITMASK = MASK_FRAYMUS_OS_DESKTOP
+    active_workspace: str = "code"
+    theme: str = "dark"
+    active_panes: List[str] = field(default_factory=lambda: ["editor", "preview", "console"])
+    pair_editor: Dict[str, str] = field(default_factory=lambda: {
+        "html": "<main class=\"kit\">\n  <h1>◈ Fraymus Studio</h1>\n  <p>Sovereign In-Browser Web Studio</p>\n</main>",
+        "css": ":root { --acc: #3dff9a; --bg: #070807; }\nbody { background: var(--bg); color: #e7eee8; }",
+        "js": "console.log('Fraymus OS One initialized');",
+        "jsx": "export default function App() {\n  return <div className=\"p-4 text-emerald-400\">◈ Fraymus OS One</div>;\n}"
+    })
+    repl_history: List[Dict[str, Any]] = field(default_factory=list)
+    crud_schemas: Dict[str, Any] = field(default_factory=dict)
+    workspace_states: Dict[str, Dict[str, Any]] = field(default_factory=lambda: {
+        "code": {"status": "ready", "dirty": False},
+        "crud": {"collections": ["users", "posts", "products"], "active": "users"},
+        "repl": {"command_count": 0, "last_result": None},
+        "canvas": {"cube_rotation": [0.0, 0.0, 0.0], "zoom": 1.0},
+        "pixel": {"grid_size": 128, "color_count": 16, "blocks": 2},
+        "avatar": {"cast_id": "chandra", "expression": "idle"},
+        "seal": {"sealed": False, "merkle_root": ""},
+        "brain": {"cycles": 0, "status": "coherent"},
+        "opeg": {"protocol": "OPEG-V1.0", "status": "quiescent"},
+        "webjs": {"starter_id": "gallery", "device": "fill"},
+        "emoji": {"codec": "emoji64", "symbol_count": 64},
+        "emoji_coder": {"bytecode_len": 0},
+        "dispatch": {"magic": "0x46524159", "mailbox": "fx-4041-f10e-7ee2-2bdc"},
+        "wasm": {"opcodes_loaded": 53},
+        "mail": {"unread": 0},
+        "screw": {"torque": 1.0}
+    })
+    device_mode: str = "fill"  # fill, 390, 768, 1280
+    status_bar: str = "◈ Fraymus OS One | φ⁷⁵ Harmonic | 53 Opcodes | Standalone Localhost"
+
+
+@dataclass
+class FrayVmThinkLoopComponent(Component):
+    """
+    FrayVM 53-Opcode Virtual Machine & Self-Rewriting Think Loop Component.
+    Executes Tier-0 stack/register ISA, and runs the Think Loop:
+    Compile -> Run -> Miss Detection -> Search Opcode Rewrites -> Numeric Probes -> Goal Replay -> Fossil Commit.
+    """
+    BITMASK = MASK_FRAYVM_THINK_LOOP
+    version: int = 1
+    opcodes: Dict[str, str] = field(default_factory=lambda: {"+": "ADD", "-": "ADD", "*": "ADD", "/": "ADD"})
+    placement_rule: str = "overwrite-zero"  # overwrite-zero, next-free
+    fossils: List[Dict[str, Any]] = field(default_factory=list)
+    cases: List[Dict[str, Any]] = field(default_factory=list)
+    facts: Dict[str, Any] = field(default_factory=dict)
+    binds: List[Dict[str, Any]] = field(default_factory=list)
+    active_program: str = ""
+    step_count: int = 0
+    i_stack: List[int] = field(default_factory=list)
+    f_stack: List[float] = field(default_factory=list)
+    memory_pages: Dict[int, int] = field(default_factory=dict)
+    thinking3_tier: int = 1  # 1: Object, 2: Epistemic, 3: Architectural Metacognition
+    intelligence_score: float = 100.0  # Monotonic Gödel-Lyapunov ratchet ΔI >= 0
+
+
+@dataclass
+class PixelAvatarMouthComponent(Component):
+    """
+    8-Bit Pixel Character & Anatomical Talking Mouth Component.
+    Discriminative pixel classifier for warm-white teeth and centered lip slit,
+    preventing misplaced mouth artifacts; synthesizes 4 speech cells (idle, talk_a, talk_b, talk_c)
+    and serializes Living Seal AGI (FSEL wire format).
+    """
+    BITMASK = MASK_PIXEL_AVATAR_MOUTH
+    sprite_size: int = 128
+    face_bbox: Dict[str, int] = field(default_factory=lambda: {"top": 28, "bottom": 82, "left": 38, "right": 90})
+    detected_mouth: Dict[str, Any] = field(default_factory=lambda: {
+        "x": 52, "y": 70, "w": 24, "h": 11, "lip_y": 74,
+        "teeth_detected": True, "slit_detected": True, "confidence": 0.98
+    })
+    viseme_cells: Dict[str, Any] = field(default_factory=lambda: {
+        "idle": {"open_ratio": 0.0, "teeth_visible": False},
+        "talk_a": {"open_ratio": 0.35, "teeth_visible": True},
+        "talk_b": {"open_ratio": 0.70, "teeth_visible": True},
+        "talk_c": {"open_ratio": 1.0, "teeth_visible": True}
+    })
+    speech_timeline: List[Dict[str, Any]] = field(default_factory=list)
+    audio_sample_rate: int = 8000
+    living_seal: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class OpegPuiseuxReceiptComponent(Component):
+    """
+    OPEG V1.0 PT-Symmetric Hamiltonian & Puiseux Branch Receipt Component.
+    Calculates 3x3 PT-symmetric H, residual determinant, rank, sanitized receipt R_san,
+    and EP3 exceptional points.
+    """
+    BITMASK = MASK_OPEG_PUISEUX_RECEIPT
+    protocol_version: str = "OPEG-V1.0"
+    session_id: str = "4721424167835376"
+    coupling_g: float = 0.5
+    loss_gain_gamma: float = 1.0
+    ep3_exceptional_point: bool = False
+    puiseux_branches: List[Dict[str, float]] = field(default_factory=list)
+    sanitized_receipt: Dict[str, Any] = field(default_factory=dict)
+
 
 
 
