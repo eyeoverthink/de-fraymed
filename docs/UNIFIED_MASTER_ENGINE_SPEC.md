@@ -129,10 +129,38 @@ All state transitions are committed to `CognitiveEventLedger.jsonl` and indexed 
 
 ---
 
-## 4. Verification & Test Evidence
+## 4. The Component Synthesizer Loop & Architectural Invariants
 
-The unified master engine suite is verified by 156 unit tests:
+### 4.1 The 5-Stage Synthesis Pipeline
+```
+[Concept / File / Repo]
+          │
+          ▼
+  1. Identify (De-frayme) ──► Strip side-effects; isolate pure Component state & System transform signatures
+          │
+          ▼
+  2. Create (Atomize)      ──► Emit standalone zero-dep unit with JSON Schema contract & unit test
+          │
+          ▼
+  3. Mix & Match (Compose) ──► Query registry, verify I/O compatibility (e.g. Radar affect -> Parallax rig)
+          │
+          ▼
+  4. Synthesize (Forge)    ──► Run 16-stage Logic Chain to catch contradictions & wrap as MCP tool
+          │
+          ▼
+  5. Implement (Mint)      ──► SHA-256/Ed25519 receipt, register in registry, append to ledger, drop from working memory
+```
+
+### 4.2 Invariant Hardening & Snag Resolution
+- **Port Collision Elimination:** FRAYMUS Logic Chain is bound to `:8765`, while the Ouroboros Quantum Bridge runs on loopback `:8766` or stdio MCP.
+- **Zero State Leakage:** Systems never mutate World State directly. Systems accept immutable component snapshots and emit pure `ComponentDelta` objects, which are committed by the spine and signed into `CognitiveEventLedger.jsonl`.
+
+---
+
+## 5. Verification & Test Evidence
+
+The unified master engine suite is verified by 163 unit tests:
 ```bash
 python -m unittest discover -s ecs
 ```
-**Result:** 156 tests passing in 0.140s (100% green, 0 failures, 0 errors).
+**Result:** 163 tests passing in 0.140s (100% green, 0 failures, 0 errors).

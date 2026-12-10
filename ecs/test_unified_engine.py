@@ -216,7 +216,7 @@ class TestUnifiedFraymusMasterEngine(unittest.TestCase):
         self.assertEqual(telemetry["total_cycles"], 1)
         self.assertIn("emotion", telemetry)
         self.assertIn("learning", telemetry)
-        self.assertEqual(telemetry["quantum_port"], 8765)
+        self.assertEqual(telemetry["quantum_port"], 8766)
 
 
 if __name__ == "__main__":

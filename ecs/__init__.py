@@ -170,6 +170,7 @@ from .dynamic_learning_quantum import (
 )
 from .nodular_studio_executor import NodularStudioExecutor, WorkflowNode
 from .unified_engine import UnifiedFraymusMasterEngine
+from .component_synthesizer import ComponentSynthesizer, ComponentSchema
 
 __all__ = [
     "Entity",
@@ -338,4 +339,6 @@ __all__ = [
     "NodularStudioExecutor",
     "WorkflowNode",
     "UnifiedFraymusMasterEngine",
+    "ComponentSynthesizer",
+    "ComponentSchema",
 ]

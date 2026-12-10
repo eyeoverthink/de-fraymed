@@ -129,12 +129,13 @@ class DynamicLearningNotebook:
 
 
 class OuroborosQuantumBridge:
-    """Simulated quantum annealing and state tensor convergence bridge on loopback port 8765."""
+    """Simulated quantum annealing and state tensor convergence bridge on loopback port 8766 or stdio MCP."""
 
-    def __init__(self, port: int = 8765):
+    def __init__(self, port: int = 8766, transport: str = "stdio"):
         self.port = port
+        self.transport = transport
         self.state_tensor: Dict[str, float] = {}
-        self.is_connected = True  # In-process loopback fallback
+        self.is_connected = True  # stdio or loopback port 8766 fallback
 
     def update_state_tensor(self, key: str, value: float) -> str:
         self.state_tensor[key] = float(value)
