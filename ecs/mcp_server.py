@@ -124,6 +124,7 @@ from .user_personas import (
     ADAPTIVE_DESIGN_THEMES,
     export_theme_css,
 )
+from .tool_maker import SovereignToolMaker
 
 
 class LocalMcpServer:
@@ -132,6 +133,7 @@ class LocalMcpServer:
     def __init__(self, em: Optional[EntityManager] = None):
         self.em = em or EntityManager()
         self.root_entity = self.em.create_entity("mcp_hub_root")
+        self.tool_maker = SovereignToolMaker(self.em)
 
         # Attach core operational components
         self.em.add_component(self.root_entity, SharedMemoryComponent())
@@ -732,6 +734,32 @@ class LocalMcpServer:
                         "nodes": {"type": "object"},
                         "edges": {"type": "array", "items": {"type": "object"}},
                     },
+                },
+            },
+            {
+                "name": "defraymed_tool_maker",
+                "description": "Sovereign Tool Maker & Meta-Tooling Engine: introspect 51-component catalog, list and deploy turnkey business/hackathon recipes ('Vaughn Instant Enterprise', voice receptionist, viral marketing agency, app foundry, spatial 3D studio, ghost vault, epistemic brain, ComfyUI visual builder), synthesize complete businesses from natural language prompts, compose custom tools from arbitrary component mixes, and export 100% dependency-free standalone Python/HTML libraries.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["catalog", "component_info", "list_recipes", "deploy_recipe", "synthesize", "compose_tool", "export_lib"],
+                            "default": "list_recipes"
+                        },
+                        "recipe_id": {"type": "string", "default": "turnkey_business_in_a_box"},
+                        "component_name": {"type": "string"},
+                        "prompt": {"type": "string", "default": "I need an urgent dental clinic enterprise with fullstack website, 24/7 empathic voice receptionist, and appointment booking"},
+                        "business_name": {"type": "string", "default": "Apex Health Clinic"},
+                        "industry": {"type": "string", "default": "Healthcare & Wellness"},
+                        "services": {"type": "array", "items": {"type": "string"}},
+                        "custom_tool_name": {"type": "string"},
+                        "custom_tool_description": {"type": "string"},
+                        "custom_components": {"type": "array", "items": {"type": "string"}},
+                        "pipeline_steps": {"type": "array", "items": {"type": "object"}},
+                        "export_id": {"type": "string", "default": "turnkey_business_in_a_box"}
+                    },
+                    "required": ["action"]
                 },
             },
         ]
@@ -1410,6 +1438,46 @@ class LocalMcpServer:
                         "dominance": hd.dominance_engine.audit_space_dominance(),
                         "timestamp": time.time(),
                     }
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_tool_maker":
+                action = arguments.get("action", "list_recipes")
+                tm = self.tool_maker
+
+                if action == "catalog":
+                    res = tm.get_catalog()
+                elif action == "component_info":
+                    comp_name = arguments.get("component_name", "IdentityComponent")
+                    res = tm.get_component_info(comp_name) or {"error": f"Component '{comp_name}' not found."}
+                elif action == "list_recipes":
+                    res = tm.list_recipes()
+                elif action == "deploy_recipe":
+                    rec_id = arguments.get("recipe_id", "turnkey_business_in_a_box")
+                    params = {
+                        "business_name": arguments.get("business_name", "Sovereign Solution"),
+                        "industry": arguments.get("industry", "Technology"),
+                        "services": arguments.get("services", ["Consulting", "System Delivery"])
+                    }
+                    res = tm.deploy_recipe(rec_id, params)
+                elif action == "synthesize":
+                    prompt = arguments.get("prompt", "I need an urgent dental clinic enterprise with fullstack website, 24/7 empathic voice receptionist, and appointment booking")
+                    params = {
+                        "business_name": arguments.get("business_name"),
+                        "industry": arguments.get("industry"),
+                        "services": arguments.get("services")
+                    }
+                    res = tm.synthesize_from_business_prompt(prompt, params)
+                elif action == "compose_tool":
+                    tool_name = arguments.get("custom_tool_name", "CustomSovereignTool")
+                    tool_desc = arguments.get("custom_tool_description", "Custom forged tool")
+                    comps = arguments.get("custom_components", ["IdentityComponent", "MicroEmotionComponent"])
+                    pipe = arguments.get("pipeline_steps", [])
+                    res = tm.compose_custom_tool(tool_name, tool_desc, comps, pipe)
+                elif action == "export_lib":
+                    exp_id = arguments.get("export_id", "turnkey_business_in_a_box")
+                    res = tm.export_standalone_lib(exp_id)
+                else:
+                    res = {"error": f"Unknown action: {action}"}
                 return {"success": True, "result": res}
 
             else:

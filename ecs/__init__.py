@@ -147,6 +147,9 @@ from .user_personas import (
     UserPersonaSimulationSystem,
     export_theme_css,
 )
+from .component_catalog import ComponentCatalog, ComponentMetadata
+from .solution_recipes import SolutionRecipe, RecipeRegistry, SolutionDeployer
+from .tool_maker import SovereignToolMaker, CustomToolDefinition
 
 __all__ = [
     "Entity",
@@ -287,4 +290,11 @@ __all__ = [
     "ComfyEcsNodeGraphCanvasEngine",
     "SpaceDominanceMatrixEngine",
     "SovereignHyperdriveSystem",
+    "ComponentCatalog",
+    "ComponentMetadata",
+    "SolutionRecipe",
+    "RecipeRegistry",
+    "SolutionDeployer",
+    "SovereignToolMaker",
+    "CustomToolDefinition",
 ]

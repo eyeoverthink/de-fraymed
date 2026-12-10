@@ -105,6 +105,7 @@ from .user_personas import (
     ADAPTIVE_DESIGN_THEMES,
     export_theme_css,
 )
+from .tool_maker import SovereignToolMaker
 
 
 class SovereignApiGateway:
@@ -113,6 +114,7 @@ class SovereignApiGateway:
     def __init__(self, em: Optional[EntityManager] = None):
         self.em = em or EntityManager()
         self.gateway_entity = self.em.create_entity("api_gateway_root")
+        self.tool_maker = SovereignToolMaker(self.em)
 
         # Attach necessary data components
         self.em.add_component(self.gateway_entity, SharedMemoryComponent())
@@ -185,8 +187,9 @@ class SovereignApiGateway:
         self.virtual_stage = VirtualDomStage()
         self.brain_mind = create_mind()
 
-    def handle_request(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def handle_request(self, endpoint: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
+        payload = payload or {}
         ep = endpoint.strip("/").lower()
 
         if ep in ["health", "status"]:
@@ -846,6 +849,45 @@ class SovereignApiGateway:
             self.hyperdrive_sys.update(self.em, 0.1)
             audit = self.hyperdrive_sys.dominance_engine.audit_space_dominance()
             return {"success": True, "cycle_status": "COMPLETED", "dominance_audit": audit}
+
+        # Tool Maker & Business Recipes Endpoints
+        elif ep in ["toolmaker/catalog", "api/toolmaker/catalog"]:
+            tier = payload.get("tier")
+            cat = self.tool_maker.catalog.list_by_tier(tier) if tier else self.tool_maker.catalog.to_dict()
+            return {"success": True, "catalog": cat}
+
+        elif ep in ["toolmaker/recipes", "api/toolmaker/recipes"]:
+            recipes = self.tool_maker.list_recipes()
+            return {"success": True, "recipes": recipes}
+
+        elif ep in ["toolmaker/deploy", "api/toolmaker/deploy"]:
+            recipe_id = payload.get("recipe_id", "turnkey_business_in_a_box")
+            inputs = payload.get("inputs", {})
+            res = self.tool_maker.deploy_recipe(recipe_id, inputs)
+            return {"success": True, "deployment": res}
+
+        elif ep in ["toolmaker/synthesize", "api/toolmaker/synthesize"]:
+            prompt = payload.get("prompt", "Launch an instant fullstack business")
+            target = payload.get("target_environment", "web")
+            res = self.tool_maker.synthesize_from_prompt(prompt, target)
+            return {"success": True, "synthesis": res}
+
+        elif ep in ["toolmaker/compose", "api/toolmaker/compose"]:
+            tool_id = payload.get("tool_id", "custom_tool")
+            name = payload.get("name", "Custom Sovereign Tool")
+            desc = payload.get("description", "A custom composed sovereign tool")
+            comp_names = payload.get("component_names", ["IdentityComponent", "MicroEmotionComponent"])
+            res = self.tool_maker.compose_custom_tool(name, desc, comp_names, tool_id=tool_id)
+            return {"success": True, "tool": res}
+
+        elif ep in ["toolmaker/export", "api/toolmaker/export"]:
+            target_id = payload.get("tool_id") or payload.get("recipe_id") or "turnkey_business_in_a_box"
+            fmt = payload.get("format", "python")
+            res = self.tool_maker.export_standalone_lib(target_id)
+            if res.get("success", False):
+                code = res.get("standalone_html_bundle") if fmt == "html" else res.get("standalone_python_module")
+                return {"success": True, "format": fmt, "target_id": target_id, "code": code, "export": res}
+            return res
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
