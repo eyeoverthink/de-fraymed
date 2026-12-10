@@ -442,6 +442,16 @@
           "default": "Ed25519",
           "description": "Asymmetric digital signature algorithm per RFC 8032."
         },
+        "canonicalization": {
+          "type": "string",
+          "enum": [
+            "RFC-8785",
+            "RFC-8785-JCS",
+            "none"
+          ],
+          "default": "RFC-8785-JCS",
+          "description": "Deterministic JSON canonicalization scheme applied prior to hashing per RFC 8785."
+        },
         "signature": {
           "type": "string",
           "pattern": "^[0-9a-fA-F]{128}$",
@@ -460,7 +470,7 @@
         "payload_sha256": {
           "type": "string",
           "pattern": "^[0-9a-fA-F]{64}$",
-          "description": "SHA-256 digest (64 hex characters) of canonical payload excluding verification block."
+          "description": "SHA-256 digest (64 hex characters) of canonical RFC 8785 JCS payload excluding verification block."
         },
         "signer_entity_id": {
           "type": "string",

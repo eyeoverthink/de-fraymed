@@ -266,6 +266,7 @@
   },
   "verification": {
     "algorithm": "Ed25519",
+    "canonicalization": "RFC-8785-JCS",
     "signature": "e5c26b8fb7b92f9d8e7d23a1a31c512cf1d41872dfa61763ef873f55442f4c2c54a9f242502ef4c672b14421b3bfa99b9cf806b72a6a02b1f55a133464522d08",
     "public_key": "9e51c27ec1be6031448b111e13cbef78e06381e4b859942a15f02bc3be4cf6a3",
     "timestamp": "2026-04-20T00:00:00Z",

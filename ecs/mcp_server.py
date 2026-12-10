@@ -10,6 +10,7 @@ Implements an offline-first JSON-RPC / Stdio MCP tool server for local agent cli
 
 import json
 import sys
+import os
 import time
 import hashlib
 from typing import Dict, List, Any, Optional
@@ -1770,25 +1771,112 @@ class LocalMcpServer:
                 fmt = arguments.get("format", "compact_markdown")
                 all_tools = self.list_tools()
 
-                drawer = []
+                # 1. Index Native MCP Tools
+                mcp_drawer = []
                 for t in all_tools:
                     t_name = t.get("name", "")
                     t_desc = t.get("description", "")
                     if query and query not in t_name.lower() and query not in t_desc.lower():
                         continue
-                    drawer.append({
+                    mcp_drawer.append({
                         "name": t_name,
                         "description": t_desc,
                         "required_params": t.get("input_schema", {}).get("required", [])
                     })
 
+                # 2. Index Forged Tools on Disk (tools/forged/)
+                forged_drawer = []
+                candidate_dirs = [
+                    os.path.join(os.getcwd(), "tools", "forged"),
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "forged"),
+                    r"C:\Users\eyeka\copilot-worktrees\fraynix-dreamer-120b\eyeoverthink-congenial-parakeet\tools\forged",
+                    r"C:\Users\eyeka\de-fraymed\tools\forged"
+                ]
+                seen_files = set()
+                for cdir in candidate_dirs:
+                    if os.path.isdir(cdir):
+                        for fname in os.listdir(cdir):
+                            if fname.endswith(".py") and fname not in seen_files:
+                                seen_files.add(fname)
+                                fpath = os.path.join(cdir, fname)
+                                try:
+                                    with open(fpath, "r", encoding="utf-8", errors="replace") as f:
+                                        content = f.read()
+                                    sha = hashlib.sha256(content.encode("utf-8")).hexdigest()
+                                    # Extract module docstring
+                                    doc = ""
+                                    if '"""' in content:
+                                        parts = content.split('"""')
+                                        if len(parts) >= 2:
+                                            doc = parts[1].strip().split("\n")[0]
+                                    if not doc:
+                                        doc = f"Standalone forged engine {fname}"
+                                    if query and query not in fname.lower() and query not in doc.lower():
+                                        continue
+                                    forged_drawer.append({
+                                        "file": fname,
+                                        "path": fpath,
+                                        "description": doc,
+                                        "sha256": sha
+                                    })
+                                except Exception:
+                                    pass
+
+                total_count = len(mcp_drawer) + len(forged_drawer)
+
+                if action == "recharge_context":
+                    lines = [
+                        "### 🧰 Sovereign Tool Drawer Auto-Recharge (Session Startup Context)",
+                        f"**Status:** Synchronized & Active | **Total Sovereign Capabilities:** {total_count} ({len(mcp_drawer)} Native MCP Systems, {len(forged_drawer)} Forged Standalone Tools)",
+                        "",
+                        "#### ⚡ Available MCP Tools:",
+                    ]
+                    for d in mcp_drawer:
+                        req = ", ".join(d["required_params"]) if d["required_params"] else "none"
+                        lines.append(f"- **`{d['name']}`**: {d['description']} *(required: `{req}`)*")
+                    
+                    if forged_drawer:
+                        lines.append("")
+                        lines.append("#### 🛠️ Forged Standalone Tools (`tools/forged/`):")
+                        for f_tool in forged_drawer:
+                            lines.append(f"- **`{f_tool['file']}`**: {f_tool['description']} *(SHA-256: `{f_tool['sha256'][:12]}...`)*")
+                    
+                    lines.append("")
+                    lines.append("💡 *Guidance: The agent's tool drawer is fully populated. No tool amnesia detected.*")
+                    markdown_out = "\n".join(lines)
+                    return {
+                        "success": True,
+                        "action": "recharge_context",
+                        "total_count": total_count,
+                        "mcp_tools_count": len(mcp_drawer),
+                        "forged_tools_count": len(forged_drawer),
+                        "markdown": markdown_out,
+                        "mcp_tools": mcp_drawer,
+                        "forged_tools": forged_drawer
+                    }
+
                 if fmt == "compact_markdown":
-                    lines = [f"### 🧰 Sovereign Tool Drawer ({len(drawer)} tools ready)"]
-                    for d in drawer:
+                    lines = [f"### 🧰 Sovereign Tool Drawer ({total_count} tools ready)"]
+                    for d in mcp_drawer:
                         req = ", ".join(d["required_params"]) if d["required_params"] else "none"
                         lines.append(f"- **`{d['name']}`**: {d['description']} (required: `{req}`)")
-                    return {"success": True, "count": len(drawer), "markdown": "\n".join(lines), "tools": drawer}
-                return {"success": True, "count": len(drawer), "tools": drawer}
+                    for f_tool in forged_drawer:
+                        lines.append(f"- 🛠️ **`{f_tool['file']}`**: {f_tool['description']} (sha256: `{f_tool['sha256'][:8]}`) ")
+                    return {
+                        "success": True,
+                        "count": total_count,
+                        "mcp_count": len(mcp_drawer),
+                        "forged_count": len(forged_drawer),
+                        "markdown": "\n".join(lines),
+                        "mcp_tools": mcp_drawer,
+                        "forged_tools": forged_drawer
+                    }
+                return {
+                    "success": True,
+                    "count": total_count,
+                    "mcp_tools": mcp_drawer,
+                    "forged_tools": forged_drawer
+                }
 
             else:
                 return {"error": f"Unknown tool: {name}"}

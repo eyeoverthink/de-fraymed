@@ -572,6 +572,22 @@ class TestDeFraymedECS(unittest.TestCase):
         self.assertTrue(cope_res["success"])
         self.assertTrue(cope_res["grounding"]["grounding_triggered"])
 
+    def test_bitvector256_and_js_bigint(self):
+        from ecs.components import BitVector256, COMPONENT_SHIFTS, export_javascript_bigint_module, MASK_DISCOVERY_BRIEF, MASK_PROPOSAL_SOW
+        bv = BitVector256()
+        bv.set_bit(53) # MASK_DISCOVERY_BRIEF
+        bv.set_bit(56) # MASK_PROPOSAL_SOW
+        self.assertTrue(bv.test_bit(53))
+        self.assertTrue(bv.test_bit(56))
+        self.assertFalse(bv.test_bit(21)) # Must not collide with bit 21 (32-bit wrap)
+        self.assertTrue(bv.has_mask(MASK_DISCOVERY_BRIEF))
+        self.assertTrue(bv.has_mask(MASK_PROPOSAL_SOW))
+
+        # Check export
+        js_code = export_javascript_bigint_module()
+        self.assertIn("export const MASK_DISCOVERY_BRIEF = 1n << 53n;", js_code)
+        self.assertIn("export const MASK_PROPOSAL_SOW = 1n << 56n;", js_code)
+        self.assertIn("hasComponent", js_code)
 
 
 if __name__ == "__main__":

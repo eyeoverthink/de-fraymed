@@ -67,11 +67,188 @@ MASK_VERTICAL_PLAYBOOK      = 1 << 54  # 0x40000000000000 (Vertical Playbook, Le
 MASK_AGENT_BLUEPRINT        = 1 << 55  # 0x80000000000000 (Agent Blueprint Specification YAML/JSON)
 MASK_PROPOSAL_SOW           = 1 << 56  # 0x100000000000000 (B2B Proposal & Statement of Work Draft)
 
-# Note on JavaScript / Browser Interoperability:
-# In JavaScript/TypeScript (Portal v3, Nodular Canvas, WebContainers), bitwise operators
-# (&, |, ^, <<) truncate to 32-bit signed integers unless BigInt is used.
-# Always use BigInt literals (e.g., 1n << 56n) or BigInt(mask) in JavaScript consumers.
 TOTAL_COMPONENTS_COUNT      = 57
+
+# Ordered shift mapping for all 57 components (bit indices 0 to 56)
+COMPONENT_SHIFTS: Dict[str, int] = {
+    "MASK_IDENTITY": 0,
+    "MASK_PSYCHOLOGY": 1,
+    "MASK_TRAITS": 2,
+    "MASK_HEBBIAN_MEMORY": 3,
+    "MASK_FLYGNN_BRAIN": 4,
+    "MASK_MODEL_BINDING": 5,
+    "MASK_TOOL_GRANT": 6,
+    "MASK_RECEIPT_LEDGER": 7,
+    "MASK_STUDIO_MEDIA": 8,
+    "MASK_PHYSICS_BODY": 9,
+    "MASK_MICRO_EMOTION": 10,
+    "MASK_EMPATHY_GROUNDING": 11,
+    "MASK_OBSIDIAN_VAULT": 12,
+    "MASK_RADAR_WOBBLE": 13,
+    "MASK_SHARED_MEMORY": 14,
+    "MASK_CONTENT_HARVESTER": 15,
+    "MASK_MEDIA_CREATION": 16,
+    "MASK_HARDWARE_SPEC": 17,
+    "MASK_WORLD_CLASS_CREATIVE": 18,
+    "MASK_WORLD_CLASS_AI_APP": 19,
+    "MASK_WORLD_CLASS_DEV_OPS": 20,
+    "MASK_WORLD_CLASS_PUBLISHING": 21,
+    "MASK_WORLD_CLASS_COMMERCE": 22,
+    "MASK_WORLD_CLASS_TELEMETRY": 23,
+    "MASK_WORLD_CLASS_TRENDS": 24,
+    "MASK_WORLD_CLASS_TRIGGERS": 25,
+    "MASK_WORLD_CLASS_PITCHES": 26,
+    "MASK_USER_PERSONA": 27,
+    "MASK_AESTHETIC_CULTURE": 28,
+    "MASK_CINEMA_STUDIO": 29,
+    "MASK_MULTI_REFERENCE_LOCK": 30,
+    "MASK_SPATIAL_3D_PRINT": 31,
+    "MASK_LONGEVITY_PERSONA": 32,
+    "MASK_SINGLEFILE_GPT": 33,
+    "MASK_MEGACHAIN_40AGENT": 34,
+    "MASK_FRAYMUS_OS_DESKTOP": 35,
+    "MASK_FRAYVM_THINK_LOOP": 36,
+    "MASK_PIXEL_AVATAR_MOUTH": 37,
+    "MASK_OPEG_PUISEUX_RECEIPT": 38,
+    "MASK_FLYGNN_CONNECTOME": 39,
+    "MASK_EMOJI_STEGANOGRAPHY": 40,
+    "MASK_NODULAR_ENTANGLEMENT": 41,
+    "MASK_COEVOLUTIONARY_GAN": 42,
+    "MASK_ACTIVE_INFERENCE": 43,
+    "MASK_CINEMA_CONTINUITY": 44,
+    "MASK_VECTOR_TYPOGRAPHY": 45,
+    "MASK_STEM_AUDIO_EMPATHIC": 46,
+    "MASK_AGENTIC_WORKTREE": 47,
+    "MASK_NEURAL_MESH_SPATIAL": 48,
+    "MASK_COMFY_NODE_GRAPH": 49,
+    "MASK_SPACE_DOMINANCE": 50,
+    "MASK_DISCOVERY_INTENT": 51,
+    "MASK_PAIN_GROUNDING": 52,
+    "MASK_DISCOVERY_BRIEF": 53,
+    "MASK_VERTICAL_PLAYBOOK": 54,
+    "MASK_AGENT_BLUEPRINT": 55,
+    "MASK_PROPOSAL_SOW": 56,
+}
+
+
+class BitVector256:
+    """
+    Multi-word 256-bit BitSet supporting cross-language zero-overflow bitmask arithmetic.
+    Represents bitmasks as four 64-bit unsigned integers: words[0..3].
+    Safely bridges Python arbitrary-precision integers and JavaScript BigInt / typed arrays.
+    """
+
+    WORD_BITS = 64
+    WORD_MASK = (1 << 64) - 1
+
+    def __init__(self, value: int = 0):
+        self.words: List[int] = [0, 0, 0, 0]
+        if isinstance(value, int):
+            self.from_int(value)
+
+    def from_int(self, val: int) -> "BitVector256":
+        for i in range(4):
+            self.words[i] = (val >> (i * self.WORD_BITS)) & self.WORD_MASK
+        return self
+
+    def to_int(self) -> int:
+        res = 0
+        for i in range(4):
+            res |= (self.words[i] << (i * self.WORD_BITS))
+        return res
+
+    def set_bit(self, bit_index: int) -> "BitVector256":
+        if not 0 <= bit_index < 256:
+            raise ValueError(f"Bit index {bit_index} out of range [0, 255]")
+        w = bit_index // self.WORD_BITS
+        b = bit_index % self.WORD_BITS
+        self.words[w] |= (1 << b)
+        return self
+
+    def test_bit(self, bit_index: int) -> bool:
+        if not 0 <= bit_index < 256:
+            return False
+        w = bit_index // self.WORD_BITS
+        b = bit_index % self.WORD_BITS
+        return bool(self.words[w] & (1 << b))
+
+    def has_mask(self, mask_int: int) -> bool:
+        other = BitVector256(mask_int)
+        for i in range(4):
+            if (self.words[i] & other.words[i]) != other.words[i]:
+                return False
+        return True
+
+    def to_js_bigint(self) -> str:
+        return f"{self.to_int()}n"
+
+    def to_words_json(self) -> List[int]:
+        return list(self.words)
+
+    @classmethod
+    def from_words_json(cls, words: List[int]) -> "BitVector256":
+        bv = cls(0)
+        for i in range(min(4, len(words))):
+            bv.words[i] = int(words[i]) & cls.WORD_MASK
+        return bv
+
+
+def export_javascript_bigint_module() -> str:
+    """
+    Generates ES module JavaScript source code with BigInt bitmasks (1n << Nn),
+    preventing 32-bit truncation and bit 53 collisions in browsers and Node.js.
+    """
+    lines = [
+        "// DE-FRAYMED ECS JavaScript BigInt Bitmask Module",
+        "// Generated to prevent 32-bit integer truncation and bitmask collisions > bit 30.",
+        "// All masks are exported as native JavaScript BigInt (1n << Nn).",
+        "",
+    ]
+    for name, shift in COMPONENT_SHIFTS.items():
+        lines.append(f"export const {name} = 1n << {shift}n;")
+
+    lines.extend([
+        "",
+        "export const TOTAL_COMPONENTS_COUNT = 57;",
+        "",
+        "/**",
+        " * Check if an entity's BigInt bitmask contains all required component masks.",
+        " * @param {bigint|number|string} entityMask",
+        " * @param {bigint|number|string} requiredMask",
+        " * @returns {boolean}",
+        " */",
+        "export function hasComponent(entityMask, requiredMask) {",
+        "  const e = BigInt(entityMask);",
+        "  const r = BigInt(requiredMask);",
+        "  return (e & r) === r;",
+        "}",
+        "",
+        "/**",
+        " * Multi-word BitSet256 implementation for environments without native BigInt support.",
+        " */",
+        "export class BitSet256 {",
+        "  constructor(words = [0, 0, 0, 0, 0, 0, 0, 0]) {",
+        "    // 8x 32-bit words for 256 bits total",
+        "    this.words = Array.from(words).slice(0, 8);",
+        "    while (this.words.length < 8) this.words.push(0);",
+        "  }",
+        "  static fromBitIndex(shift) {",
+        "    const bs = new BitSet256();",
+        "    const w = Math.floor(shift / 32);",
+        "    const b = shift % 32;",
+        "    if (w >= 0 && w < 8) bs.words[w] |= (1 << b);",
+        "    return bs;",
+        "  }",
+        "  has(other) {",
+        "    for (let i = 0; i < 8; i++) {",
+        "      if ((this.words[i] & other.words[i]) !== other.words[i]) return false;",
+        "    }",
+        "    return true;",
+        "  }",
+        "}",
+        "",
+    ])
+    return "\n".join(lines)
 
 
 @dataclass

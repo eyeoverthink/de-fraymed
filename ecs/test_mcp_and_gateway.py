@@ -195,6 +195,17 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertGreater(res.get("count", 0), 20)
         self.assertIn("Sovereign Tool Drawer", res.get("markdown", ""))
 
+    def test_mcp_server_recharge_context(self):
+        res = self.mcp.call_tool("defraymed_tool_drawer", {
+            "action": "recharge_context"
+        })
+        self.assertTrue(res.get("success"))
+        self.assertEqual(res.get("action"), "recharge_context")
+        self.assertGreater(res.get("total_count", 0), 20)
+        self.assertGreater(res.get("forged_tools_count", 0), 0)
+        self.assertIn("Sovereign Tool Drawer Auto-Recharge", res.get("markdown", ""))
+        self.assertIn("No tool amnesia detected", res.get("markdown", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
