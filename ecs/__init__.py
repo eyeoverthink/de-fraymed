@@ -150,6 +150,26 @@ from .user_personas import (
 from .component_catalog import ComponentCatalog, ComponentMetadata
 from .solution_recipes import SolutionRecipe, RecipeRegistry, SolutionDeployer
 from .tool_maker import SovereignToolMaker, CustomToolDefinition
+from .transmuter_emotion import (
+    TransmuterEmotionEngine,
+    BodyVector,
+    CoreFeeling,
+    AppraisalVector,
+    BehaviorDials,
+    SomaticMarkerStore,
+    SocialResonance,
+    HonestyConflict,
+)
+from .fraymus_logic_chain import FraymusLogicChain, LogicDelta, LogicProposition
+from .persona_forge_hermes import PersonaForge, CANONICAL_ARCHETYPES, VERBAL_KIT_PROTOCOLS
+from .dynamic_learning_quantum import (
+    DynamicLearningNotebook,
+    DynamicLexicon,
+    InvariantRule,
+    OuroborosQuantumBridge,
+)
+from .nodular_studio_executor import NodularStudioExecutor, WorkflowNode
+from .unified_engine import UnifiedFraymusMasterEngine
 
 __all__ = [
     "Entity",
@@ -297,4 +317,25 @@ __all__ = [
     "SolutionDeployer",
     "SovereignToolMaker",
     "CustomToolDefinition",
+    "TransmuterEmotionEngine",
+    "BodyVector",
+    "CoreFeeling",
+    "AppraisalVector",
+    "BehaviorDials",
+    "SomaticMarkerStore",
+    "SocialResonance",
+    "HonestyConflict",
+    "FraymusLogicChain",
+    "LogicDelta",
+    "LogicProposition",
+    "PersonaForge",
+    "CANONICAL_ARCHETYPES",
+    "VERBAL_KIT_PROTOCOLS",
+    "DynamicLearningNotebook",
+    "DynamicLexicon",
+    "InvariantRule",
+    "OuroborosQuantumBridge",
+    "NodularStudioExecutor",
+    "WorkflowNode",
+    "UnifiedFraymusMasterEngine",
 ]

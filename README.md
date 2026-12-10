@@ -22,6 +22,7 @@ It eliminates dependency on proprietary, closed-source cloud APIs by leveraging 
 
 ## Master Architecture Documents
 
+- 👉 **[`docs/UNIFIED_MASTER_ENGINE_SPEC.md`](docs/UNIFIED_MASTER_ENGINE_SPEC.md)**: **Master Unified Architecture Specification** uniting all 5 engine pillars (Transmuter 7-layer emotion, FRAYMUS 16-stage logic chain, Persona Forge & Hermes Verbal Kit, Dynamic Learning & Ouroboros Quantum consensus, and Nodular Studio DAG executor).
 - 👉 **[`DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md`](DE_FRAYMED_REVERSE_ENGINEERING_AND_ECS_ARCHITECTURE.md)**: Reverse-engineering analysis of all attached systems, interworking dynamics, and exhaustive technical glossary.
 - 👉 **[`docs/MASTER_DESIGN_COUNCIL_AND_GAP_ANALYSIS.md`](docs/MASTER_DESIGN_COUNCIL_AND_GAP_ANALYSIS.md)**: Master Design Council (5 Masters in UX, UI, AI, Media, Tools), gap analysis, 4-tier shared memory architecture, and local MCP server specification.
 - 👉 **[`docs/WORLD_CLASS_GAP_CLOSURE_AND_BENCHMARK_REPORT.md`](docs/WORLD_CLASS_GAP_CLOSURE_AND_BENCHMARK_REPORT.md)**: 10-category benchmark certification against top-performing global apps (Figma, Cursor, Devin, Docker, Substack, Stripe, PostHog, Google Trends, Zapier, Y Combinator Decks) with verified **9.63 / 10.0** rating.
@@ -70,7 +71,7 @@ de-fraymed/
 
 ## Quickstart & Local Verification
 
-### 1. Run Complete Unit Test Suite (51 Tests, No Network Required)
+### 1. Run Complete Unit Test Suite (156 Tests, No Network Required)
 ```bash
 python -m unittest discover -s ecs
 ```
