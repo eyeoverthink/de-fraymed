@@ -42,6 +42,7 @@ class ComponentCatalog:
         "8_FRAYMUS_OS_DESKTOP",
         "9_ADVANCED_SOVEREIGN",
         "10_STUDIO_HYPERDRIVE",
+        "11_DISCOVERY_AND_PLAYBOOK",
     ]
 
     def __init__(self):
@@ -765,6 +766,91 @@ class ComponentCatalog:
             market_equivalents=["Gartner Magic Quadrant", "Hacker News Leaderboard", "ProductHunt #1"]
         ))
 
+        # ─── TIER 11: DISCOVERY AND PLAYBOOK ───
+        self._register(ComponentMetadata(
+            bitmask=MASK_DISCOVERY_INTENT,
+            component_class=ClientIntentComponent,
+            name="ClientIntentComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Client Intent Classification",
+            description="Intake classification across A (App ideas), B (Agentic services/training), C (Agentic build) with grounded justification.",
+            inputs=["corpus", "input_streams"],
+            outputs=["intents", "notes", "defaulted"],
+            standalone_usage="c = ClientIntentComponent(intents=['A', 'C'], notes='Wants autonomous booking.')",
+            interoperability_hooks=["MASK_PAIN_GROUNDING", "MASK_DISCOVERY_BRIEF"],
+            market_equivalents=["Gong.io", "Chorus.ai", "HubSpot Sales AI", "Apollo.io"]
+        ))
+
+        self._register(ComponentMetadata(
+            bitmask=MASK_PAIN_GROUNDING,
+            component_class=PainGroundingComponent,
+            name="PainGroundingComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Verbatim Pain Grounding",
+            description="Strict token-recall pain and goal verification anchoring quotes directly into source inputs without model hallucination.",
+            inputs=["candidate_quotes", "raw_inputs"],
+            outputs=["grounded_quotes", "missed_quotes"],
+            standalone_usage="c = PainGroundingComponent(pains=[{'quote': 'Calls ring out', 'source': 'Yelp'}])",
+            interoperability_hooks=["MASK_DISCOVERY_INTENT", "MASK_DISCOVERY_BRIEF"],
+            market_equivalents=["RAG Quote Verifier", "Legal Citation Engine", "FactCheck.org Engine"]
+        ))
+
+        self._register(ComponentMetadata(
+            bitmask=MASK_DISCOVERY_BRIEF,
+            component_class=DiscoveryBriefComponent,
+            name="DiscoveryBriefComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Discovery Brief Synthesizer",
+            description="Complete executive client brief with business summary, intent breakdown, grounded pains, opportunities, objections, questions, and offer.",
+            inputs=["client_name", "inputs", "company", "website"],
+            outputs=["brief_json", "markdown_report", "receipt"],
+            standalone_usage="c = DiscoveryBriefComponent(brief={'clientName': 'Dr. Smith', 'intents': ['C']})",
+            interoperability_hooks=["MASK_AGENT_BLUEPRINT", "MASK_PROPOSAL_SOW"],
+            market_equivalents=["McKinsey Briefing Deck", "Salesforce Opportunity Brief", "Notion Client Hub"]
+        ))
+
+        self._register(ComponentMetadata(
+            bitmask=MASK_VERTICAL_PLAYBOOK,
+            component_class=VerticalPlaybookComponent,
+            name="VerticalPlaybookComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Vertical Playbook & Teardown",
+            description="Reusable vertical recipe (Oakland Front Desk Sprint, B2B Dispatch): leak checks, deterministic scoring, teardown script, and checklists.",
+            inputs=["leak_checks", "rubric", "findings", "template"],
+            outputs=["score", "tier", "breakdown", "rendered_teardown"],
+            standalone_usage="c = VerticalPlaybookComponent()",
+            interoperability_hooks=["MASK_DISCOVERY_BRIEF", "MASK_PROPOSAL_SOW"],
+            market_equivalents=["Loom Teardown Engine", "SalesLoft Cadence", "Outreach.io Playbook"]
+        ))
+
+        self._register(ComponentMetadata(
+            bitmask=MASK_AGENT_BLUEPRINT,
+            component_class=AgentBlueprintComponent,
+            name="AgentBlueprintComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Agent Blueprint Specification",
+            description="Transforms brief opportunities into deployable sovereign agent blueprints (Markdown, YAML, JSON) with triggers, tools, and human approval gates.",
+            inputs=["opportunity", "brief"],
+            outputs=["blueprint_yaml", "blueprint_markdown", "blueprint_json"],
+            standalone_usage="c = AgentBlueprintComponent()",
+            interoperability_hooks=["MASK_DISCOVERY_BRIEF", "MASK_WORLD_CLASS_DEV_OPS"],
+            market_equivalents=["OpenAI Assistants API Spec", "CrewAI Flow Spec", "LangChain Graph Spec"]
+        ))
+
+        self._register(ComponentMetadata(
+            bitmask=MASK_PROPOSAL_SOW,
+            component_class=ProposalDraftComponent,
+            name="ProposalDraftComponent",
+            tier="11_DISCOVERY_AND_PLAYBOOK",
+            category="Proposal & Statement of Work",
+            description="Grounded client proposal and SOW incorporating verbatim goals, 3 delivery phases, timeline, assumptions, and $[set price] placeholders.",
+            inputs=["brief", "prepared_by", "client_name"],
+            outputs=["proposal_doc", "markdown_proposal"],
+            standalone_usage="c = ProposalDraftComponent()",
+            interoperability_hooks=["MASK_DISCOVERY_BRIEF", "MASK_WORLD_CLASS_COMMERCE"],
+            market_equivalents=["PandaDoc", "Proposify", "Qwilr", "DocuSign Gen"]
+        ))
+
     def get_by_bitmask(self, bitmask: int) -> Optional[ComponentMetadata]:
         return self._registry.get(bitmask)
 
@@ -773,6 +859,9 @@ class ComponentCatalog:
 
     def get_all(self) -> List[ComponentMetadata]:
         return list(self._registry.values())
+
+    def get_all_components(self) -> List[str]:
+        return [m.name for m in self._registry.values()]
 
     def get_by_tier(self, tier: str) -> List[ComponentMetadata]:
         return [m for m in self._registry.values() if m.tier == tier]

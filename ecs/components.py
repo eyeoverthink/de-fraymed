@@ -60,6 +60,12 @@ MASK_AGENTIC_WORKTREE       = 1 << 47  # 0x800000000000 (Grok Build / Cursor Com
 MASK_NEURAL_MESH_SPATIAL    = 1 << 48  # 0x1000000000000 (Meshy-4 + Hunyuan3D/TRELLIS + Gaussian Splats + MetaHuman)
 MASK_COMFY_NODE_GRAPH       = 1 << 49  # 0x2000000000000 (ComfyUI modular DAG + DaVinci Fusion + Canvas)
 MASK_SPACE_DOMINANCE        = 1 << 50  # 0x4000000000000 (Market Space Ownership & Dominance Engine)
+MASK_DISCOVERY_INTENT       = 1 << 51  # 0x8000000000000 (Client Intent Classification A/B/C)
+MASK_PAIN_GROUNDING         = 1 << 52  # 0x10000000000000 (Verbatim Pain & Goal Grounding)
+MASK_DISCOVERY_BRIEF        = 1 << 53  # 0x20000000000000 (Synthesized Client Discovery Brief)
+MASK_VERTICAL_PLAYBOOK      = 1 << 54  # 0x40000000000000 (Vertical Playbook, Leak Checks & Teardown)
+MASK_AGENT_BLUEPRINT        = 1 << 55  # 0x80000000000000 (Agent Blueprint Specification YAML/JSON)
+MASK_PROPOSAL_SOW           = 1 << 56  # 0x100000000000000 (B2B Proposal & Statement of Work Draft)
 
 
 @dataclass
@@ -1042,6 +1048,56 @@ class SpaceDominanceMatrixComponent(Component):
     sovereign_offline_quotient: float = 1.00  # 100% offline-ready
     cloud_fee_reduction_pct: float = 100.0   # $0 API/cloud subscription cost
     audit_history: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class ClientIntentComponent(Component):
+    """Client intent classification across A (App ideas), B (Agentic services/training), C (Agentic build)."""
+    BITMASK = MASK_DISCOVERY_INTENT
+    intents: List[str] = field(default_factory=lambda: ["C"])
+    notes: str = ""
+    defaulted: bool = False
+
+
+@dataclass
+class PainGroundingComponent(Component):
+    """Verbatim pain and goal grounding strictly anchored in source inputs without hallucination."""
+    BITMASK = MASK_PAIN_GROUNDING
+    pains: List[Dict[str, str]] = field(default_factory=list)
+    missed: List[str] = field(default_factory=list)
+
+
+@dataclass
+class DiscoveryBriefComponent(Component):
+    """Synthesized client discovery brief with opportunities, objections, questions, and suggested offer."""
+    BITMASK = MASK_DISCOVERY_BRIEF
+    brief: Dict[str, Any] = field(default_factory=dict)
+    receipt: str = ""
+
+
+@dataclass
+class VerticalPlaybookComponent(Component):
+    """Vertical playbook specification with leak checks, scoring rubric, teardown script, and checklists."""
+    BITMASK = MASK_VERTICAL_PLAYBOOK
+    playbook: Dict[str, Any] = field(default_factory=dict)
+    score_result: Dict[str, Any] = field(default_factory=dict)
+    rendered_teardown: str = ""
+
+
+@dataclass
+class AgentBlueprintComponent(Component):
+    """Deployable agent blueprints exported in Markdown, YAML, and JSON schemas with human approval gates."""
+    BITMASK = MASK_AGENT_BLUEPRINT
+    blueprints: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class ProposalDraftComponent(Component):
+    """B2B statement of work & proposal draft with grounded goals, delivery phases, and $[set price] placeholders."""
+    BITMASK = MASK_PROPOSAL_SOW
+    proposal: Dict[str, Any] = field(default_factory=dict)
+    markdown: str = ""
+
 
 
 

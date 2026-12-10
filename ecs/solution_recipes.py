@@ -11,6 +11,12 @@ import json
 from typing import Dict, List, Any, Optional, Type
 from .core import Entity, EntityManager
 from .components import *
+from .discovery_copilot import (
+    DiscoveryBriefSynthesizer,
+    VerticalPlaybookEngine,
+    AgentBlueprintGenerator,
+    ProposalGenerator,
+)
 
 
 @dataclass
@@ -268,6 +274,87 @@ class RecipeRegistry:
             )
         ))
 
+        # 9. Agentic Discovery Brief & Client Intake Synthesizer
+        self._register(SolutionRecipe(
+            recipe_id="agentic_discovery_brief",
+            title="Agentic Discovery Brief & Client Intake Synthesizer",
+            tagline="Classify client intent (A/B/C), ground verbatim pain quotes, and synthesize ready-to-pitch briefs from raw notes or websites.",
+            category="Sales & Consulting Agency",
+            devpost_hackathon_fit=["AI Sales Copilot", "Client Discovery Tech", "B2B SaaS Automation", "Consulting Intelligence"],
+            target_business_use_cases=[
+                "B2B consultants conducting prospect discovery and scoping calls",
+                "Digital transformation agencies determining client build vs. training needs",
+                "Freelancers synthesizing client voice notes into structured engagement briefs",
+                "Venture studios assessing startup founder operational bottlenecks"
+            ],
+            required_bitmasks=(
+                MASK_IDENTITY | MASK_DISCOVERY_INTENT | MASK_PAIN_GROUNDING |
+                MASK_DISCOVERY_BRIEF | MASK_RECEIPT_LEDGER
+            ),
+            component_classes=[
+                IdentityComponent, ClientIntentComponent, PainGroundingComponent,
+                DiscoveryBriefComponent, ReceiptLedgerComponent
+            ],
+            description=(
+                "Parses messy client inputs, identifies Intent A/B/C, enforces verbatim quote grounding without hallucination, "
+                "synthesizes 3-5 high-value opportunities, handles objections, and generates an executive brief with SHA-256 receipt."
+            )
+        ))
+
+        # 10. Vertical Playbook & Leak Teardown Engine
+        self._register(SolutionRecipe(
+            recipe_id="vertical_playbook_teardown",
+            title="Vertical Playbook & Cold Teardown Lead Engine",
+            tagline="Deterministic leak check scoring (0-10), tiered rubric evaluation, and placeholder-safe video teardown script generator.",
+            category="Outreach & Lead Generation",
+            devpost_hackathon_fit=["Lead Gen Hackathon", "Local Business Tools", "Video Outreach AI", "SaaS Growth"],
+            target_business_use_cases=[
+                "Oakland Front Desk Sprint targeting appointment-driven local businesses",
+                "Agencies recording personalized 80-second teardown audit videos",
+                "B2B service providers qualifying prospect leads from public operational signals",
+                "Franchise operators auditing website, booking, and phone coverage leaks"
+            ],
+            required_bitmasks=(
+                MASK_IDENTITY | MASK_VERTICAL_PLAYBOOK | MASK_WORLD_CLASS_PITCHES |
+                MASK_WORLD_CLASS_TELEMETRY | MASK_RECEIPT_LEDGER
+            ),
+            component_classes=[
+                IdentityComponent, VerticalPlaybookComponent, WorldClassPitchesComponent,
+                WorldClassTelemetryComponent, ReceiptLedgerComponent
+            ],
+            description=(
+                "Scores public operational leaks against verifiable criteria, assigns rubric tiers (Teardown now / Worth teardown / Watch), "
+                "and renders personalized teardown narration scripts with {{placeholders}} and estimate guardrails."
+            )
+        ))
+
+        # 11. Sovereign Agent Blueprint & SOW Proposal Forge
+        self._register(SolutionRecipe(
+            recipe_id="agent_blueprint_forge",
+            title="Sovereign Agent Blueprint & SOW Proposal Forge",
+            tagline="Turn brief opportunities into deployable agent blueprint schemas (YAML/JSON/MD) and EyeOverThink SOW proposals.",
+            category="Agent Architecture & Contracting",
+            devpost_hackathon_fit=["Agent Frameworks", "No-Code Agent Builders", "Legal & Contract AI", "DevOps & SOW"],
+            target_business_use_cases=[
+                "Agency architects generating deployable agent specifications with human-in-the-loop gates",
+                "Founders producing fixed-price SOW contracts with phased delivery timelines",
+                "Product teams creating structured agent architecture blueprints with tracked metrics",
+                "Autonomous procurement systems generating verifiable service agreements"
+            ],
+            required_bitmasks=(
+                MASK_IDENTITY | MASK_AGENT_BLUEPRINT | MASK_PROPOSAL_SOW |
+                MASK_DISCOVERY_BRIEF | MASK_RECEIPT_LEDGER
+            ),
+            component_classes=[
+                IdentityComponent, AgentBlueprintComponent, ProposalDraftComponent,
+                DiscoveryBriefComponent, ReceiptLedgerComponent
+            ],
+            description=(
+                "Compiles discovery opportunities into triggers, tools, data sources, human approval checkpoints, "
+                "and generates client-ready SOW proposal documents with verbatim goal citations and milestone phases."
+            )
+        ))
+
     def get_recipe(self, recipe_id: str) -> Optional[SolutionRecipe]:
         return self._recipes.get(recipe_id)
 
@@ -306,6 +393,9 @@ class SolutionDeployer:
         self.em = em
         self.registry = registry or RecipeRegistry()
 
+    def deploy_recipe(self, recipe_id: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        return self.deploy(recipe_id, params)
+
     def deploy(self, recipe_id: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         recipe = self.registry.get_recipe(recipe_id)
         if not recipe:
@@ -335,6 +425,12 @@ class SolutionDeployer:
             return self._deploy_longevity_sentinel(entity, recipe, biz_name, industry, services, p)
         elif recipe_id == "comfy_visual_pipeline_builder":
             return self._deploy_comfy_builder(entity, recipe, biz_name, industry, services, p)
+        elif recipe_id == "agentic_discovery_brief":
+            return self._deploy_discovery_brief(entity, recipe, biz_name, industry, services, p)
+        elif recipe_id == "vertical_playbook_teardown":
+            return self._deploy_playbook_teardown(entity, recipe, biz_name, industry, services, p)
+        elif recipe_id == "agent_blueprint_forge":
+            return self._deploy_blueprint_forge(entity, recipe, biz_name, industry, services, p)
         else:
             # Generic deployment for all component classes
             for cls in recipe.component_classes:
@@ -699,4 +795,128 @@ class SolutionDeployer:
             "is_valid_dag": comfy.is_valid_dag,
             "nodes_count": len(comfy.nodes),
             "edges_count": len(comfy.edges)
+        }
+
+    def _deploy_discovery_brief(self, entity: Entity, recipe: SolutionRecipe, biz_name: str, industry: str, services: List[str], p: Dict[str, Any]) -> Dict[str, Any]:
+        raw_notes = p.get("notes") or f"Client {biz_name} in {industry} needs an autonomous workflow to prevent missed calls, automate booking, and stop lead leakage."
+        inputs = [{"label": "Intake Notes", "text": raw_notes}]
+        website = p.get("website", f"https://www.{biz_name.lower().replace(' ', '')}.com")
+
+        brief = DiscoveryBriefSynthesizer.synthesize_brief(
+            client_name=biz_name,
+            inputs=inputs,
+            company=biz_name,
+            website=website,
+        )
+        md = DiscoveryBriefSynthesizer.render_markdown(brief)
+
+        self.em.add_component(entity, IdentityComponent(name=biz_name, slug=biz_name.lower().replace(" ", "-"), archetype="Discovery Client"))
+        self.em.add_component(entity, ClientIntentComponent(intents=brief["intents"], notes=brief["intentNotes"]))
+        self.em.add_component(entity, PainGroundingComponent(pains=brief["painsAndGoals"]))
+        self.em.add_component(entity, DiscoveryBriefComponent(brief=brief, receipt=brief["receipt"]))
+        self.em.add_component(entity, ReceiptLedgerComponent(latest_hash=brief["receipt"]))
+
+        return {
+            "success": True,
+            "recipe_id": recipe.recipe_id,
+            "title": recipe.title,
+            "entity_id": str(entity.id),
+            "client_name": biz_name,
+            "intents": brief["intents"],
+            "grounded_pains_count": len(brief["painsAndGoals"]),
+            "opportunities_count": len(brief["opportunities"]),
+            "receipt": brief["receipt"],
+            "sha256": brief["receipt"],
+            "brief": brief,
+            "brief_markdown": md,
+        }
+
+    def _deploy_playbook_teardown(self, entity: Entity, recipe: SolutionRecipe, biz_name: str, industry: str, services: List[str], p: Dict[str, Any]) -> Dict[str, Any]:
+        playbook = VerticalPlaybookEngine.get_oakland_front_desk_playbook()
+        findings_input = p.get("findings")
+        if isinstance(findings_input, dict):
+            findings = []
+            for k, v in findings_input.items():
+                cid = "C" if "call" in k.lower() else ("B" if "book" in k.lower() or "insur" in k.lower() else "H")
+                pts = 2 if cid in ["C", "H", "B"] else 1
+                findings.append({"id": k, "checkId": cid, "points": pts, "evidence": str(v), "sourceUrl": "Local Audit"})
+        elif isinstance(findings_input, list):
+            findings = findings_input
+        else:
+            findings = [
+                {"id": "f1", "checkId": "C", "points": 2, "evidence": "Yelp review: 'Calls ring out and voicemail was full on Tuesday.'", "sourceUrl": "https://yelp.com/biz/sample"},
+                {"id": "f2", "checkId": "B", "points": 2, "evidence": "No online booking widget on mobile site; only phone call listed.", "sourceUrl": "https://sample.com"},
+                {"id": "f3", "checkId": "L", "points": 1, "evidence": "Google listing shows open Sundays, but website says Closed.", "sourceUrl": "https://google.com/maps"},
+            ]
+
+        score_res = VerticalPlaybookEngine.score_findings(playbook["leakChecks"], playbook["rubric"], findings)
+
+        teardown_vals = {
+            "business_name": biz_name,
+            "score": str(score_res["score"]),
+            "address": p.get("address", "123 Broadway, Oakland, CA"),
+            "phone": p.get("phone", "(510) 555-0192"),
+            "leak_1": findings[0]["evidence"] if len(findings) > 0 else "Unanswered calls",
+            "leak_1_source": findings[0]["sourceUrl"] if len(findings) > 0 else "https://yelp.com",
+            "leak_2": findings[1]["evidence"] if len(findings) > 1 else "No booking path",
+            "leak_2_source": findings[1]["sourceUrl"] if len(findings) > 1 else "https://sample.com",
+            "leak_3": findings[2]["evidence"] if len(findings) > 2 else "Listing hour conflict",
+            "leak_3_source": findings[2]["sourceUrl"] if len(findings) > 2 else "https://google.com",
+            "offer_name": playbook["offer"]["name"],
+            "first_clients_price": f"${playbook['offer']['firstClientsPrice']}",
+            "regular_price": f"${playbook['offer']['regularPrice']}",
+            "duration_days": str(playbook["offer"]["durationDays"]),
+            "included_short": "; ".join(playbook["offer"]["included"][:3]),
+            "ongoing_cost": playbook["offer"]["ongoingCost"],
+        }
+        rendered_script = VerticalPlaybookEngine.render_teardown(playbook["teardownTemplate"], teardown_vals)
+
+        self.em.add_component(entity, IdentityComponent(name=biz_name, slug=biz_name.lower().replace(" ", "-"), archetype="Teardown Lead"))
+        self.em.add_component(entity, VerticalPlaybookComponent(playbook=playbook, score_result=score_res, rendered_teardown=rendered_script))
+        self.em.add_component(entity, WorldClassPitchesComponent())
+        self.em.add_component(entity, WorldClassTelemetryComponent())
+        self.em.add_component(entity, ReceiptLedgerComponent())
+
+        return {
+            "success": True,
+            "recipe_id": recipe.recipe_id,
+            "title": recipe.title,
+            "entity_id": str(entity.id),
+            "lead_name": biz_name,
+            "score": score_res["score"],
+            "tier": score_res["tier"],
+            "breakdown": score_res["breakdown"],
+            "teardown": rendered_script,
+            "rendered_teardown": rendered_script,
+        }
+
+    def _deploy_blueprint_forge(self, entity: Entity, recipe: SolutionRecipe, biz_name: str, industry: str, services: List[str], p: Dict[str, Any]) -> Dict[str, Any]:
+        inputs = [{"label": "Client SOW Intake", "text": p.get("notes", f"Deploy agentic build for {biz_name} to automate customer intake and lead dispatch.")}]
+        brief = DiscoveryBriefSynthesizer.synthesize_brief(biz_name, inputs, company=biz_name)
+
+        blueprints = AgentBlueprintGenerator.blueprints_for_brief(brief)
+        blueprint_mds = [AgentBlueprintGenerator.render_markdown(b) for b in blueprints]
+        blueprint_yamls = [AgentBlueprintGenerator.render_yaml(b) for b in blueprints]
+
+        proposal = ProposalGenerator.draft_proposal(brief, prepared_by=p.get("prepared_by", "Vaughn D. Scott / EYEOVERTHINK (US Reg #6098807)"))
+        proposal_md = ProposalGenerator.render_markdown(proposal)
+
+        self.em.add_component(entity, IdentityComponent(name=biz_name, slug=biz_name.lower().replace(" ", "-"), archetype="Agent Architect"))
+        self.em.add_component(entity, DiscoveryBriefComponent(brief=brief))
+        self.em.add_component(entity, AgentBlueprintComponent(blueprints=blueprints))
+        self.em.add_component(entity, ProposalDraftComponent(proposal=proposal, markdown=proposal_md))
+        self.em.add_component(entity, ReceiptLedgerComponent())
+
+        return {
+            "success": True,
+            "recipe_id": recipe.recipe_id,
+            "title": recipe.title,
+            "entity_id": str(entity.id),
+            "blueprints_count": len(blueprints),
+            "blueprint": blueprint_yamls[0] if blueprint_yamls else "",
+            "blueprint_yaml_sample": blueprint_yamls[0] if blueprint_yamls else "",
+            "proposal": proposal_md,
+            "proposal_title": proposal["title"],
+            "proposal_timeline": proposal["timeline"],
+            "proposal_markdown": proposal_md,
         }

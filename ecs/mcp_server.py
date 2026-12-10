@@ -55,6 +55,12 @@ from .components import (
     NeuralMeshGaussianSpatialComponent,
     ComfyEcsNodeGraphCanvasComponent,
     SpaceDominanceMatrixComponent,
+    ClientIntentComponent,
+    PainGroundingComponent,
+    DiscoveryBriefComponent,
+    VerticalPlaybookComponent,
+    AgentBlueprintComponent,
+    ProposalDraftComponent,
 )
 from .shared_memory import SharedMemorySystem
 from .content_tools import UniversalContentSystem, UniversalCreationSystem
@@ -129,6 +135,16 @@ from .unified_engine import UnifiedFraymusMasterEngine
 from .component_synthesizer import ComponentSynthesizer
 from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
+from .discovery_copilot import (
+    ClientIntentClassifier,
+    PainGrounder,
+    DiscoveryBriefSynthesizer,
+    VerticalPlaybookEngine,
+    AgentBlueprintGenerator,
+    ProposalGenerator,
+    ResearchCrawler,
+    DiscoveryCopilotSystem,
+)
 
 
 class LocalMcpServer:
@@ -209,6 +225,7 @@ class LocalMcpServer:
         self.component_synthesizer = ComponentSynthesizer()
         self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
         self.studio_executor = NodularStudioExecutor()
+        self.discovery_system = DiscoveryCopilotSystem()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -828,6 +845,58 @@ class LocalMcpServer:
                         "workflow_id": {"type": "string", "default": "workflow_sovereign_01"}
                     },
                     "required": ["action"]
+                }
+            },
+            {
+                "name": "defraymed_discovery_brief",
+                "description": "Discovery Copilot Brief Synthesizer: Classifies client intent (A: App ideas, B: Learning agentic services, C: Agentic build for business), grounds pain quotes against raw transcripts with token recall, extracts budget/timeline/current-tools, and synthesizes structured executive briefs.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "company_name": {"type": "string", "default": "Acme Corp"},
+                        "contact_name": {"type": "string", "default": "Operator"},
+                        "raw_transcript": {"type": "string", "description": "Raw intake, call transcript, or client text"},
+                        "action": {"type": "string", "enum": ["synthesize_brief", "classify_intent", "ground_quotes"], "default": "synthesize_brief"}
+                    },
+                    "required": ["raw_transcript"]
+                }
+            },
+            {
+                "name": "defraymed_playbook_teardown",
+                "description": "Discovery Copilot Vertical Playbook Teardown Engine: Evaluates business opportunities against deterministic leak-check rubrics (e.g., Oakland Front Desk Sprint), calculates leak scores and tiers, and renders personalized teardown scripts.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "playbook_id": {"type": "string", "default": "oakland_front_desk"},
+                        "findings": {"type": "object", "description": "Dict of check_id to finding text or data"},
+                        "placeholders": {"type": "object", "description": "Dict of placeholder values e.g. company_name, missed_calls_per_week, monthly_leak"},
+                        "action": {"type": "string", "enum": ["render_teardown", "list_playbooks", "evaluate_score"], "default": "render_teardown"}
+                    },
+                    "required": ["action"]
+                }
+            },
+            {
+                "name": "defraymed_agent_blueprint",
+                "description": "Discovery Copilot Agent Blueprint Generator: Generates comprehensive agent blueprints with triggers, tools, data sources, human approval checkpoints (EyeOverThink customer-facing gate default), success metrics, and risk analysis. Exports to Markdown or JSON.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "brief_or_opportunity": {"type": "object", "description": "Discovery brief or opportunity dict"},
+                        "output_format": {"type": "string", "enum": ["markdown", "json"], "default": "markdown"}
+                    },
+                    "required": ["brief_or_opportunity"]
+                }
+            },
+            {
+                "name": "defraymed_proposal_draft",
+                "description": "Discovery Copilot Proposal Draft Generator: Generates professional 3-phase Statements of Work (SOW) with milestones, scope boundaries, $[set price] placeholders, and buyer approval signatures.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "brief_or_blueprint": {"type": "object", "description": "Discovery brief or blueprint dictionary"},
+                        "pricing_tier": {"type": "string", "enum": ["pilot_sprint", "standard_deployment", "enterprise_foundry"], "default": "standard_deployment"}
+                    },
+                    "required": ["brief_or_blueprint"]
                 }
             },
         ]
@@ -1639,6 +1708,48 @@ class LocalMcpServer:
                     for edge in edges:
                         dag.add_edge(edge["from"], edge["to"], edge.get("pipe", "output->input"))
                     res = dag.run()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_discovery_brief":
+                action = arguments.get("action", "synthesize_brief")
+                raw = arguments.get("raw_transcript", "")
+                cname = arguments.get("company_name", "Acme Corp")
+                contact = arguments.get("contact_name", "Operator")
+                if action == "classify_intent":
+                    res = self.discovery_system.intent_classifier.classify(raw)
+                elif action == "ground_quotes":
+                    res = self.discovery_system.pain_grounder.ground_pain_points(raw)
+                else:
+                    res = self.discovery_system.run_full_discovery_pipeline(cname, contact, raw)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_playbook_teardown":
+                action = arguments.get("action", "render_teardown")
+                pb_id = arguments.get("playbook_id", "oakland_front_desk")
+                if action == "list_playbooks":
+                    res = self.discovery_system.playbook_engine.list_playbooks()
+                elif action == "evaluate_score":
+                    findings = arguments.get("findings", {})
+                    res = self.discovery_system.playbook_engine.score_playbook(pb_id, findings)
+                else:
+                    findings = arguments.get("findings", {})
+                    placeholders = arguments.get("placeholders", {})
+                    res = self.discovery_system.playbook_engine.render_teardown_script(pb_id, findings, placeholders)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_agent_blueprint":
+                data = arguments.get("brief_or_opportunity", {})
+                fmt = arguments.get("output_format", "markdown")
+                bp = self.discovery_system.blueprint_gen.generate(data)
+                if fmt == "markdown":
+                    md = self.discovery_system.blueprint_gen.to_markdown(bp)
+                    return {"success": True, "result": bp, "markdown": md}
+                return {"success": True, "result": bp}
+
+            elif name == "defraymed_proposal_draft":
+                data = arguments.get("brief_or_blueprint", {})
+                tier = arguments.get("pricing_tier", "standard_deployment")
+                res = self.discovery_system.proposal_gen.generate(data, tier)
                 return {"success": True, "result": res}
 
             else:

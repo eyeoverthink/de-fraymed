@@ -110,6 +110,16 @@ from .unified_engine import UnifiedFraymusMasterEngine
 from .component_synthesizer import ComponentSynthesizer
 from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
+from .discovery_copilot import (
+    ClientIntentClassifier,
+    PainGrounder,
+    DiscoveryBriefSynthesizer,
+    VerticalPlaybookEngine,
+    AgentBlueprintGenerator,
+    ProposalGenerator,
+    ResearchCrawler,
+    DiscoveryCopilotSystem,
+)
 
 
 class SovereignApiGateway:
@@ -194,6 +204,7 @@ class SovereignApiGateway:
         self.component_synthesizer = ComponentSynthesizer()
         self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
         self.studio_executor = NodularStudioExecutor()
+        self.discovery_system = DiscoveryCopilotSystem()
 
     def handle_request(self, endpoint: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -990,6 +1001,49 @@ class SovereignApiGateway:
                     dag.add_edge(edge["from"], edge["to"], edge.get("pipe", "output->input"))
                 res = dag.run()
             return {"success": True, "studio_dag": res}
+
+        # Discovery Copilot & B2B Engine Endpoints
+        elif ep in ["discovery/brief", "api/discovery/brief"]:
+            action = payload.get("action", "synthesize_brief")
+            raw = payload.get("raw_transcript", "")
+            cname = payload.get("company_name", "Acme Corp")
+            contact = payload.get("contact_name", "Operator")
+            if action == "classify_intent":
+                res = self.discovery_system.intent_classifier.classify(raw)
+            elif action == "ground_quotes":
+                res = self.discovery_system.pain_grounder.ground_pain_points(raw)
+            else:
+                res = self.discovery_system.run_full_discovery_pipeline(cname, contact, raw)
+            return {"success": True, "discovery_brief": res}
+
+        elif ep in ["playbook/teardown", "api/playbook/teardown"]:
+            action = payload.get("action", "render_teardown")
+            pb_id = payload.get("playbook_id", "oakland_front_desk")
+            if action == "list_playbooks":
+                res = self.discovery_system.playbook_engine.list_playbooks()
+            elif action == "evaluate_score":
+                findings = payload.get("findings", {})
+                res = self.discovery_system.playbook_engine.score_playbook(pb_id, findings)
+            else:
+                findings = payload.get("findings", {})
+                placeholders = payload.get("placeholders", {})
+                res = self.discovery_system.playbook_engine.render_teardown_script(pb_id, findings, placeholders)
+            return {"success": True, "playbook_teardown": res}
+
+        elif ep in ["blueprint/generate", "api/blueprint/generate"]:
+            data = payload.get("brief_or_opportunity", {})
+            fmt = payload.get("output_format", "markdown")
+            bp = self.discovery_system.blueprint_gen.generate(data)
+            if fmt == "markdown":
+                md = self.discovery_system.blueprint_gen.to_markdown(bp)
+                return {"success": True, "blueprint": bp, "markdown": md}
+            return {"success": True, "blueprint": bp}
+
+        elif ep in ["proposal/draft", "api/proposal/draft"]:
+            data = payload.get("brief_or_blueprint", {})
+            tier = payload.get("pricing_tier", "standard_deployment")
+            res = self.discovery_system.proposal_gen.generate(data, tier)
+            return {"success": True, "proposal_draft": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}
