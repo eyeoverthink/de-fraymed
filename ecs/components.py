@@ -67,6 +67,12 @@ MASK_VERTICAL_PLAYBOOK      = 1 << 54  # 0x40000000000000 (Vertical Playbook, Le
 MASK_AGENT_BLUEPRINT        = 1 << 55  # 0x80000000000000 (Agent Blueprint Specification YAML/JSON)
 MASK_PROPOSAL_SOW           = 1 << 56  # 0x100000000000000 (B2B Proposal & Statement of Work Draft)
 
+# Note on JavaScript / Browser Interoperability:
+# In JavaScript/TypeScript (Portal v3, Nodular Canvas, WebContainers), bitwise operators
+# (&, |, ^, <<) truncate to 32-bit signed integers unless BigInt is used.
+# Always use BigInt literals (e.g., 1n << 56n) or BigInt(mask) in JavaScript consumers.
+TOTAL_COMPONENTS_COUNT      = 57
+
 
 @dataclass
 class IdentityComponent(Component):

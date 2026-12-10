@@ -186,6 +186,15 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertIn("studio_dag", res)
         self.assertEqual(res["studio_dag"]["status"], "COMPLETED")
 
+    def test_mcp_server_call_tool_drawer(self):
+        res = self.mcp.call_tool("defraymed_tool_drawer", {
+            "action": "inspect_drawer",
+            "format": "compact_markdown"
+        })
+        self.assertTrue(res.get("success"))
+        self.assertGreater(res.get("count", 0), 20)
+        self.assertIn("Sovereign Tool Drawer", res.get("markdown", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

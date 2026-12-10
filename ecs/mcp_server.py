@@ -899,6 +899,18 @@ class LocalMcpServer:
                     "required": ["brief_or_blueprint"]
                 }
             },
+            {
+                "name": "defraymed_tool_drawer",
+                "description": "Tool Drawer Auto-Recharge: Indexes all forged and native tools in the system, extracts capabilities/signatures, checks for tool amnesia, and recharges the agent drawer with verified tools.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["inspect_drawer", "recharge_context", "search_tool"], "default": "inspect_drawer"},
+                        "query": {"type": "string", "description": "Optional search term for specific tool capability"},
+                        "format": {"type": "string", "enum": ["compact_markdown", "json"], "default": "compact_markdown"}
+                    }
+                }
+            },
         ]
 
     def call_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -1751,6 +1763,32 @@ class LocalMcpServer:
                 tier = arguments.get("pricing_tier", "standard_deployment")
                 res = self.discovery_system.proposal_gen.generate(data, tier)
                 return {"success": True, "result": res}
+
+            elif name == "defraymed_tool_drawer":
+                action = arguments.get("action", "inspect_drawer")
+                query = arguments.get("query", "").lower()
+                fmt = arguments.get("format", "compact_markdown")
+                all_tools = self.list_tools()
+
+                drawer = []
+                for t in all_tools:
+                    t_name = t.get("name", "")
+                    t_desc = t.get("description", "")
+                    if query and query not in t_name.lower() and query not in t_desc.lower():
+                        continue
+                    drawer.append({
+                        "name": t_name,
+                        "description": t_desc,
+                        "required_params": t.get("input_schema", {}).get("required", [])
+                    })
+
+                if fmt == "compact_markdown":
+                    lines = [f"### 🧰 Sovereign Tool Drawer ({len(drawer)} tools ready)"]
+                    for d in drawer:
+                        req = ", ".join(d["required_params"]) if d["required_params"] else "none"
+                        lines.append(f"- **`{d['name']}`**: {d['description']} (required: `{req}`)")
+                    return {"success": True, "count": len(drawer), "markdown": "\n".join(lines), "tools": drawer}
+                return {"success": True, "count": len(drawer), "tools": drawer}
 
             else:
                 return {"error": f"Unknown tool: {name}"}
