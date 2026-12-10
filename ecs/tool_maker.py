@@ -107,13 +107,13 @@ class SovereignToolMaker:
         p_lower = prompt.lower()
 
         # Keyword mapping to recipes
-        if any(k in p_lower for k in ["business", "website", "clinic", "company", "enterprise", "agency", "store", "commerce", "fullstack", "turnkey"]):
+        if any(k in p_lower for k in ["turnkey", "enterprise", "business in a box", "instant business", "instant enterprise"]):
             recipe_id = "turnkey_business_in_a_box"
+        elif any(k in p_lower for k in ["viral", "marketing", "ad campaign", "shorts", "reel", "post"]):
+            recipe_id = "viral_marketing_agency"
         elif any(k in p_lower for k in ["voice", "phone", "call", "audio", "receptionist", "concierge"]):
             recipe_id = "empathic_voice_receptionist"
-        elif any(k in p_lower for k in ["viral", "marketing", "ad", "social", "shorts", "reel", "post"]):
-            recipe_id = "viral_marketing_agency"
-        elif any(k in p_lower for k in ["app", "software", "code", "dev", "fullstack", "ide", "mern", "webcontainer"]):
+        elif any(k in p_lower for k in ["app", "software", "code", "dev", "ide", "mern", "webcontainer"]):
             recipe_id = "prompt_to_app_factory"
         elif any(k in p_lower for k in ["3d", "mesh", "print", "spatial", "splat", "product", "gcode"]):
             recipe_id = "spatial_3d_product_studio"
@@ -121,8 +121,10 @@ class SovereignToolMaker:
             recipe_id = "ghost_sentinel_vault"
         elif any(k in p_lower for k in ["research", "brain", "neuro", "longevity", "active inference", "falsifier"]):
             recipe_id = "epistemic_longevity_sentinel"
-        elif any(k in p_lower for k in ["dag", "comfy", "node", "visual", "pipeline", "canvas"]):
+        elif any(k in p_lower for k in ["dag", "comfy", "node", "visual pipeline", "canvas"]):
             recipe_id = "comfy_visual_pipeline_builder"
+        elif any(k in p_lower for k in ["business", "website", "clinic", "company", "agency", "store", "commerce", "fullstack"]):
+            recipe_id = "turnkey_business_in_a_box"
         else:
             recipe_id = "turnkey_business_in_a_box"
 
