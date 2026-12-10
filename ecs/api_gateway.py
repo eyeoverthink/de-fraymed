@@ -106,6 +106,10 @@ from .user_personas import (
     export_theme_css,
 )
 from .tool_maker import SovereignToolMaker
+from .unified_engine import UnifiedFraymusMasterEngine
+from .component_synthesizer import ComponentSynthesizer
+from .dynamic_learning_quantum import OuroborosQuantumBridge
+from .nodular_studio_executor import NodularStudioExecutor
 
 
 class SovereignApiGateway:
@@ -186,6 +190,10 @@ class SovereignApiGateway:
         self.cultural_benchmark = CulturalAestheticBenchmark()
         self.virtual_stage = VirtualDomStage()
         self.brain_mind = create_mind()
+        self.unified_engine = UnifiedFraymusMasterEngine()
+        self.component_synthesizer = ComponentSynthesizer()
+        self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
+        self.studio_executor = NodularStudioExecutor()
 
     def handle_request(self, endpoint: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -888,6 +896,100 @@ class SovereignApiGateway:
                 code = res.get("standalone_html_bundle") if fmt == "html" else res.get("standalone_python_module")
                 return {"success": True, "format": fmt, "target_id": target_id, "code": code, "export": res}
             return res
+
+        # Unified Master Engine & Component Synthesizer Endpoints
+        elif ep in ["unified/cycle", "api/unified/cycle"]:
+            intent = payload.get("intent", "Sovereign cognitive cycle")
+            persona = payload.get("persona", "Ines Halden")
+            ctx = {
+                "perceived_user_valence": payload.get("valence", 0.2),
+                "novelty": payload.get("novelty", 0.5),
+            }
+            exec_dag = payload.get("execute_dag", True)
+            res = self.unified_engine.process_intent(intent, ctx, persona, exec_dag)
+            return {"success": True, "unified_cycle": res}
+
+        elif ep in ["synthesizer/loop", "api/synthesizer/loop"]:
+            action = payload.get("action", "run_synthesis_loop")
+            cs = self.component_synthesizer
+            if action == "identify":
+                res = cs.identify(
+                    payload.get("concept", "CustomConcept"),
+                    payload.get("input_fields", {"val": "float"}),
+                    payload.get("output_fields", {"out": "float"})
+                )
+            elif action == "atomize":
+                res = cs.atomize(
+                    payload.get("concept", "CustomAtom"),
+                    payload.get("input_fields", {"val": "float"})
+                )
+            elif action == "compose":
+                src = cs.atomize("SourceAtom", payload.get("input_fields", {"val": "float"}))
+                tgt = cs.atomize("TargetAtom", payload.get("output_fields", {"out": "float"}))
+                res = cs.compose("CompositeTool", src, tgt, payload.get("mapping_rules", {"val": "out"}))
+            elif action == "forge":
+                spec = {
+                    "composite_name": payload.get("concept", "ForgedTool"),
+                    "source": "SourceAtom",
+                    "target": "TargetAtom",
+                    "pipes": payload.get("mapping_rules", {"val": "out"})
+                }
+                res = cs.forge(spec)
+            elif action == "mint":
+                tool_def = payload.get("tool_def", {
+                    "name": "sovereign_minted_tool",
+                    "description": "Minted via synthesizer",
+                    "inputSchema": {"type": "object", "properties": {"x": {"type": "number"}}},
+                    "outputSchema": {"type": "object", "properties": {"y": {"type": "number"}}}
+                })
+                res = cs.mint(tool_def)
+            else:  # run_synthesis_loop
+                res = cs.run_synthesis_loop(
+                    concept=payload.get("concept", "RadarToCameraRig"),
+                    input_fields=payload.get("input_fields", {"valence": "float", "arousal": "float"}),
+                    output_fields=payload.get("output_fields", {"spline_speed": "float", "crane_height": "float"}),
+                    mapping_rules=payload.get("mapping_rules", {"valence": "spline_speed", "arousal": "crane_height"})
+                )
+            return {"success": True, "synthesizer_result": res}
+
+        elif ep in ["quantum/consensus", "api/quantum/consensus"]:
+            action = payload.get("action", "consensus")
+            qb = self.quantum_bridge
+            if action == "update_tensor":
+                k = payload.get("tensor_key", "default_key")
+                v = float(payload.get("tensor_value", 1.0))
+                receipt = qb.update_state_tensor(k, v)
+                res = {"tensor_key": k, "tensor_value": v, "tensor_hash": receipt}
+            else:
+                candidates = payload.get("candidates", [
+                    {"text": "A", "confidence": 0.5, "uncertainty": 0.5},
+                    {"text": "B", "confidence": 0.9, "uncertainty": 0.1}
+                ])
+                temp = float(payload.get("temperature", 1.0))
+                res = qb.quantum_annealing_consensus(candidates, temp)
+            return {"success": True, "quantum_result": res}
+
+        elif ep in ["studio/execute_dag", "api/studio/execute_dag"]:
+            action = payload.get("action", "run_dag")
+            wf_id = payload.get("workflow_id", "workflow_sovereign_01")
+            dag = NodularStudioExecutor()
+            if action == "generate_deploy_curl":
+                curl = dag.generate_deploy_curl(wf_id)
+                res = {"workflow_id": wf_id, "deploy_curl": curl}
+            else:
+                nodes = payload.get("nodes", {
+                    "prompt_1": {"node_type": "prompt", "params": {"template": "Render {input}"}},
+                    "flux_1": {"node_type": "flux_image", "params": {"seed": 42}},
+                })
+                edges = payload.get("edges", [
+                    {"from": "prompt_1", "to": "flux_1", "pipe": "output->prompt"}
+                ])
+                for nid, nspec in nodes.items():
+                    dag.add_node(nid, nspec.get("node_type", "prompt"), nspec.get("params"))
+                for edge in edges:
+                    dag.add_edge(edge["from"], edge["to"], edge.get("pipe", "output->input"))
+                res = dag.run()
+            return {"success": True, "studio_dag": res}
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}

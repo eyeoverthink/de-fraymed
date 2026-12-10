@@ -125,6 +125,10 @@ from .user_personas import (
     export_theme_css,
 )
 from .tool_maker import SovereignToolMaker
+from .unified_engine import UnifiedFraymusMasterEngine
+from .component_synthesizer import ComponentSynthesizer
+from .dynamic_learning_quantum import OuroborosQuantumBridge
+from .nodular_studio_executor import NodularStudioExecutor
 
 
 class LocalMcpServer:
@@ -201,6 +205,10 @@ class LocalMcpServer:
         self.cultural_benchmark = CulturalAestheticBenchmark()
         self.virtual_stage = VirtualDomStage()
         self.brain_mind = create_mind()
+        self.unified_engine = UnifiedFraymusMasterEngine()
+        self.component_synthesizer = ComponentSynthesizer()
+        self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
+        self.studio_executor = NodularStudioExecutor()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -761,6 +769,66 @@ class LocalMcpServer:
                     },
                     "required": ["action"]
                 },
+            },
+            {
+                "name": "defraymed_unified_master_cycle",
+                "description": "Unified FRAYMUS Sovereign Master Engine: Execute end-to-end cognitive synthesis cycle uniting Transmuter 7-layer emotion, FRAYMUS 16-stage logic chain, Persona Forge, Dynamic Learning notebook & Ouroboros quantum consensus, and Nodular Studio topological DAG executor.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "intent_text": {"type": "string", "description": "Creative concept, reasoning goal, or user directive"},
+                        "persona_name": {"type": "string", "enum": ["Ines Halden", "Jarek Vance", "Mara Thorne", "Fraymus Prime"], "default": "Ines Halden"},
+                        "perceived_user_valence": {"type": "number", "default": 0.2, "description": "Obsidian affective valence (-1.0 to 1.0)"},
+                        "novelty": {"type": "number", "default": 0.5, "description": "Novelty score (0.0 to 1.0)"},
+                        "execute_studio_dag": {"type": "boolean", "default": True, "description": "Whether to render creative deliverable via Studio DAG"}
+                    },
+                    "required": ["intent_text"]
+                }
+            },
+            {
+                "name": "defraymed_component_synthesizer",
+                "description": "5-Stage Component Synthesizer Loop: Identify (de-frayme), Atomize (zero-dep schema & test), Compose (mix & match I/O shapes), Forge (16-stage logic verification), and Mint (Ed25519/SHA-256 sign, ledger commit, and register as permanent callable MCP tool).",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["identify", "atomize", "compose", "forge", "mint", "run_synthesis_loop"], "default": "run_synthesis_loop"},
+                        "concept": {"type": "string", "default": "RadarToCameraRig"},
+                        "input_fields": {"type": "object", "description": "Dictionary of input field names to types (e.g. {'valence': 'float', 'arousal': 'float'})"},
+                        "output_fields": {"type": "object", "description": "Dictionary of output field names to types (e.g. {'spline_speed': 'float', 'crane_height': 'float'})"},
+                        "mapping_rules": {"type": "object", "description": "Dictionary mapping input fields to output fields"},
+                        "tool_def": {"type": "object", "description": "Tool definition for mint stage"}
+                    },
+                    "required": ["action"]
+                }
+            },
+            {
+                "name": "defraymed_ouroboros_quantum",
+                "description": "Ouroboros Quantum Bridge on port :8766 or stdio MCP: update state tensor or run quantum annealing consensus to find minimum energy and maximum coherence proposition.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["consensus", "update_tensor"], "default": "consensus"},
+                        "candidates": {"type": "array", "items": {"type": "object"}, "description": "List of candidate propositions with confidence and uncertainty scores"},
+                        "temperature": {"type": "number", "default": 1.0},
+                        "tensor_key": {"type": "string"},
+                        "tensor_value": {"type": "number"}
+                    },
+                    "required": ["action"]
+                }
+            },
+            {
+                "name": "defraymed_nodular_studio_executor",
+                "description": "Nodular Studio Topological Sort DAG Executor: Execute visual node graphs (prompt, flux_image, birefnet_remover, sharp_upscaler, director_cinema, audio_podcast, code_executor) in dependency order and generate 1-click curl API deployers.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string", "enum": ["run_dag", "generate_deploy_curl"], "default": "run_dag"},
+                        "nodes": {"type": "object", "description": "Dictionary of node_id to {node_type, params}"},
+                        "edges": {"type": "array", "items": {"type": "object"}, "description": "List of edges with from, to, and pipe"},
+                        "workflow_id": {"type": "string", "default": "workflow_sovereign_01"}
+                    },
+                    "required": ["action"]
+                }
             },
         ]
 
@@ -1480,8 +1548,169 @@ class LocalMcpServer:
                     res = {"error": f"Unknown action: {action}"}
                 return {"success": True, "result": res}
 
+            elif name == "defraymed_unified_master_cycle":
+                intent = arguments.get("intent_text", "Sovereign cognitive cycle")
+                persona = arguments.get("persona_name", "Ines Halden")
+                ctx = {
+                    "perceived_user_valence": arguments.get("perceived_user_valence", 0.2),
+                    "novelty": arguments.get("novelty", 0.5),
+                }
+                exec_dag = arguments.get("execute_studio_dag", True)
+                res = self.unified_engine.process_intent(intent, ctx, persona, exec_dag)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_component_synthesizer":
+                action = arguments.get("action", "run_synthesis_loop")
+                cs = self.component_synthesizer
+                if action == "identify":
+                    res = cs.identify(
+                        arguments.get("concept", "CustomConcept"),
+                        arguments.get("input_fields", {"val": "float"}),
+                        arguments.get("output_fields", {"out": "float"})
+                    )
+                elif action == "atomize":
+                    res = cs.atomize(
+                        arguments.get("concept", "CustomAtom"),
+                        arguments.get("input_fields", {"val": "float"})
+                    )
+                elif action == "compose":
+                    src = cs.atomize("SourceAtom", arguments.get("input_fields", {"val": "float"}))
+                    tgt = cs.atomize("TargetAtom", arguments.get("output_fields", {"out": "float"}))
+                    res = cs.compose("CompositeTool", src, tgt, arguments.get("mapping_rules", {"val": "out"}))
+                elif action == "forge":
+                    spec = {
+                        "composite_name": arguments.get("concept", "ForgedTool"),
+                        "source": "SourceAtom",
+                        "target": "TargetAtom",
+                        "pipes": arguments.get("mapping_rules", {"val": "out"})
+                    }
+                    res = cs.forge(spec)
+                elif action == "mint":
+                    tool_def = arguments.get("tool_def", {
+                        "name": "sovereign_minted_tool",
+                        "description": "Minted via synthesizer",
+                        "inputSchema": {"type": "object", "properties": {"x": {"type": "number"}}},
+                        "outputSchema": {"type": "object", "properties": {"y": {"type": "number"}}}
+                    })
+                    res = cs.mint(tool_def)
+                else:  # run_synthesis_loop
+                    res = cs.run_synthesis_loop(
+                        concept=arguments.get("concept", "RadarToCameraRig"),
+                        input_fields=arguments.get("input_fields", {"valence": "float", "arousal": "float"}),
+                        output_fields=arguments.get("output_fields", {"spline_speed": "float", "crane_height": "float"}),
+                        mapping_rules=arguments.get("mapping_rules", {"valence": "spline_speed", "arousal": "crane_height"})
+                    )
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_ouroboros_quantum":
+                action = arguments.get("action", "consensus")
+                qb = self.quantum_bridge
+                if action == "update_tensor":
+                    k = arguments.get("tensor_key", "default_key")
+                    v = float(arguments.get("tensor_value", 1.0))
+                    receipt = qb.update_state_tensor(k, v)
+                    res = {"tensor_key": k, "tensor_value": v, "tensor_hash": receipt}
+                else:
+                    candidates = arguments.get("candidates", [
+                        {"text": "A", "confidence": 0.5, "uncertainty": 0.5},
+                        {"text": "B", "confidence": 0.9, "uncertainty": 0.1}
+                    ])
+                    temp = float(arguments.get("temperature", 1.0))
+                    res = qb.quantum_annealing_consensus(candidates, temp)
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_nodular_studio_executor":
+                action = arguments.get("action", "run_dag")
+                wf_id = arguments.get("workflow_id", "workflow_sovereign_01")
+                dag = NodularStudioExecutor()
+                if action == "generate_deploy_curl":
+                    curl = dag.generate_deploy_curl(wf_id)
+                    res = {"workflow_id": wf_id, "deploy_curl": curl}
+                else:
+                    nodes = arguments.get("nodes", {
+                        "prompt_1": {"node_type": "prompt", "params": {"template": "Render {input}"}},
+                        "flux_1": {"node_type": "flux_image", "params": {"seed": 42}},
+                    })
+                    edges = arguments.get("edges", [
+                        {"from": "prompt_1", "to": "flux_1", "pipe": "output->prompt"}
+                    ])
+                    for nid, nspec in nodes.items():
+                        dag.add_node(nid, nspec.get("node_type", "prompt"), nspec.get("params"))
+                    for edge in edges:
+                        dag.add_edge(edge["from"], edge["to"], edge.get("pipe", "output->input"))
+                    res = dag.run()
+                return {"success": True, "result": res}
+
             else:
                 return {"error": f"Unknown tool: {name}"}
 
         except Exception as e:
             return {"error": str(e)}
+
+    def handle_jsonrpc(self, req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Handles a single JSON-RPC 2.0 request and returns the corresponding response dict."""
+        msg_id = req.get("id")
+        method = req.get("method")
+        params = req.get("params", {})
+
+        if method == "initialize":
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "result": {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "de-fraymed-sovereign-ecs", "version": "3.0.0"},
+                },
+            }
+        elif method == "notifications/initialized":
+            return None
+        elif method == "tools/list":
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "result": {"tools": self.list_tools()},
+            }
+        elif method == "tools/call":
+            tname = params.get("name", "")
+            targs = params.get("arguments", {})
+            call_res = self.call_tool(tname, targs)
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "result": {
+                    "content": [
+                        {"type": "text", "text": json.dumps(call_res, indent=2)}
+                    ],
+                    "isError": "error" in call_res or not call_res.get("success", True)
+                },
+            }
+        elif method == "ping":
+            return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
+        else:
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32601, "message": f"Method not found: {method}"},
+            }
+
+    def run_stdio(self) -> None:
+        """Run standard JSON-RPC 2.0 Stdio MCP loop for local client integration."""
+        for line in sys.stdin:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                req = json.loads(line)
+            except Exception:
+                continue
+
+            resp = self.handle_jsonrpc(req)
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp) + "\n")
+                sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    server = LocalMcpServer()
+    server.run_stdio()

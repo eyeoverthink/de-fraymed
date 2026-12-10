@@ -1,0 +1,191 @@
+"""
+Unit Tests for DE-FRAYMED MCP Server & Sovereign API Gateway Extensions
+Verifies Model Context Protocol tools, JSON-RPC 2.0 stdio handling, and REST dispatch
+for Unified Master Engine, Component Synthesizer, Ouroboros Quantum Bridge, and Nodular Studio.
+"""
+
+import unittest
+from ecs.core import EntityManager
+from ecs.mcp_server import LocalMcpServer
+from ecs.api_gateway import SovereignApiGateway
+
+
+class TestMcpAndGatewayExtensions(unittest.TestCase):
+
+    def setUp(self):
+        self.em = EntityManager()
+        self.mcp = LocalMcpServer(self.em)
+        self.gw = SovereignApiGateway(self.em)
+
+    def test_mcp_server_lists_new_tools(self):
+        tools = self.mcp.list_tools()
+        names = [t["name"] for t in tools]
+
+        self.assertIn("defraymed_unified_master_cycle", names)
+        self.assertIn("defraymed_component_synthesizer", names)
+        self.assertIn("defraymed_ouroboros_quantum", names)
+        self.assertIn("defraymed_nodular_studio_executor", names)
+
+    def test_mcp_server_call_unified_cycle(self):
+        res = self.mcp.call_tool("defraymed_unified_master_cycle", {
+            "intent_text": "Synthesize a calm cinematic drone sequence",
+            "persona_name": "Ines Halden",
+            "perceived_user_valence": 0.3,
+            "novelty": 0.4,
+            "execute_studio_dag": True,
+        })
+        self.assertTrue(res.get("success"))
+        cycle = res.get("result", {})
+        self.assertEqual(cycle.get("status"), "CONVERGED")
+        self.assertIn("cycle", cycle)
+        self.assertIn("event_receipt", cycle)
+        self.assertIn("persona", cycle)
+        self.assertIn("emotion_telemetry", cycle)
+        self.assertIn("logic_distillation", cycle)
+        self.assertIn("quantum_consensus", cycle)
+        self.assertIn("studio_deliverable", cycle)
+
+    def test_mcp_server_call_component_synthesizer(self):
+        res = self.mcp.call_tool("defraymed_component_synthesizer", {
+            "action": "run_synthesis_loop",
+            "concept": "AudioToLightingRig",
+            "input_fields": {"lufs": "float", "bpm": "float"},
+            "output_fields": {"light_strobe_hz": "float", "warmth_kelvin": "float"},
+            "mapping_rules": {"lufs": "warmth_kelvin", "bpm": "light_strobe_hz"},
+        })
+        self.assertTrue(res.get("success"))
+        synth = res.get("result", {})
+        self.assertEqual(synth.get("status"), "MINTED")
+        self.assertTrue(synth.get("tool_id", "").startswith("mcp_"))
+        self.assertTrue(synth.get("sha256"))
+
+    def test_mcp_server_call_quantum_bridge(self):
+        # Consensus
+        res_con = self.mcp.call_tool("defraymed_ouroboros_quantum", {
+            "action": "consensus",
+            "candidates": [
+                {"text": "Proposal A", "confidence": 0.6, "uncertainty": 0.3},
+                {"text": "Proposal B", "confidence": 0.95, "uncertainty": 0.05},
+            ],
+            "temperature": 1.0,
+        })
+        self.assertTrue(res_con.get("success"))
+        self.assertEqual(res_con.get("result", {}).get("selected", {}).get("text"), "Proposal B")
+
+        # Update tensor
+        res_ten = self.mcp.call_tool("defraymed_ouroboros_quantum", {
+            "action": "update_tensor",
+            "tensor_key": "hebbian_learning_rate",
+            "tensor_value": 0.05,
+        })
+        self.assertTrue(res_ten.get("success"))
+        self.assertTrue(res_ten.get("result", {}).get("tensor_hash"))
+
+    def test_mcp_server_call_nodular_studio_executor(self):
+        res = self.mcp.call_tool("defraymed_nodular_studio_executor", {
+            "action": "run_dag",
+            "nodes": {
+                "prompt_a": {"node_type": "prompt", "params": {"template": "Render cinematic {input}"}},
+                "flux_a": {"node_type": "flux_image", "params": {"seed": 99}},
+            },
+            "edges": [
+                {"from": "prompt_a", "to": "flux_a", "pipe": "output->prompt"},
+            ],
+        })
+        self.assertTrue(res.get("success"))
+        dag_res = res.get("result", {})
+        self.assertEqual(dag_res.get("status"), "COMPLETED")
+        self.assertIn("prompt_a", dag_res.get("execution_order", []))
+        self.assertIn("flux_a", dag_res.get("execution_order", []))
+
+    def test_mcp_jsonrpc_protocol_handling(self):
+        # Initialize
+        init_req = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+        init_resp = self.mcp.handle_jsonrpc(init_req)
+        self.assertEqual(init_resp["id"], 1)
+        self.assertEqual(init_resp["result"]["serverInfo"]["name"], "de-fraymed-sovereign-ecs")
+
+        # tools/list
+        list_req = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+        list_resp = self.mcp.handle_jsonrpc(list_req)
+        self.assertEqual(list_resp["id"], 2)
+        tool_names = [t["name"] for t in list_resp["result"]["tools"]]
+        self.assertIn("defraymed_unified_master_cycle", tool_names)
+
+        # tools/call
+        call_req = {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "defraymed_ouroboros_quantum",
+                "arguments": {
+                    "action": "update_tensor",
+                    "tensor_key": "test_param",
+                    "tensor_value": 3.14159,
+                }
+            }
+        }
+        call_resp = self.mcp.handle_jsonrpc(call_req)
+        self.assertEqual(call_resp["id"], 3)
+        self.assertFalse(call_resp["result"]["isError"])
+        self.assertIn("test_param", call_resp["result"]["content"][0]["text"])
+
+    def test_api_gateway_unified_cycle_endpoint(self):
+        res = self.gw.handle_request("api/unified/cycle", {
+            "intent": "Coordinate offline drone footage audio sync",
+            "persona": "Ines Halden",
+            "valence": 0.4,
+            "novelty": 0.6,
+            "execute_dag": True,
+        })
+        self.assertTrue(res.get("success"))
+        self.assertIn("unified_cycle", res)
+        self.assertEqual(res["unified_cycle"]["status"], "CONVERGED")
+        self.assertIn("cycle", res["unified_cycle"])
+        self.assertIn("event_receipt", res["unified_cycle"])
+
+    def test_api_gateway_synthesizer_endpoint(self):
+        res = self.gw.handle_request("api/synthesizer/loop", {
+            "action": "run_synthesis_loop",
+            "concept": "HdcToOllamaLlm",
+            "input_fields": {"hdc_vector": "list", "dimension": "int"},
+            "output_fields": {"prompt": "string", "tokens": "int"},
+            "mapping_rules": {"hdc_vector": "prompt"},
+        })
+        self.assertTrue(res.get("success"))
+        self.assertIn("synthesizer_result", res)
+        self.assertEqual(res["synthesizer_result"]["status"], "MINTED")
+        self.assertTrue(res["synthesizer_result"]["sha256"])
+
+    def test_api_gateway_quantum_consensus_endpoint(self):
+        res = self.gw.handle_request("api/quantum/consensus", {
+            "action": "consensus",
+            "candidates": [
+                {"text": "Path 1", "confidence": 0.4, "uncertainty": 0.6},
+                {"text": "Path 2", "confidence": 0.88, "uncertainty": 0.12},
+            ],
+            "temperature": 0.8,
+        })
+        self.assertTrue(res.get("success"))
+        self.assertIn("quantum_result", res)
+        self.assertEqual(res["quantum_result"]["selected"]["text"], "Path 2")
+
+    def test_api_gateway_studio_execute_dag_endpoint(self):
+        res = self.gw.handle_request("api/studio/execute_dag", {
+            "action": "run_dag",
+            "nodes": {
+                "p1": {"node_type": "prompt", "params": {"template": "Hello {input}"}},
+                "c1": {"node_type": "camera_spline", "params": {"fov": 50}},
+            },
+            "edges": [
+                {"from": "p1", "to": "c1", "pipe": "output->trigger"},
+            ],
+        })
+        self.assertTrue(res.get("success"))
+        self.assertIn("studio_dag", res)
+        self.assertEqual(res["studio_dag"]["status"], "COMPLETED")
+
+
+if __name__ == "__main__":
+    unittest.main()
