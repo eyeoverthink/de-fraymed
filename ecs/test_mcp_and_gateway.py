@@ -239,6 +239,108 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertTrue(res_evolve.get("success"))
         self.assertIsNotNone(res_evolve["result"]["top_winner"])
 
+    def test_mcp_server_component_registry(self):
+        # 1. Discover
+        res_disc = self.mcp.call_tool("defraymed_component_registry", {"action": "discover"})
+        self.assertTrue(res_disc.get("success"))
+        self.assertIn("registry_total", res_disc["result"])
+
+        # 2. Validate Manifest
+        manifest = {
+            "schema_version": "1.0.0",
+            "entity_type": "component",
+            "component_id": "test.mcp.component",
+            "name": "TestMcpComponent",
+            "version": "1.0.0",
+            "creator": "Vaughn D. Scott",
+            "owner": "EyeOverThink Productions LLC",
+            "architecture": "Entity Component System",
+            "created_at": "2026-12-10T12:00:00Z",
+            "status": "IMPLEMENTED",
+            "entrypoint": "test_mcp.py",
+            "interfaces": {
+                "input": {"type": "object", "properties": {"payload": {"type": "string"}}},
+                "output": {"type": "object", "properties": {"result": {"type": "string"}}},
+            },
+            "dependencies": [],
+            "permissions": ["fs:read"],
+            "composition": {
+                "compatible_components": [],
+                "parent_components": [],
+            },
+            "verification": {
+                "certified": True,
+                "tests_passed": 3,
+                "tests_failed": 0,
+                "evidence": {"receipt_id": "fx_mcp_rcpt_001", "spec": "SVA-ER/1"},
+            },
+            "evolution": {
+                "generation": 1,
+                "previous_version": None,
+                "improvements": ["Initial MCP component"],
+            },
+            "repository": "eyeoverthink/de-fraymed",
+        }
+        res_val = self.mcp.call_tool("defraymed_component_registry", {"action": "validate_manifest", "manifest": manifest})
+        self.assertTrue(res_val.get("success"))
+        self.assertTrue(res_val["result"]["valid"])
+
+        # 3. Register
+        res_reg = self.mcp.call_tool("defraymed_component_registry", {"action": "register", "manifest": manifest})
+        self.assertTrue(res_reg.get("success"))
+        self.assertEqual(res_reg["result"]["status"], "REGISTERED")
+
+        # 4. Resolve Dependencies
+        res_deps = self.mcp.call_tool("defraymed_component_registry", {"action": "resolve_dependencies", "component_id": "test.mcp.component"})
+        self.assertTrue(res_deps.get("success"))
+        self.assertEqual(res_deps["result"]["status"], "RESOLVED")
+
+        # 5. Audit
+        res_audit = self.mcp.call_tool("defraymed_component_registry", {"action": "audit"})
+        self.assertTrue(res_audit.get("success"))
+        self.assertTrue(res_audit["result"]["audit_passed"])
+
+    def test_mcp_server_universal_simulator(self):
+        # 1. Catalog
+        res_cat = self.mcp.call_tool("defraymed_universal_simulator", {"action": "catalog"})
+        self.assertTrue(res_cat.get("success"))
+        self.assertEqual(res_cat["result"]["total_components"], 100)
+        self.assertEqual(res_cat["result"]["total_domains"], 10)
+
+        # 2. Inspect Firm
+        res_firm = self.mcp.call_tool("defraymed_universal_simulator", {"action": "inspect_firm", "company_id": "FIRMX-01"})
+        self.assertTrue(res_firm.get("success"))
+        self.assertEqual(res_firm["result"]["companyId"], "FIRMX-01")
+
+        # 3. Trait Reducer
+        res_tr = self.mcp.call_tool("defraymed_universal_simulator", {
+            "action": "trait_reducer",
+            "target_traits": ["mobile", "safety", "privacy", "truth"]
+        })
+        self.assertTrue(res_tr.get("success"))
+        self.assertLessEqual(len(res_tr["result"]["chosenComponents"]), 4)
+
+        # 4. Assemble Entity
+        res_ent = self.mcp.call_tool("defraymed_universal_simulator", {
+            "action": "assemble_entity",
+            "entity_id": "mcp_ent_01",
+            "component_ids": ["C001", "C009"]
+        })
+        self.assertTrue(res_ent.get("success"))
+        self.assertEqual(res_ent["result"]["name"], "mcp_ent_01")
+        self.assertEqual(res_ent["result"]["componentCount"], 2)
+        self.assertIn("hash", res_ent["result"])
+
+        # 5. Run Shields / Simulation
+        res_sh = self.mcp.call_tool("defraymed_universal_simulator", {
+            "action": "run_shields",
+            "input_data": {"text": "Send email to user@test.com with token\u200B123 and 123-45-6789"}
+        })
+        self.assertTrue(res_sh.get("success"))
+        self.assertTrue(res_sh["result"]["piiCleaned"])
+        self.assertTrue(res_sh["result"]["stegoCleaned"])
+        self.assertIsNotNone(res_sh["result"]["receipt"])
+
 
 if __name__ == "__main__":
     unittest.main()

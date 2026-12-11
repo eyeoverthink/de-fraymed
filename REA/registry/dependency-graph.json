@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "nodes": {
+    "rea.component_registry": {
+      "active_version": "1.0.0",
+      "dependencies": [
+        {
+          "component_id": "fraymus-rea",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    "test.mcp.component": {
+      "active_version": "1.0.0",
+      "dependencies": []
+    }
+  },
+  "edges": [
+    {
+      "from": "rea.component_registry",
+      "to": "fraymus-rea"
+    }
+  ],
+  "cycles_detected": [],
+  "updated_at": "2026-12-11T04:03:38.506547+00:00"
+}

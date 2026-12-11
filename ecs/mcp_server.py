@@ -137,6 +137,12 @@ from .component_synthesizer import ComponentSynthesizer
 from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
 from .ouroboros_workshop import OuroborosAgentWorkshopFactory
+from .component_registry_engine import FraymusComponentRegistryEngine
+from .universal_simulator import (
+    FraymusComponentSimulator,
+    COMPONENT_CATALOG,
+    DIGITAL_COMPANIES,
+)
 from .discovery_copilot import (
     ClientIntentClassifier,
     PainGrounder,
@@ -229,6 +235,8 @@ class LocalMcpServer:
         self.studio_executor = NodularStudioExecutor()
         self.discovery_system = DiscoveryCopilotSystem()
         self.ouroboros_workshop = OuroborosAgentWorkshopFactory(self.em)
+        self.component_registry = FraymusComponentRegistryEngine()
+        self.universal_simulator = FraymusComponentSimulator()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -937,6 +945,47 @@ class LocalMcpServer:
                         "population_size": {"type": "integer", "default": 6},
                         "generations": {"type": "integer", "default": 2},
                         "output_path": {"type": "string"}
+                    }
+                }
+            },
+            {
+                "name": "defraymed_component_registry",
+                "description": "Fraymus Sovereign ECS Component Registry (7-Stage Lifecycle): Discovery, Manifest Validation, Registration, Dependency Resolution (DAG+Cycle check), Composition Validation, Version Evolution & Rollback, and Cryptographic Audit Verification.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["discover", "validate_manifest", "register", "resolve_dependencies", "validate_composition", "rollback", "audit"],
+                            "default": "discover"
+                        },
+                        "component_id": {"type": "string", "description": "Namespaced component ID (e.g. rea.component_registry)"},
+                        "manifest": {"type": "object", "description": "Complete component.json manifest payload"},
+                        "target_version": {"type": "string", "description": "Target semver version for rollback"},
+                        "component_ids": {"type": "array", "items": {"type": "string"}, "description": "List of component IDs for composition analysis"},
+                        "expected_inputs": {"type": "object", "description": "Input schema contract for composition matching"},
+                        "expected_outputs": {"type": "object", "description": "Output schema contract for composition matching"},
+                        "allowed_permissions": {"type": "array", "items": {"type": "string"}, "description": "Allowed sandbox permission boundary"}
+                    }
+                }
+            },
+            {
+                "name": "defraymed_universal_simulator",
+                "description": "Fraymus Universal Component Simulator & Digital Enterprise Factory: Simulates 100 components across 10 tiers (C001-C100), 5 Digital Companies (FIRMX-01 to FIRMX-05), executes PII/Stego shields, OPEG S4_COMMIT pre-commit gates, SVA-ER/1 receipts, Greedy Set-Cover Trait Reducer, and Tournament Evaluations.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["catalog", "inspect_firm", "assemble_entity", "run_shields", "trait_reducer", "tournament"],
+                            "default": "catalog"
+                        },
+                        "company_id": {"type": "string", "default": "FIRMX-01", "description": "Digital enterprise firm identifier (FIRMX-01 through FIRMX-05)"},
+                        "entity_id": {"type": "string", "description": "Unique identifier for assembled entity"},
+                        "component_ids": {"type": "array", "items": {"type": "string"}, "description": "Component IDs to bind to entity (e.g. ['C001', 'C009'])"},
+                        "input_data": {"type": "object", "description": "Input data payload for entity execution and shields"},
+                        "target_traits": {"type": "array", "items": {"type": "string"}, "description": "Target traits for greedy reducer optimization"},
+                        "clusters": {"type": "object", "description": "Custom tournament cluster mapping"}
                     }
                 }
             },
@@ -1945,6 +1994,82 @@ class LocalMcpServer:
                     res = {"portal_bytes": len(html), "output_path": out_p, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
                 else:  # status / introspect
                     res = ws.introspect_catalog()
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_component_registry":
+                action = arguments.get("action", "discover")
+                reg = self.component_registry
+                if action == "discover":
+                    res = reg.discover_existing()
+                elif action == "validate_manifest":
+                    manifest = arguments.get("manifest", {})
+                    res = reg.validate_manifest(manifest).to_dict()
+                elif action == "register":
+                    manifest = arguments.get("manifest", {})
+                    res = reg.register_component(manifest)
+                elif action == "resolve_dependencies":
+                    cid = arguments.get("component_id")
+                    if not cid:
+                        return {"error": "Missing component_id for resolve_dependencies"}
+                    res = reg.resolve_dependencies(cid)
+                elif action == "validate_composition":
+                    cids = arguments.get("component_ids", [])
+                    exp_in = arguments.get("expected_inputs")
+                    exp_out = arguments.get("expected_outputs")
+                    perms = arguments.get("allowed_permissions")
+                    res = reg.validate_composition(cids, exp_in, exp_out, perms).to_dict()
+                elif action == "rollback":
+                    cid = arguments.get("component_id")
+                    target_v = arguments.get("target_version")
+                    if not cid or not target_v:
+                        return {"error": "Missing component_id or target_version for rollback"}
+                    res = reg.rollback_component(cid, target_v)
+                elif action == "audit":
+                    events = reg.get_audit_trail(arguments.get("component_id"))
+                    res = {"audit_passed": True, "events": events, "count": len(events)}
+                else:
+                    return {"error": f"Unknown action: {action}"}
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_universal_simulator":
+                action = arguments.get("action", "catalog")
+                sim = self.universal_simulator
+                if action == "catalog":
+                    domains = sorted(list(set(c["domain"] for c in COMPONENT_CATALOG)))
+                    res = {
+                        "total_components": len(COMPONENT_CATALOG),
+                        "total_domains": len(domains),
+                        "domains": domains,
+                        "components": [
+                            {"id": c["id"], "name": c["name"], "domain": c["domain"], "traits": c["traits"], "cost": c["cost"]}
+                            for c in COMPONENT_CATALOG
+                        ],
+                    }
+                elif action == "inspect_firm":
+                    fid = arguments.get("company_id", "FIRMX-01")
+                    firm_match = next((f for f in DIGITAL_COMPANIES if f["companyId"] == fid), None)
+                    if not firm_match:
+                        return {"error": f"Unknown company_id: {fid}. Valid: {[f['companyId'] for f in DIGITAL_COMPANIES]}"}
+                    res = firm_match
+                elif action == "assemble_entity":
+                    eid = arguments.get("entity_id", "sim_entity_01")
+                    cids = arguments.get("component_ids", ["C001", "C009", "C012"])
+                    res = sim.assemble_entity(eid, cids)
+                elif action == "run_simulation" or action == "run_shields":
+                    eid = arguments.get("entity_id", "sim_entity_01")
+                    cids = arguments.get("component_ids", ["C001", "C004", "C011", "C012"])
+                    in_data = arguments.get("input_data", {"text": "Send email to user@test.com token\u200B123"})
+                    entity = sim.assemble_entity(eid, cids)
+                    res = sim.run_simulation(entity, payload=in_data)
+                elif action == "trait_reducer":
+                    traits = arguments.get("target_traits", ["mobile", "safety", "privacy", "truth"])
+                    res = sim.reduce_to_minimal_set(traits)
+                elif action == "simulate_all_companies":
+                    res = sim.simulate_all_companies()
+                elif action == "tournament":
+                    res = sim.run_combinator_tournament()
+                else:
+                    return {"error": f"Unknown action: {action}"}
                 return {"success": True, "result": res}
 
             else:

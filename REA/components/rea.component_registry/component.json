@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "entity_type": "component",
+  "component_id": "rea.component_registry",
+  "name": "FraymusComponentRegistry",
+  "version": "1.0.0",
+  "creator": "Vaughn D. Scott",
+  "owner": "EyeOverThink Productions LLC",
+  "architecture": "Entity Component System",
+  "created_at": "2026-12-10T12:00:00Z",
+  "status": "REGISTERED",
+  "entrypoint": "ecs/component_registry_engine.py",
+  "interfaces": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "type": "object"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "registry_entry": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "dependencies": [
+    {
+      "component_id": "fraymus-rea",
+      "version": "2.0.0"
+    }
+  ],
+  "permissions": [
+    "fs:read",
+    "fs:write"
+  ],
+  "composition": {
+    "compatible_components": [
+      "rea.ouroboros_workshop",
+      "rea.universal_simulator"
+    ],
+    "parent_components": []
+  },
+  "verification": {
+    "certified": true,
+    "tests_passed": 12,
+    "tests_failed": 0,
+    "evidence": {
+      "spec": "SVA-ER/1",
+      "receipt": "fx_rcpt_reg001"
+    },
+    "evidence_id": "ev_032df659f0c4c432"
+  },
+  "evolution": {
+    "generation": 1,
+    "previous_version": null,
+    "improvements": [
+      "Initial 7-stage registration engine"
+    ]
+  },
+  "repository": "eyeoverthink/de-fraymed",
+  "registered_at": "2026-12-11T03:59:01.172850+00:00",
+  "registered_by": "fx-fc1e-8d56-e3ea-0dca"
+}
