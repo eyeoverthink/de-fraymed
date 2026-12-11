@@ -206,6 +206,39 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertIn("Sovereign Tool Drawer Auto-Recharge", res.get("markdown", ""))
         self.assertIn("No tool amnesia detected", res.get("markdown", ""))
 
+    def test_mcp_server_ouroboros_workshop(self):
+        # 1. Status
+        res_status = self.mcp.call_tool("defraymed_ouroboros_workshop", {"action": "status"})
+        self.assertTrue(res_status.get("success"))
+        self.assertGreaterEqual(res_status["result"]["total_components"], 57)
+
+        # 2. Combine & Simulate
+        res_combine = self.mcp.call_tool("defraymed_ouroboros_workshop", {
+            "action": "combine",
+            "component_names": ["MicroEmotionComponent", "StemAudioEmpathicComponent"],
+            "combo_name": "EmpathicAudioAgent",
+            "pipeline_intent": "Real-time affective prosody synthesis"
+        })
+        self.assertTrue(res_combine.get("success"))
+        combo = res_combine["result"]
+        self.assertEqual(combo["status"], "PROTOTYPED")
+
+        res_sim = self.mcp.call_tool("defraymed_ouroboros_workshop", {
+            "action": "simulate",
+            "combo_id": combo["combo_id"]
+        })
+        self.assertTrue(res_sim.get("success"))
+        self.assertEqual(res_sim["result"]["status"], "VERIFIED")
+
+        # 3. Evolve Cycle
+        res_evolve = self.mcp.call_tool("defraymed_ouroboros_workshop", {
+            "action": "evolve_cycle",
+            "population_size": 3,
+            "generations": 1
+        })
+        self.assertTrue(res_evolve.get("success"))
+        self.assertIsNotNone(res_evolve["result"]["top_winner"])
+
 
 if __name__ == "__main__":
     unittest.main()

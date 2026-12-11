@@ -179,6 +179,13 @@ class BitVector256:
                 return False
         return True
 
+    def active_bits(self) -> List[int]:
+        bits = []
+        for i in range(256):
+            if self.test_bit(i):
+                bits.append(i)
+        return bits
+
     def to_js_bigint(self) -> str:
         return f"{self.to_int()}n"
 

@@ -136,6 +136,7 @@ from .unified_engine import UnifiedFraymusMasterEngine
 from .component_synthesizer import ComponentSynthesizer
 from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
+from .ouroboros_workshop import OuroborosAgentWorkshopFactory
 from .discovery_copilot import (
     ClientIntentClassifier,
     PainGrounder,
@@ -227,6 +228,7 @@ class LocalMcpServer:
         self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
         self.studio_executor = NodularStudioExecutor()
         self.discovery_system = DiscoveryCopilotSystem()
+        self.ouroboros_workshop = OuroborosAgentWorkshopFactory(self.em)
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -909,6 +911,32 @@ class LocalMcpServer:
                         "action": {"type": "string", "enum": ["inspect_drawer", "recharge_context", "search_tool"], "default": "inspect_drawer"},
                         "query": {"type": "string", "description": "Optional search term for specific tool capability"},
                         "format": {"type": "string", "enum": ["compact_markdown", "json"], "default": "compact_markdown"}
+                    }
+                }
+            },
+            {
+                "name": "defraymed_ouroboros_workshop",
+                "description": "Autonomous Ouroboros Agent Workshop & Component Factory: 5-Agent Council (KAI, VEX, NEX, AUM, COR) prototyping, BigInt 256-bit component mixing, Dream-RSI counterfactual replay simulation, genetic evolutionary tournament, and RFC 8785 JCS minting to tools/forged/ and CognitiveEventLedger.jsonl.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["status", "prototype", "combine", "simulate", "evolve_cycle", "mint", "recharge", "export_portal"],
+                            "default": "status"
+                        },
+                        "component_names": {"type": "array", "items": {"type": "string"}, "description": "Component names to mix and match"},
+                        "combo_name": {"type": "string", "default": "CustomAutonomousTool"},
+                        "combo_id": {"type": "string"},
+                        "pipeline_intent": {"type": "string", "default": "Synthesize automated agentic workflow"},
+                        "name": {"type": "string"},
+                        "description": {"type": "string"},
+                        "input_fields": {"type": "object"},
+                        "output_fields": {"type": "object"},
+                        "tier": {"type": "string", "default": "Tier-2 Sovereign"},
+                        "population_size": {"type": "integer", "default": 6},
+                        "generations": {"type": "integer", "default": 2},
+                        "output_path": {"type": "string"}
                     }
                 }
             },
@@ -1877,6 +1905,47 @@ class LocalMcpServer:
                     "mcp_tools": mcp_drawer,
                     "forged_tools": forged_drawer
                 }
+
+            elif name == "defraymed_ouroboros_workshop":
+                action = arguments.get("action", "status")
+                ws = self.ouroboros_workshop
+                if action == "prototype":
+                    res = ws.prototype_component(
+                        name=arguments.get("name", "CustomSovereignComponent"),
+                        description=arguments.get("description", "Dynamic component"),
+                        input_fields=arguments.get("input_fields", {"data": "str"}),
+                        output_fields=arguments.get("output_fields", {"receipt": "dict"}),
+                        tier=arguments.get("tier", "Tier-2 Sovereign")
+                    )
+                elif action == "combine":
+                    comps = arguments.get("component_names", ["MicroEmotionComponent", "CinemaContinuityComponent"])
+                    cname = arguments.get("combo_name", "CustomSovereignTool")
+                    intent = arguments.get("pipeline_intent", "Synthesize automated agentic workflow")
+                    combo = ws.combine_components(comps, cname, intent)
+                    res = combo.to_dict()
+                elif action == "simulate":
+                    cid = arguments.get("combo_id")
+                    if not cid and ws.combinations:
+                        cid = list(ws.combinations.keys())[-1]
+                    res = ws.simulate_and_test(cid) if cid else {"error": "No combo_id specified"}
+                elif action == "evolve_cycle":
+                    pop = int(arguments.get("population_size", 6))
+                    gens = int(arguments.get("generations", 2))
+                    res = ws.evolve_generation(population_size=pop, generations=gens)
+                elif action == "mint":
+                    cid = arguments.get("combo_id")
+                    if not cid and ws.combinations:
+                        cid = list(ws.combinations.keys())[-1]
+                    res = ws.mint_winning_combination(cid) if cid else {"error": "No combo_id specified"}
+                elif action == "recharge":
+                    res = ws.recharge_tool_drawer()
+                elif action == "export_portal":
+                    out_p = arguments.get("output_path")
+                    html = ws.export_agent_workshop_app_html(out_p)
+                    res = {"portal_bytes": len(html), "output_path": out_p, "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest()}
+                else:  # status / introspect
+                    res = ws.introspect_catalog()
+                return {"success": True, "result": res}
 
             else:
                 return {"error": f"Unknown tool: {name}"}
