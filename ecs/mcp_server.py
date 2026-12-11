@@ -138,6 +138,7 @@ from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
 from .ouroboros_workshop import OuroborosAgentWorkshopFactory
 from .component_registry_engine import FraymusComponentRegistryEngine
+from .persona_forge_008d import FraymusPersonaForge008D
 from .universal_simulator import (
     FraymusComponentSimulator,
     COMPONENT_CATALOG,
@@ -237,6 +238,7 @@ class LocalMcpServer:
         self.ouroboros_workshop = OuroborosAgentWorkshopFactory(self.em)
         self.component_registry = FraymusComponentRegistryEngine()
         self.universal_simulator = FraymusComponentSimulator()
+        self.persona_forge_008d = FraymusPersonaForge008D()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -986,6 +988,37 @@ class LocalMcpServer:
                         "input_data": {"type": "object", "description": "Input data payload for entity execution and shields"},
                         "target_traits": {"type": "array", "items": {"type": "string"}, "description": "Target traits for greedy reducer optimization"},
                         "clusters": {"type": "object", "description": "Custom tournament cluster mapping"}
+                    }
+                }
+            },
+            {
+                "name": "defraymed_persona_forge",
+                "description": "Foundation 008-D Persona Forge + Modelfiles engine. Manages the 5 core agency personas (COR, NEX, KAI, VEX, AUM), generates full Ollama Modelfiles with FROM, PARAMETER temperature, PARAMETER num_ctx, and SYSTEM prompts, handles session attachment to 008-C sessions, and produces integration summaries and Ollama CLI commands.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "description": "Action to perform",
+                            "enum": ["get_persona", "update_persona", "reset_persona", "generate_modelfile", "update_modelfile_settings", "attach_to_session", "detach_from_session", "integration_summary", "export_modelfiles", "ollama_commands"],
+                            "default": "integration_summary"
+                        },
+                        "agency": {
+                            "type": "string",
+                            "description": "Target agency identity (COR, NEX, KAI, VEX, AUM)",
+                            "enum": ["COR", "NEX", "KAI", "VEX", "AUM"],
+                            "default": "COR"
+                        },
+                        "name": {"type": "string", "description": "Persona full name override"},
+                        "role": {"type": "string", "description": "Persona role description"},
+                        "voice": {"type": "string", "description": "Persona voice and tone"},
+                        "directives": {"type": "string", "description": "Core directives / instructions"},
+                        "boundaries": {"type": "string", "description": "Boundaries / what it does NOT do"},
+                        "memory": {"type": "string", "description": "Memory / Evidence foundation"},
+                        "base_model": {"type": "string", "description": "Base model identifier for Modelfile (e.g. llama3.1, mistral, qwen2.5)"},
+                        "temperature": {"type": "number", "description": "Inference temperature (0.0 to 1.0)"},
+                        "num_ctx": {"type": "integer", "description": "Context window length in tokens"},
+                        "export_dir": {"type": "string", "description": "Directory path for exporting .Modelfile files"}
                     }
                 }
             },
@@ -2068,6 +2101,49 @@ class LocalMcpServer:
                     res = sim.simulate_all_companies()
                 elif action == "tournament":
                     res = sim.run_combinator_tournament()
+                else:
+                    return {"error": f"Unknown action: {action}"}
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_persona_forge":
+                action = arguments.get("action", "integration_summary")
+                agency = arguments.get("agency", "COR").upper()
+                pf = self.persona_forge_008d
+
+                if action == "get_persona":
+                    res = pf.get_persona(agency)
+                elif action == "update_persona":
+                    res = pf.update_persona(
+                        agency=agency,
+                        name=arguments.get("name"),
+                        role=arguments.get("role"),
+                        voice=arguments.get("voice"),
+                        directives=arguments.get("directives"),
+                        boundaries=arguments.get("boundaries"),
+                        memory=arguments.get("memory")
+                    )
+                elif action == "reset_persona":
+                    res = pf.reset_to_default(agency)
+                elif action == "generate_modelfile":
+                    res = pf.generate_modelfile(agency)
+                elif action == "update_modelfile_settings":
+                    res = pf.update_modelfile_settings(
+                        agency=agency,
+                        base=arguments.get("base_model"),
+                        temp=arguments.get("temperature"),
+                        ctx=arguments.get("num_ctx")
+                    )
+                elif action == "attach_to_session":
+                    res = pf.attach_to_session(agency)
+                elif action == "detach_from_session":
+                    res = pf.detach_from_session(agency)
+                elif action == "integration_summary":
+                    res = pf.get_integration_summary()
+                elif action == "export_modelfiles":
+                    exp_dir = arguments.get("export_dir")
+                    res = pf.export_modelfiles(exp_dir)
+                elif action == "ollama_commands":
+                    res = pf.get_ollama_commands(agency)
                 else:
                     return {"error": f"Unknown action: {action}"}
                 return {"success": True, "result": res}

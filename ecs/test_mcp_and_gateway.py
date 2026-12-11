@@ -341,6 +341,40 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertTrue(res_sh["result"]["stegoCleaned"])
         self.assertIsNotNone(res_sh["result"]["receipt"])
 
+    def test_mcp_server_persona_forge_008d(self):
+        # 1. Tools list contains defraymed_persona_forge
+        tools = self.mcp.list_tools()
+        names = [t["name"] for t in tools]
+        self.assertIn("defraymed_persona_forge", names)
+
+        # 2. Get Persona COR
+        res_cor = self.mcp.call_tool("defraymed_persona_forge", {"action": "get_persona", "agency": "COR"})
+        self.assertTrue(res_cor.get("success"))
+        self.assertEqual(res_cor["result"]["name"], "COR Coordinator")
+
+        # 3. Generate Modelfile KAI
+        res_kai_mf = self.mcp.call_tool("defraymed_persona_forge", {"action": "generate_modelfile", "agency": "KAI"})
+        self.assertTrue(res_kai_mf.get("success"))
+        self.assertIn("FROM mistral", res_kai_mf["result"]["modelfile"])
+        self.assertIn("PARAMETER temperature 0.3", res_kai_mf["result"]["modelfile"])
+
+        # 4. Attach all 5 and check 008-D Ready
+        for a in ["COR", "NEX", "KAI", "VEX", "AUM"]:
+            att = self.mcp.call_tool("defraymed_persona_forge", {"action": "attach_to_session", "agency": a})
+            self.assertTrue(att.get("success"))
+
+        # 5. Integration Summary
+        res_sum = self.mcp.call_tool("defraymed_persona_forge", {"action": "integration_summary"})
+        self.assertTrue(res_sum.get("success"))
+        self.assertEqual(res_sum["result"]["status"], "008-D READY")
+        self.assertTrue(res_sum["result"]["all_attached"])
+        self.assertIn("008-D Ready", res_sum["result"]["banner_text"])
+
+        # 6. Ollama commands
+        res_cmds = self.mcp.call_tool("defraymed_persona_forge", {"action": "ollama_commands", "agency": "COR"})
+        self.assertTrue(res_cmds.get("success"))
+        self.assertEqual(res_cmds["result"]["create"], "ollama create fraymus-cor -f ./modelfiles/fraymus-cor.Modelfile")
+
 
 if __name__ == "__main__":
     unittest.main()
