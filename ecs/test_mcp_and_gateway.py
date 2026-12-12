@@ -375,6 +375,71 @@ class TestMcpAndGatewayExtensions(unittest.TestCase):
         self.assertTrue(res_cmds.get("success"))
         self.assertEqual(res_cmds["result"]["create"], "ollama create fraymus-cor -f ./modelfiles/fraymus-cor.Modelfile")
 
+    def test_mcp_server_model_dispatch(self):
+        # 1. Tools list contains defraymed_model_dispatch
+        tools = self.mcp.list_tools()
+        names = [t["name"] for t in tools]
+        self.assertIn("defraymed_model_dispatch", names)
+
+        # 2. Status
+        res_stat = self.mcp.call_tool("defraymed_model_dispatch", {"action": "status"})
+        self.assertTrue(res_stat.get("success"))
+        self.assertTrue(res_stat["result"]["outcome_vector_enforced"])
+        self.assertIn("reflex_models", res_stat["result"])
+
+        # 3. Classify Only
+        res_class = self.mcp.call_tool("defraymed_model_dispatch", {
+            "action": "classify_only",
+            "prompt": "status ping",
+            "intent": "heartbeat"
+        })
+        self.assertTrue(res_class.get("success"))
+        self.assertEqual(res_class["result"]["tier"].lower(), "reflex")
+
+        # 4. Create Envelope
+        res_env = self.mcp.call_tool("defraymed_model_dispatch", {
+            "action": "create_envelope",
+            "prompt": "Evaluate counterfactual Dream-RSI rollout with 16-stage distillation",
+            "intent": "dream_rsi"
+        })
+        self.assertTrue(res_env.get("success"))
+        self.assertEqual(res_env["result"]["tier"].lower(), "deliberate")
+        self.assertTrue(res_env["result"]["receipt_hash"])
+
+        # 5. Dispatch Reflex
+        res_disp = self.mcp.call_tool("defraymed_model_dispatch", {
+            "action": "dispatch",
+            "prompt": "ping check",
+            "intent": "ping"
+        })
+        self.assertTrue(res_disp.get("success"))
+        self.assertTrue(res_disp["result"]["outcome_vector_valid"])
+        self.assertLessEqual(res_disp["result"]["latency_ms"], 160.0)
+
+    def test_api_gateway_model_dispatch(self):
+        # 1. Classify endpoint
+        res_c = self.gw.handle_request("api/model/classify", {
+            "prompt": "Generate full multi-agent council deliberation and architecture",
+            "intent": "council_deliberation"
+        })
+        self.assertTrue(res_c.get("success"))
+        self.assertEqual(res_c["tier"].lower(), "deliberate")
+
+        # 2. Status endpoint
+        res_s = self.gw.handle_request("api/model/status", {})
+        self.assertTrue(res_s.get("success"))
+        self.assertTrue(res_s["outcome_vector_enforced"])
+
+        # 3. Dispatch endpoint
+        res_d = self.gw.handle_request("api/dispatch", {
+            "prompt": "quick syntax check",
+            "intent": "syntax_check",
+            "priority": "HIGH"
+        })
+        self.assertTrue(res_d.get("success"))
+        self.assertEqual(res_d["dispatch_result"]["tier"].lower(), "reflex")
+        self.assertTrue(res_d["dispatch_result"]["outcome_vector_valid"])
+
 
 if __name__ == "__main__":
     unittest.main()

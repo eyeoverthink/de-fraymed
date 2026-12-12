@@ -44,7 +44,7 @@
       "receipt_id": "fx_mcp_rcpt_001",
       "spec": "SVA-ER/1"
     },
-    "evidence_id": "ev_86466fb12ae728a7"
+    "evidence_id": "ev_453abde8044c7ac5"
   },
   "evolution": {
     "generation": 1,
@@ -54,6 +54,6 @@
     ]
   },
   "repository": "eyeoverthink/de-fraymed",
-  "registered_at": "2026-12-11T04:03:38.492583+00:00",
+  "registered_at": "2026-12-12T04:52:49.479612+00:00",
   "registered_by": "fx-fc1e-8d56-e3ea-0dca"
 }

@@ -110,6 +110,12 @@ from .unified_engine import UnifiedFraymusMasterEngine
 from .component_synthesizer import ComponentSynthesizer
 from .dynamic_learning_quantum import OuroborosQuantumBridge
 from .nodular_studio_executor import NodularStudioExecutor
+from .model_tier_dispatcher import (
+    ModelTierDispatcher,
+    ModelTier,
+    DispatchPriority,
+    ModelTierConfig,
+)
 from .discovery_copilot import (
     ClientIntentClassifier,
     PainGrounder,
@@ -205,6 +211,7 @@ class SovereignApiGateway:
         self.quantum_bridge = OuroborosQuantumBridge(port=8766, transport="stdio")
         self.studio_executor = NodularStudioExecutor()
         self.discovery_system = DiscoveryCopilotSystem()
+        self.model_tier_dispatcher = ModelTierDispatcher()
 
     def handle_request(self, endpoint: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatches incoming API payload to appropriate offline engine."""
@@ -1044,6 +1051,46 @@ class SovereignApiGateway:
             tier = payload.get("pricing_tier", "standard_deployment")
             res = self.discovery_system.proposal_gen.generate(data, tier)
             return {"success": True, "proposal_draft": res}
+
+        # Model Tier Dispatcher (Layer 5 LLM Spine) Endpoints
+        elif ep in ["dispatch", "api/dispatch", "model/dispatch", "api/model/dispatch"]:
+            prompt = payload.get("prompt", "")
+            intent = payload.get("intent")
+            force_tier = payload.get("force_tier")
+            deadline_ms = float(payload.get("deadline_ms", 160.0))
+            priority = payload.get("priority", "NORMAL")
+            mock_resp = payload.get("mock_response")
+            res = self.model_tier_dispatcher.dispatch(
+                prompt=prompt,
+                intent=intent,
+                deadline_ms=deadline_ms,
+                force_tier=force_tier,
+                priority=priority,
+                mock_response=mock_resp,
+            )
+            return {"success": True, "dispatch_result": res.to_dict()}
+
+        elif ep in ["model/classify", "api/model/classify"]:
+            prompt = payload.get("prompt", "")
+            intent = payload.get("intent")
+            force_tier = payload.get("force_tier")
+            tier, reason = self.model_tier_dispatcher.classify_intent(prompt, intent=intent, force_tier=force_tier)
+            est_tokens = self.model_tier_dispatcher.estimate_tokens(prompt)
+            return {
+                "success": True,
+                "tier": tier.value,
+                "reason": reason,
+                "estimated_tokens": est_tokens,
+            }
+
+        elif ep in ["model/status", "api/model/status"]:
+            disp = self.model_tier_dispatcher
+            return {
+                "success": True,
+                "config": disp.config.to_dict(),
+                "installed_models": disp.installed_models,
+                "outcome_vector_enforced": True,
+            }
 
         else:
             return {"error": f"Endpoint not recognized: {endpoint}"}

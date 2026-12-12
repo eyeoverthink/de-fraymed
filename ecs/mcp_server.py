@@ -139,6 +139,12 @@ from .nodular_studio_executor import NodularStudioExecutor
 from .ouroboros_workshop import OuroborosAgentWorkshopFactory
 from .component_registry_engine import FraymusComponentRegistryEngine
 from .persona_forge_008d import FraymusPersonaForge008D
+from .model_tier_dispatcher import (
+    ModelTierDispatcher,
+    ModelTier,
+    DispatchPriority,
+    ModelTierConfig,
+)
 from .universal_simulator import (
     FraymusComponentSimulator,
     COMPONENT_CATALOG,
@@ -239,6 +245,7 @@ class LocalMcpServer:
         self.component_registry = FraymusComponentRegistryEngine()
         self.universal_simulator = FraymusComponentSimulator()
         self.persona_forge_008d = FraymusPersonaForge008D()
+        self.model_tier_dispatcher = ModelTierDispatcher()
 
     def list_tools(self) -> List[Dict[str, Any]]:
         """Returns MCP tool definitions formatted for Claude, Cursor, and VS Code."""
@@ -1019,6 +1026,27 @@ class LocalMcpServer:
                         "temperature": {"type": "number", "description": "Inference temperature (0.0 to 1.0)"},
                         "num_ctx": {"type": "integer", "description": "Context window length in tokens"},
                         "export_dir": {"type": "string", "description": "Directory path for exporting .Modelfile files"}
+                    }
+                }
+            },
+            {
+                "name": "defraymed_model_dispatch",
+                "description": "Dynamic Model Tier Dispatcher (Layer 5 LLM Spine): Routes agent tasks dynamically between Reflex Tier (3B/8B sub-second fast weights for heartbeats, tool indexing, syntax validation, micro-emotions) and Deliberate Tier (120B sovereign model / Grok / Gemini for multi-agent council deliberation, architecture synthesis, Dream-RSI rollouts, and deep reasoning). Enforces typed IPC envelopes, RFC 8785 JCS canonical hashing, strict latency budget management, and OutcomeVectorGate validation.",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "description": "Action to perform",
+                            "enum": ["dispatch", "classify_only", "create_envelope", "status"],
+                            "default": "dispatch"
+                        },
+                        "prompt": {"type": "string", "description": "Prompt text to classify or dispatch"},
+                        "intent": {"type": "string", "description": "Optional explicit task intent (e.g. heartbeat, architecture_synthesis, syntax_check, council_deliberation)"},
+                        "force_tier": {"type": "string", "enum": ["REFLEX", "DELIBERATE"], "description": "Force a specific tier override"},
+                        "deadline_ms": {"type": "number", "default": 160.0, "description": "Maximum latency budget in milliseconds"},
+                        "priority": {"type": "string", "enum": ["LOW", "NORMAL", "HIGH", "CRITICAL"], "default": "NORMAL", "description": "Dispatch priority level"},
+                        "mock_response": {"type": "string", "description": "Optional mock response text for offline test harnesses"}
                     }
                 }
             },
@@ -2146,6 +2174,56 @@ class LocalMcpServer:
                     res = pf.get_ollama_commands(agency)
                 else:
                     return {"error": f"Unknown action: {action}"}
+                return {"success": True, "result": res}
+
+            elif name == "defraymed_model_dispatch":
+                action = arguments.get("action", "dispatch")
+                prompt = arguments.get("prompt", "")
+                intent = arguments.get("intent")
+                force_tier = arguments.get("force_tier")
+                deadline_ms = float(arguments.get("deadline_ms", 160.0))
+                priority = arguments.get("priority", "NORMAL")
+                mock_resp = arguments.get("mock_response")
+
+                disp = self.model_tier_dispatcher
+
+                if action == "status":
+                    res = {
+                        "config": disp.config.to_dict(),
+                        "installed_models": disp.installed_models,
+                        "reflex_models": disp.config.reflex_models,
+                        "deliberate_models": disp.config.deliberate_models,
+                        "outcome_vector_enforced": True,
+                        "max_latency_budget_ms": disp.config.reflex_deadline_ms,
+                    }
+                elif action == "classify_only":
+                    tier, reason = disp.classify_intent(prompt, intent=intent, force_tier=force_tier)
+                    est_tokens = disp.estimate_tokens(prompt)
+                    res = {
+                        "tier": tier.value,
+                        "reason": reason,
+                        "estimated_tokens": est_tokens,
+                        "prompt_length": len(prompt),
+                    }
+                elif action == "create_envelope":
+                    env = disp.create_envelope(
+                        prompt=prompt,
+                        intent=intent,
+                        deadline_ms=deadline_ms,
+                        force_tier=force_tier,
+                        priority=priority,
+                    )
+                    res = env.to_dict()
+                else:  # dispatch
+                    dispatch_res = disp.dispatch(
+                        prompt=prompt,
+                        intent=intent,
+                        deadline_ms=deadline_ms,
+                        force_tier=force_tier,
+                        priority=priority,
+                        mock_response=mock_resp,
+                    )
+                    res = dispatch_res.to_dict()
                 return {"success": True, "result": res}
 
             else:
